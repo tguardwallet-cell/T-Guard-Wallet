@@ -8,7 +8,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 
-// لوحة الألوان الفخمة: أسود عميق + ذهبي ملكي + عنابي داكن
 val ObsidianVoid = Color(0xFF09080A)
 val ObsidianSurface = Color(0xFF141116)
 val ObsidianCardElevated = Color(0xFF1E1820)
