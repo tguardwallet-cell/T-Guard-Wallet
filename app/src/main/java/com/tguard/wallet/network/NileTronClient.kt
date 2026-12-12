@@ -1,5 +1,6 @@
 package com.tguard.wallet.network
 
+import com.tguard.wallet.crypto.TronWalletManager
 import com.tguard.wallet.model.NetworkEnv
 import com.tguard.wallet.model.TxDirection
 import com.tguard.wallet.model.TxStatus
@@ -10,11 +11,17 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedOutputStream
+import java.io.InputStream
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.RoundingMode
 import java.net.HttpURLConnection
 import java.net.URL
+
+data class BroadcastResult(
+    val txId: String,
+    val message: String
+)
 
 class NileTronClient(
     private val env: NetworkEnv = NetworkEnv.NILE_TESTNET
@@ -24,6 +31,8 @@ class NileTronClient(
     suspend fun fetchBalances(tronAddress: String): Result<WalletBalances> = withContext(Dispatchers.IO) {
         runCatching {
             val cleanAddr = tronAddress.trim()
+            require(TronWalletManager.isValidTronAddress(cleanAddr)) { "عنوان TRON غير صالح." }
+
             val accountJson = postJson(
                 urlStr = "${env.fullNodeUrl}/wallet/getaccount",
                 body = JSONObject().apply {
@@ -71,6 +80,116 @@ class NileTronClient(
         return BigDecimal(rawUnits).divide(sunScale, 6, RoundingMode.DOWN)
     }
 
+    suspend fun sendTrx(
+        privateKeyHex: String,
+        toAddressBase58: String,
+        amountTrx: BigDecimal
+    ): Result<BroadcastResult> = withContext(Dispatchers.IO) {
+        runCatching {
+            val wallet = TronWalletManager.fromPrivateKeyHex(privateKeyHex)
+            val toClean = toAddressBase58.trim()
+            require(TronWalletManager.isValidTronAddress(toClean)) { "عنوان المستلم غير صالح." }
+            require(!wallet.tronAddress.equals(toClean, ignoreCase = true)) {
+                "لا يمكن الإرسال إلى نفس العنوان المرسل."
+            }
+            require(amountTrx > BigDecimal.ZERO) { "مبلغ TRX يجب أن يكون أكبر من صفر." }
+
+            val amountSun = amountTrx
+                .setScale(6, RoundingMode.DOWN)
+                .multiply(sunScale)
+                .longValueExact()
+            require(amountSun > 0L) { "مبلغ TRX صغير جداً بعد التحويل إلى Sun." }
+
+            val txObj = postJson(
+                urlStr = "${env.fullNodeUrl}/wallet/createtransaction",
+                body = JSONObject().apply {
+                    put("owner_address", wallet.tronAddress)
+                    put("to_address", toClean)
+                    put("amount", amountSun)
+                    put("visible", true)
+                }
+            )
+            signAndBroadcastTransaction(wallet.privateKeyHex, txObj)
+        }
+    }
+
+    suspend fun sendUsdt(
+        privateKeyHex: String,
+        toAddressBase58: String,
+        amountUsdt: BigDecimal,
+        feeLimitSun: Long = 30_000_000L
+    ): Result<BroadcastResult> = withContext(Dispatchers.IO) {
+        runCatching {
+            val wallet = TronWalletManager.fromPrivateKeyHex(privateKeyHex)
+            val toClean = toAddressBase58.trim()
+            require(TronWalletManager.isValidTronAddress(toClean)) { "عنوان المستلم غير صالح." }
+            require(!wallet.tronAddress.equals(toClean, ignoreCase = true)) {
+                "لا يمكن الإرسال إلى نفس العنوان المرسل."
+            }
+            require(amountUsdt > BigDecimal.ZERO) { "مبلغ USDT يجب أن يكون أكبر من صفر." }
+
+            val rawUnits = amountUsdt
+                .setScale(6, RoundingMode.DOWN)
+                .multiply(sunScale)
+                .toBigIntegerExact()
+            require(rawUnits > BigInteger.ZERO) { "مبلغ USDT صغير جداً." }
+
+            val toHex20 = base58AddressToHex20(toClean).padStart(64, '0')
+            val amountHex32 = rawUnits.toString(16).padStart(64, '0')
+            // transfer(address,uint256) selector = a9059cbb
+            val parameterHex = "a9059cbb$toHex20$amountHex32"
+
+            val triggerResp = postJson(
+                urlStr = "${env.fullNodeUrl}/wallet/triggersmartcontract",
+                body = JSONObject().apply {
+                    put("owner_address", wallet.tronAddress)
+                    put("contract_address", env.usdtContractBase58)
+                    put("function_selector", "transfer(address,uint256)")
+                    put("parameter", parameterHex)
+                    put("fee_limit", feeLimitSun)
+                    put("call_value", 0)
+                    put("visible", true)
+                }
+            )
+
+            val txObj = triggerResp.optJSONObject("transaction")
+                ?: error(triggerResp.optString("message", "تعذر بناء معاملة USDT من العقدة."))
+
+            signAndBroadcastTransaction(wallet.privateKeyHex, txObj)
+        }
+    }
+
+    private fun signAndBroadcastTransaction(privateKeyHex: String, txObj: JSONObject): BroadcastResult {
+        val txId = txObj.optString("txID", "").trim()
+        require(txId.length == 64) {
+            val errMsg = txObj.optString("Error", "").ifBlank { "لم تُرجع العقدة معرّف معاملة (txID) صالحاً." }
+            errMsg
+        }
+
+        val signatureHex = TronWalletManager.signTransactionHex(privateKeyHex, txId)
+        val signedTx = JSONObject(txObj.toString()).apply {
+            put("signature", JSONArray().put(signatureHex))
+        }
+
+        val broadcastResp = postJson(
+            urlStr = "${env.fullNodeUrl}/wallet/broadcasttransaction",
+            body = signedTx
+        )
+
+        val isSuccess = broadcastResp.optBoolean("result", false)
+        if (!isSuccess) {
+            val code = broadcastResp.optString("code", "")
+            val rawMsg = broadcastResp.optString("message", "")
+            val decodedMsg = decodeHexIfPossible(rawMsg).ifBlank { rawMsg }
+            error("فشل بث المعاملة ${if (code.isNotBlank()) "[$code]" else ""}: ${decodedMsg.ifBlank { "سبب غير معروف" }}")
+        }
+
+        return BroadcastResult(
+            txId = txId,
+            message = "تم بث المعاملة بنجاح على ${env.displayName}"
+        )
+    }
+
     suspend fun fetchRecentTransactions(tronAddress: String): Result<List<WalletTransaction>> =
         withContext(Dispatchers.IO) {
             runCatching {
@@ -82,7 +201,7 @@ class NileTronClient(
                     readTimeout = 15_000
                     setRequestProperty("Accept", "application/json")
                 }
-                val responseText = conn.inputStream.bufferedReader().use { it.readText() }
+                val responseText = readStreamOrError(conn)
                 conn.disconnect()
 
                 val root = JSONObject(responseText)
@@ -145,9 +264,34 @@ class NileTronClient(
             out.write(body.toString().toByteArray(Charsets.UTF_8))
             out.flush()
         }
-        val responseText = conn.inputStream.bufferedReader().use { it.readText() }
+        val responseText = readStreamOrError(conn)
         conn.disconnect()
         return JSONObject(responseText)
+    }
+
+    private fun readStreamOrError(conn: HttpURLConnection): String {
+        val stream: InputStream? = try {
+            if (conn.responseCode in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream)
+        } catch (_: Exception) {
+            conn.errorStream
+        }
+        val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+        if (conn.responseCode !in 200..299) {
+            error("خطأ HTTP ${conn.responseCode}: ${text.ifBlank { "استجابة فارغة من الشبكة" }}")
+        }
+        return text
+    }
+
+    private fun decodeHexIfPossible(raw: String): String {
+        val clean = raw.trim()
+        if (clean.isEmpty() || clean.length % 2 != 0 || !clean.matches(Regex("^[0-9a-fA-F]+$"))) {
+            return clean
+        }
+        return try {
+            String(hexStringToByteArray(clean), Charsets.UTF_8)
+        } catch (_: Exception) {
+            clean
+        }
     }
 
     private fun base58AddressToHex20(base58: String): String {
