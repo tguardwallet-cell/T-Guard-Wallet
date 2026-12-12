@@ -1,0 +1,8 @@
+{
+  "appId": "com.tguard.wallet",
+  "appName": "T-Guard Wallet",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
