@@ -1,10 +1,14 @@
 package com.tguard.wallet.crypto
 
 import org.bouncycastle.crypto.digests.KeccakDigest
+import org.bouncycastle.crypto.digests.SHA256Digest
 import org.bouncycastle.crypto.params.ECDomainParameters
 import org.bouncycastle.crypto.params.ECPrivateKeyParameters
+import org.bouncycastle.crypto.signers.ECDSASigner
+import org.bouncycastle.crypto.signers.HMacDSAKCalculator
 import org.bouncycastle.jce.ECNamedCurveTable
 import org.bouncycastle.jce.spec.ECNamedCurveParameterSpec
+import org.bouncycastle.math.ec.ECPoint
 import java.math.BigInteger
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -81,6 +85,51 @@ object TronWalletManager {
         )
     }
 
+    fun signTransactionHex(privateKeyHex: String, txIdHex: String): String {
+        val cleanPriv = validatePrivateKeyHex(privateKeyHex)
+        val cleanTxId = txIdHex.trim().removePrefix("0x").removePrefix("0X").lowercase()
+        require(cleanTxId.length == 64 && cleanTxId.matches(Regex("^[0-9a-fA-F]{64}$"))) {
+            "معرّف المعاملة (txID) يجب أن يكون 64 حرفاً ست عشرياً."
+        }
+
+        val privKey = BigInteger(cleanPriv, 16)
+        val digestBytes = hexStringToByteArray(cleanTxId)
+        val halfN = domainParams.n.shiftRight(1)
+
+        val signer = ECDSASigner(HMacDSAKCalculator(SHA256Digest()))
+        signer.init(true, ECPrivateKeyParameters(privKey, domainParams))
+
+        val signature = signer.generateSignature(digestBytes)
+        var r = signature[0]
+        var s = signature[1]
+
+        var recId = -1
+        val pubKeyPoint = domainParams.g.multiply(privKey).normalize()
+        for (i in 0..3) {
+            val candidate = recoverPublicKeyPoint(i, r, s, digestBytes)
+            if (candidate != null && candidate.normalize() == pubKeyPoint) {
+                recId = i
+                break
+            }
+        }
+        require(recId >= 0) { "تعذر تحديد معامل الاسترداد (recovery id) للتوقيع." }
+
+        // TIP-935: فرض Low-S وتحديث recovery id عند قلب s
+        if (s > halfN) {
+            s = domainParams.n.subtract(s)
+            recId = recId xor 1
+        }
+
+        val out = ByteArray(65)
+        val rBytes = r.toUnsigned32Bytes()
+        val sBytes = s.toUnsigned32Bytes()
+        System.arraycopy(rBytes, 0, out, 0, 32)
+        System.arraycopy(sBytes, 0, out, 32, 32)
+        out[64] = recId.toByte()
+
+        return out.toHexString()
+    }
+
     fun isValidTronAddress(address: String): Boolean {
         val trimmed = address.trim()
         if (!trimmed.startsWith("T") || trimmed.length != 34) return false
@@ -90,6 +139,51 @@ object TronWalletManager {
         } catch (_: Exception) {
             false
         }
+    }
+
+    private fun recoverPublicKeyPoint(
+        recId: Int,
+        r: BigInteger,
+        s: BigInteger,
+        messageHash: ByteArray
+    ): ECPoint? {
+        val n = domainParams.n
+        val i = BigInteger.valueOf((recId / 2).toLong())
+        val x = r.add(i.multiply(n))
+        val curve = domainParams.curve
+        val prime = curve.field.characteristic
+        if (x >= prime) return null
+
+        val decompressYOdd = (recId and 1) == 1
+        val xFieldElem = curve.fromBigInteger(x)
+        val rhs = xFieldElem.square().add(curve.a).multiply(xFieldElem).add(curve.b)
+        val yFieldElem = rhs.sqrt() ?: return null
+        val yEven = yFieldElem.toBigInteger().testBit(0).not()
+        val y = if (yEven == decompressYOdd) {
+            curve.fromBigInteger(prime.subtract(yFieldElem.toBigInteger()))
+        } else {
+            yFieldElem
+        }
+
+        val rPoint = curve.createPoint(xFieldElem.toBigInteger(), y.toBigInteger()).normalize()
+        if (!rPoint.multiply(n).isInfinity) return null
+
+        val e = BigInteger(1, messageHash)
+        val rInv = r.modInverse(n)
+        val srInv = rInv.multiply(s).mod(n)
+        val eNegInv = n.subtract(e).multiply(rInv).mod(n)
+        return domainParams.g.multiply(eNegInv).add(rPoint.multiply(srInv))
+    }
+
+    private fun BigInteger.toUnsigned32Bytes(): ByteArray {
+        val raw = this.toByteArray()
+        val out = ByteArray(32)
+        if (raw.size >= 32) {
+            System.arraycopy(raw, raw.size - 32, out, 0, 32)
+        } else {
+            System.arraycopy(raw, 0, out, 32 - raw.size, raw.size)
+        }
+        return out
     }
 
     private fun keccak256(input: ByteArray): ByteArray {
@@ -156,6 +250,17 @@ object TronWalletManager {
             if (ch == BASE58_ALPHABET[0]) leadingZeros++ else break
         }
         return ByteArray(leadingZeros) + stripped
+    }
+
+    private fun hexStringToByteArray(s: String): ByteArray {
+        val len = s.length
+        val data = ByteArray(len / 2)
+        var i = 0
+        while (i < len) {
+            data[i / 2] = ((Character.digit(s[i], 16) shl 4) + Character.digit(s[i + 1], 16)).toByte()
+            i += 2
+        }
+        return data
     }
 
     private fun ByteArray.toHexString(): String = joinToString("") { "%02x".format(it) }
