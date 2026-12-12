@@ -28,13 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.QrCode2
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SwapVert
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -43,8 +36,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -152,7 +143,8 @@ private data class UiStrings(
     val confirmBtn: String,
     val cancelBtn: String,
     val closeBtn: String,
-    val swapTooltip: String
+    val showText: String,
+    val hideText: String
 )
 
 private fun stringsFor(lang: AppLanguage): UiStrings = when (lang) {
@@ -169,7 +161,7 @@ private fun stringsFor(lang: AppLanguage): UiStrings = when (lang) {
         copyAddressBtn = "نسخ العنوان",
         refreshBtn = "تحديث الرصيد",
         transferCardTitle = "إرسال وتحويل على Nile Testnet",
-        chooseAssetAndMode = "اختيار العملة ونمط التحويل",
+        chooseAssetAndMode = "اختيار العملة والتحويل",
         recipientLabel = "عنوان المستلم (T...)",
         amountLabel = "المبلغ",
         sendNowBtn = "مراجعة وتأكيد الإرسال",
@@ -179,14 +171,15 @@ private fun stringsFor(lang: AppLanguage): UiStrings = when (lang) {
         recentTxTitle = "آخر المعاملات",
         noTxText = "لا توجد معاملات معروضة حالياً.",
         readyStatus = "جاهز لاختبار المحفظة على ${NetworkEnv.NILE_TESTNET.displayName}.",
-        historyTitle = "سجل المعاملات الكامل",
-        settingsTitle = "إعدادات المحفظة والشبكة",
-        qrTitle = "استلام عبر عنوان TRON / QR",
+        historyTitle = "السجلات",
+        settingsTitle = "الإعدادات",
+        qrTitle = "بطاقة الاستلام ورمز QR",
         confirmSendTitle = "تأكيد تفاصيل المعاملة قبل البث",
         confirmBtn = "تأكيد وبث الآن",
         cancelBtn = "إلغاء",
         closeBtn = "إغلاق",
-        swapTooltip = "تبديل العملة"
+        showText = "إظهار",
+        hideText = "إخفاء"
     )
 
     AppLanguage.EN -> UiStrings(
@@ -202,7 +195,7 @@ private fun stringsFor(lang: AppLanguage): UiStrings = when (lang) {
         copyAddressBtn = "Copy Address",
         refreshBtn = "Refresh",
         transferCardTitle = "Send & Transfer on Nile Testnet",
-        chooseAssetAndMode = "Asset & Transfer Sheet",
+        chooseAssetAndMode = "Asset & Transfer",
         recipientLabel = "Recipient Address (T...)",
         amountLabel = "Amount",
         sendNowBtn = "Review & Confirm Send",
@@ -212,14 +205,15 @@ private fun stringsFor(lang: AppLanguage): UiStrings = when (lang) {
         recentTxTitle = "Recent Transactions",
         noTxText = "No transactions displayed yet.",
         readyStatus = "Ready to test on ${NetworkEnv.NILE_TESTNET.displayName}.",
-        historyTitle = "Transaction History",
-        settingsTitle = "Wallet & Network Settings",
-        qrTitle = "Receive TRON / QR",
+        historyTitle = "History",
+        settingsTitle = "Settings",
+        qrTitle = "Receive Card & QR",
         confirmSendTitle = "Confirm Transaction Before Broadcast",
         confirmBtn = "Confirm & Broadcast",
         cancelBtn = "Cancel",
         closeBtn = "Close",
-        swapTooltip = "Swap Asset"
+        showText = "Show",
+        hideText = "Hide"
     )
 
     AppLanguage.DE -> UiStrings(
@@ -235,7 +229,7 @@ private fun stringsFor(lang: AppLanguage): UiStrings = when (lang) {
         copyAddressBtn = "Adresse kopieren",
         refreshBtn = "Aktualisieren",
         transferCardTitle = "Senden & Übertragen (Nile Testnet)",
-        chooseAssetAndMode = "Asset & Transfer-Menü",
+        chooseAssetAndMode = "Asset & Transfer",
         recipientLabel = "Empfängeradresse (T...)",
         amountLabel = "Betrag",
         sendNowBtn = "Senden prüfen & bestätigen",
@@ -245,14 +239,15 @@ private fun stringsFor(lang: AppLanguage): UiStrings = when (lang) {
         recentTxTitle = "Letzte Transaktionen",
         noTxText = "Noch keine Transaktionen vorhanden.",
         readyStatus = "Bereit für ${NetworkEnv.NILE_TESTNET.displayName}.",
-        historyTitle = "Transaktionsverlauf",
-        settingsTitle = "Wallet- & Netzwerkeinstellungen",
-        qrTitle = "TRON empfangen / QR",
+        historyTitle = "Verlauf",
+        settingsTitle = "Einstellungen",
+        qrTitle = "Empfangskarte & QR",
         confirmSendTitle = "Transaktion vor dem Senden bestätigen",
         confirmBtn = "Bestätigen & Senden",
         cancelBtn = "Abbrechen",
         closeBtn = "Schließen",
-        swapTooltip = "Asset wechseln"
+        showText = "Zeigen",
+        hideText = "Verbergen"
     )
 
     AppLanguage.RU -> UiStrings(
@@ -268,7 +263,7 @@ private fun stringsFor(lang: AppLanguage): UiStrings = when (lang) {
         copyAddressBtn = "Копировать адрес",
         refreshBtn = "Обновить",
         transferCardTitle = "Отправка и перевод в Nile Testnet",
-        chooseAssetAndMode = "Выбор актива и режима",
+        chooseAssetAndMode = "Актив и перевод",
         recipientLabel = "Адрес получателя (T...)",
         amountLabel = "Сумма",
         sendNowBtn = "Проверить и подтвердить",
@@ -278,14 +273,15 @@ private fun stringsFor(lang: AppLanguage): UiStrings = when (lang) {
         recentTxTitle = "Последние транзакции",
         noTxText = "Транзакций пока нет.",
         readyStatus = "Готово к работе в ${NetworkEnv.NILE_TESTNET.displayName}.",
-        historyTitle = "История транзакций",
-        settingsTitle = "Настройки кошелька и сети",
-        qrTitle = "Получение TRON / QR",
+        historyTitle = "История",
+        settingsTitle = "Настройки",
+        qrTitle = "Карта получения и QR",
         confirmSendTitle = "Подтверждение перед отправкой",
         confirmBtn = "Подтвердить и отправить",
         cancelBtn = "Отмена",
         closeBtn = "Закрыть",
-        swapTooltip = "Переключить актив"
+        showText = "Показать",
+        hideText = "Скрыть"
     )
 }
 
@@ -302,6 +298,114 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun LuxuryQrEmblem(
+    modifier: Modifier = Modifier,
+    addressSeed: String = "T-GUARD"
+) {
+    val cells = remember(addressSeed) {
+        val hashBytes = addressSeed.toByteArray(Charsets.UTF_8)
+        List(11) { r ->
+            List(11) { c ->
+                val isTopLeftFinder = r in 0..2 && c in 0..2
+                val isTopRightFinder = r in 0..2 && c in 8..10
+                val isBottomLeftFinder = r in 8..10 && c in 0..2
+                when {
+                    isTopLeftFinder || isTopRightFinder || isBottomLeftFinder -> {
+                        val lr = if (r >= 8) r - 8 else r
+                        val lc = if (c >= 8) c - 8 else c
+                        lr == 0 || lr == 2 || lc == 0 || lc == 2 || (lr == 1 && lc == 1)
+                    }
+                    r == 5 && c == 5 -> true
+                    else -> {
+                        val b = hashBytes[((r * 11 + c) + hashBytes.size) % hashBytes.size].toInt() and 0xFF
+                        ((b + r * 3 + c * 5) % 2) == 0
+                    }
+                }
+            }
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color(0xFF2A1118),
+                        ObsidianCardElevated,
+                        Color(0xFF281D0E)
+                    )
+                )
+            )
+            .border(1.5.dp, RoyalGold, RoundedCornerShape(20.dp))
+            .padding(14.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            modifier = Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .background(ObsidianVoid.copy(alpha = 0.9f))
+                .border(1.dp, RoyalGold.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+                .padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            cells.forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    row.forEach { active ->
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(RoundedCornerShape(1.5.dp))
+                                .background(
+                                    if (active) RoyalGoldBright else Color.Transparent
+                                )
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LuxuryHeaderBadge(
+    label: String,
+    accentColor: Color,
+    containerColor: Color,
+    onClick: () -> Unit,
+    enabled: Boolean = true
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        containerColor,
+                        ObsidianCardElevated
+                    )
+                )
+            )
+            .border(
+                1.dp,
+                if (enabled) accentColor.copy(alpha = 0.75f) else ObsidianBorder,
+                RoundedCornerShape(12.dp)
+            )
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 11.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            color = if (enabled) accentColor else TextMutedAsh,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1
+        )
     }
 }
 
@@ -335,7 +439,7 @@ private fun NileWalletScreen() {
         FeeConfig.calculateUsdtFeeUsd(parsed)
     }
 
-    var selectedAsset by remember { mutableStateOf("TRX") } // "TRX" or "USDT"
+    var selectedAsset by remember { mutableStateOf("TRX") }
     var transferModeLabel by remember { mutableStateOf("Standard Transfer") }
     var recipientAddressInput by remember { mutableStateOf("") }
     var sendAmountInput by remember { mutableStateOf("") }
@@ -344,7 +448,7 @@ private fun NileWalletScreen() {
     var activeOverlay by remember { mutableStateOf(ActiveOverlay.NONE) }
     var pendingSendAmount by remember { mutableStateOf<BigDecimal?>(null) }
 
-    // حماية زر الرجوع في الجوال: يغلق القائمة/النافذة المفتوحة أولاً دون إخراج المستخدم من المحفظة
+    // إغلاق أي قائمة أو نافذة فرعية أولاً عند الضغط على زر الرجوع دون الخروج من المحفظة
     BackHandler(enabled = activeOverlay != ActiveOverlay.NONE) {
         if (activeOverlay == ActiveOverlay.CONFIRM_SEND) {
             pendingSendAmount = null
@@ -352,7 +456,7 @@ private fun NileWalletScreen() {
         activeOverlay = ActiveOverlay.NONE
     }
 
-    val cardShape = RoundedCornerShape(18.dp)
+    val cardShape = RoundedCornerShape(20.dp)
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = TextPrimaryIvory,
         unfocusedTextColor = TextPrimaryIvory,
@@ -450,7 +554,7 @@ private fun NileWalletScreen() {
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFF1A0C12),
+                            Color(0xFF210D16),
                             ObsidianVoid,
                             ObsidianVoid
                         )
@@ -460,12 +564,12 @@ private fun NileWalletScreen() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // شريط اللغات العلوي (العربية / الإنجليزية / الألمانية / الروسية)
+            // شريط اللغات العلوي الفاخر: العربية / الإنجليزية / الألمانية / الروسية
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AppLanguage.entries.forEach { langItem ->
@@ -484,7 +588,7 @@ private fun NileWalletScreen() {
                         ),
                         border = BorderStroke(
                             1.dp,
-                            if (selected) RoyalGold else ObsidianBorder
+                            if (selected) RoyalGoldBright else ObsidianBorder
                         ),
                         label = {
                             Text(
@@ -497,7 +601,7 @@ private fun NileWalletScreen() {
                 }
             }
 
-            // الترويسة مع أزرار QR الفخمة، السجلات، والإعدادات
+            // الترويسة الفخمة + أيقونة QR الفخمة + السجلات + الإعدادات
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -524,55 +628,29 @@ private fun NileWalletScreen() {
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    // أيقونة QR الفخمة
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(DeepCrimsonRich)
-                            .border(1.dp, RoyalGold.copy(alpha = 0.7f), RoundedCornerShape(12.dp))
-                            .clickable(enabled = activeWallet != null) {
-                                activeOverlay = ActiveOverlay.QR_RECEIVE
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.QrCode2,
-                            contentDescription = strings.qrTitle,
-                            tint = RoyalGoldBright
-                        )
-                    }
-
-                    IconButton(
-                        onClick = { activeOverlay = ActiveOverlay.HISTORY_LIST },
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(ObsidianSurface)
-                            .border(1.dp, ObsidianBorder, RoundedCornerShape(12.dp))
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.History,
-                            contentDescription = strings.historyTitle,
-                            tint = RoyalGold
-                        )
-                    }
-
-                    IconButton(
-                        onClick = { activeOverlay = ActiveOverlay.SETTINGS_LIST },
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(ObsidianSurface)
-                            .border(1.dp, ObsidianBorder, RoundedCornerShape(12.dp))
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = strings.settingsTitle,
-                            tint = CrimsonSoft
-                        )
-                    }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LuxuryHeaderBadge(
+                        label = "QR",
+                        accentColor = RoyalGoldBright,
+                        containerColor = DeepCrimsonRich,
+                        enabled = activeWallet != null,
+                        onClick = { activeOverlay = ActiveOverlay.QR_RECEIVE }
+                    )
+                    LuxuryHeaderBadge(
+                        label = strings.historyTitle,
+                        accentColor = RoyalGold,
+                        containerColor = ObsidianSurface,
+                        onClick = { activeOverlay = ActiveOverlay.HISTORY_LIST }
+                    )
+                    LuxuryHeaderBadge(
+                        label = strings.settingsTitle,
+                        accentColor = CrimsonSoft,
+                        containerColor = ObsidianSurface,
+                        onClick = { activeOverlay = ActiveOverlay.SETTINGS_LIST }
+                    )
                 }
             }
 
@@ -581,7 +659,7 @@ private fun NileWalletScreen() {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = cardShape,
-                    border = BorderStroke(1.dp, ObsidianBorder),
+                    border = BorderStroke(1.dp, RoyalGold.copy(alpha = 0.35f)),
                     colors = CardDefaults.cardColors(containerColor = ObsidianSurface)
                 ) {
                     Column(
@@ -634,7 +712,7 @@ private fun NileWalletScreen() {
                 }
             }
 
-            // بطاقة الرصيد الرئيسية + زر إخفاء/إظهار الرصيد
+            // بطاقة الرصيد الفخمة + زر إخفاء/إظهار الرصيد
             activeWallet?.let { wallet ->
                 Box(
                     modifier = Modifier
@@ -645,11 +723,11 @@ private fun NileWalletScreen() {
                                 colors = listOf(
                                     DeepCrimsonRich,
                                     ObsidianSurface,
-                                    Color(0xFF231910)
+                                    Color(0xFF291D0D)
                                 )
                             )
                         )
-                        .border(BorderStroke(1.dp, RoyalGold.copy(alpha = 0.65f)), cardShape)
+                        .border(BorderStroke(1.2.dp, RoyalGold.copy(alpha = 0.72f)), cardShape)
                         .padding(16.dp)
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -670,20 +748,20 @@ private fun NileWalletScreen() {
                                     style = MaterialTheme.typography.labelSmall,
                                     color = TextSecondaryChampagne
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Box(
                                     modifier = Modifier
-                                        .size(32.dp)
                                         .clip(CircleShape)
-                                        .background(ObsidianVoid.copy(alpha = 0.65f))
-                                        .clickable { hideBalances = !hideBalances },
-                                    contentAlignment = Alignment.Center
+                                        .background(ObsidianVoid.copy(alpha = 0.75f))
+                                        .border(1.dp, RoyalGold.copy(alpha = 0.65f), CircleShape)
+                                        .clickable { hideBalances = !hideBalances }
+                                        .padding(horizontal = 10.dp, vertical = 4.dp)
                                 ) {
-                                    Icon(
-                                        imageVector = if (hideBalances) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
-                                        contentDescription = "Hide/Show Balance",
-                                        tint = RoyalGold,
-                                        modifier = Modifier.size(18.dp)
+                                    Text(
+                                        text = if (hideBalances) strings.showText else strings.hideText,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = RoyalGoldBright,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
@@ -706,7 +784,7 @@ private fun NileWalletScreen() {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(ObsidianVoid.copy(alpha = 0.65f))
+                                .background(ObsidianVoid.copy(alpha = 0.7f))
                                 .border(1.dp, ObsidianBorder, RoundedCornerShape(12.dp))
                                 .padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -731,7 +809,7 @@ private fun NileWalletScreen() {
                                 },
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, RoyalGold.copy(alpha = 0.75f)),
+                                border = BorderStroke(1.dp, RoyalGold.copy(alpha = 0.8f)),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = RoyalGoldBright)
                             ) {
                                 Text(strings.copyAddressBtn, fontWeight = FontWeight.SemiBold)
@@ -753,7 +831,7 @@ private fun NileWalletScreen() {
                 }
             }
 
-            // بطاقة إدارة المفتاح الخاص + إخفاء/إظهار المفتاح الخاص
+            // إدارة المفتاح الخاص + زر إخفاء/إظهار المفتاح الخاص
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = cardShape,
@@ -764,12 +842,27 @@ private fun NileWalletScreen() {
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        text = strings.keySectionTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = RoyalGold,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = strings.keySectionTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = RoyalGold,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { revealPrivateKey = !revealPrivateKey }) {
+                            Text(
+                                text = if (revealPrivateKey) strings.hideText else strings.showText,
+                                color = RoyalGoldBright,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+
                     OutlinedTextField(
                         value = privateKeyInput,
                         onValueChange = { privateKeyInput = it },
@@ -782,17 +875,9 @@ private fun NileWalletScreen() {
                         } else {
                             PasswordVisualTransformation()
                         },
-                        trailingIcon = {
-                            IconButton(onClick = { revealPrivateKey = !revealPrivateKey }) {
-                                Icon(
-                                    imageVector = if (revealPrivateKey) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = "Toggle Private Key",
-                                    tint = RoyalGold
-                                )
-                            }
-                        },
                         label = { Text(strings.privKeyLabel) }
                     )
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -830,7 +915,7 @@ private fun NileWalletScreen() {
                             enabled = !isBusy,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, CrimsonSoft.copy(alpha = 0.7f)),
+                            border = BorderStroke(1.dp, CrimsonSoft.copy(alpha = 0.75f)),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimaryIvory)
                         ) {
                             Text(strings.importBtn, fontWeight = FontWeight.SemiBold)
@@ -839,7 +924,7 @@ private fun NileWalletScreen() {
                 }
             }
 
-            // بطاقة الإرسال والتحويل + نافذة اختيار العملة والتحويل + زر المبادلة + تأكيد قبل الإرسال
+            // الإرسال والتحويل + نافذة اختيار العملة والتحويل + زر المبادلة + تأكيد قبل الإرسال
             activeWallet?.let { wallet ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -871,31 +956,23 @@ private fun NileWalletScreen() {
                             }
 
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                // زر المبادلة السريعة بين TRX و USDT
-                                IconButton(
+                                OutlinedButton(
                                     onClick = {
                                         selectedAsset = if (selectedAsset == "TRX") "USDT" else "TRX"
                                     },
                                     enabled = !isBusy,
-                                    modifier = Modifier
-                                        .size(38.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(ObsidianCardElevated)
-                                        .border(1.dp, RoyalGold.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, RoyalGold.copy(alpha = 0.7f)),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = RoyalGoldBright)
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.SwapVert,
-                                        contentDescription = strings.swapTooltip,
-                                        tint = RoyalGoldBright
-                                    )
+                                    Text("⇄", fontWeight = FontWeight.ExtraBold)
                                 }
 
-                                // فتح نافذة/قائمة اختيار العملة والتحويل
                                 OutlinedButton(
                                     onClick = { activeOverlay = ActiveOverlay.ASSET_TRANSFER_SHEET },
                                     enabled = !isBusy,
                                     shape = RoundedCornerShape(10.dp),
-                                    border = BorderStroke(1.dp, CrimsonSoft.copy(alpha = 0.7f)),
+                                    border = BorderStroke(1.dp, CrimsonSoft.copy(alpha = 0.75f)),
                                     colors = ButtonDefaults.outlinedButtonColors(contentColor = RoyalGoldBright)
                                 ) {
                                     Text(strings.chooseAssetAndMode, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -975,7 +1052,7 @@ private fun NileWalletScreen() {
                 }
             }
 
-            // بطاقة معاينة الرسوم
+            // معاينة الرسوم
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = cardShape,
@@ -1015,7 +1092,7 @@ private fun NileWalletScreen() {
                 }
             }
 
-            // بطاقة ملخص المعاملات
+            // ملخص المعاملات
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = cardShape,
@@ -1101,7 +1178,7 @@ private fun NileWalletScreen() {
             )
         }
 
-        // نوافذ القوائم الفرعية (كلها تستجيب لزر الرجوع دون الخروج من المحفظة)
+        // نوافذ القوائم الفرعية (كلها تستجيب لزر الرجوع دون إخراج المستخدم من المحفظة)
         when (activeOverlay) {
             ActiveOverlay.ASSET_TRANSFER_SHEET -> {
                 AlertDialog(
@@ -1230,24 +1307,13 @@ private fun NileWalletScreen() {
                     text = {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(148.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(ObsidianCardElevated)
-                                    .border(1.5.dp, RoyalGold, RoundedCornerShape(16.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.QrCode2,
-                                    contentDescription = strings.qrTitle,
-                                    tint = RoyalGoldBright,
-                                    modifier = Modifier.size(104.dp)
-                                )
-                            }
+                            LuxuryQrEmblem(
+                                modifier = Modifier.size(168.dp),
+                                addressSeed = walletSnapshot?.tronAddress ?: "T-GUARD"
+                            )
                             walletSnapshot?.let {
                                 Text(
                                     text = it.tronAddress,
