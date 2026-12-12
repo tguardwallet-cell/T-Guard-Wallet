@@ -6,6 +6,8 @@
     <application
         android:allowBackup="false"
         android:supportsRtl="true"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
         android:label="T-Guard Wallet"
         android:theme="@android:style/Theme.Material.NoActionBar">
 
@@ -14,8 +16,8 @@
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
-                <action android:name="android:intent.action.MAIN" />
-                <category android:name="android:intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
