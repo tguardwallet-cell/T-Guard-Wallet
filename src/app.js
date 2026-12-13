@@ -1846,7 +1846,6 @@
       document.getElementById('pinSubtitle').textContent = mode === 'setup_1' ? t('pin_setup_sub') : (mode === 'setup_2' ? t('pin_confirm_sub') : t('pin_enter_sub'));
       document.getElementById('pinCancelBtn').textContent = t('pin_cancel');
       document.getElementById('pinCancelBtn').classList.toggle('invisible', !allowCancel);
-      document.getElementById('pinSkipSetupBtn').classList.add('hidden');   // the PIN can no longer be skipped
       document.getElementById('pinOverlay').classList.remove('hidden');
     }
     function cancelPinOverlay() { pinBuffer = ''; document.getElementById('pinOverlay').classList.add('hidden'); }
