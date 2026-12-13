@@ -3,1158 +3,910 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#050a0f" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:;" />
+  <meta name="theme-color" content="#070a12" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:;" />
   <title>T-Guard Wallet | USDT &amp; TRX</title>
 
-  <style>
-    * {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", "Cairo", "Tajawal", Tahoma, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
 
-    html, body {
-      background-color: #050a0f;
-      background-image:
-        radial-gradient(circle at 82% 14%, rgba(16, 185, 129, 0.16), transparent 44%),
-        radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.08), transparent 46%);
-      color: #f8fafc;
-      overflow-x: hidden;
-      margin: 0;
-      padding-bottom: 7.5rem;
-      min-height: 100vh;
-      max-width: 28rem;
-      margin-left: auto;
-      margin-right: auto;
-      position: relative;
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    * { font-family: 'Cairo', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body { background-color: #070a12; color: #f8fafc; overflow-x: hidden; margin: 0; }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.88) 0%, rgba(11, 15, 25, 0.94) 100%);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
     }
+    .asset-row-card {
+      background: linear-gradient(145deg, rgba(18, 26, 42, 0.92) 0%, rgba(10, 14, 24, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: all 0.16s ease;
+    }
+    .asset-row-card:active { transform: scale(0.985); border-color: rgba(245, 158, 11, 0.35); }
+    .hero-card {
+      background: radial-gradient(circle at top left, rgba(16, 185, 129, 0.18), transparent 55%),
+                  radial-gradient(circle at bottom right, rgba(245, 158, 11, 0.14), transparent 55%),
+                  linear-gradient(145deg, #111827 0%, #0b0f19 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .emerald-gradient { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .tron-ruby-gradient { background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%); }
+    .indigo-token-gradient { background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); }
+    .nav-glass {
+      background: rgba(13, 19, 33, 0.92);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.75);
+    }
+    .lang-pill-3d {
+      background: linear-gradient(145deg, #162033 0%, #0b101d 100%);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      box-shadow: 0 4px 0 #05080f, 0 8px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .lang-pill-3d:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #05080f, 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .lang-sheet-3d {
+      background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.15), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.14), transparent 50%),
+                  linear-gradient(160deg, #121a2b 0%, #080c16 100%);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      box-shadow: 0 -15px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .lang-card-3d {
+      background: linear-gradient(145deg, rgba(26, 36, 56, 0.85) 0%, rgba(12, 18, 30, 0.95) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 0 #060911, 0 12px 22px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .lang-card-3d.selected {
+      background: radial-gradient(circle at top left, rgba(245, 158, 11, 0.22), transparent 65%),
+                  linear-gradient(145deg, rgba(28, 38, 58, 0.95) 0%, rgba(14, 20, 34, 0.98) 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.75);
+      box-shadow: 0 6px 0 #78350f, 0 12px 28px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .flag-orb-3d {
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.35), inset 0 -3px 5px rgba(0, 0, 0, 0.45);
+    }
+    .ltr { direction: ltr; unicode-bidi: embed; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.25s ease-in-out 2; }
+    @keyframes slideUpSheet {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet { animation: slideUpSheet 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes pulseBanner {
+      0% { transform: translateY(-20px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .animate-banner { animation: pulseBanner 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 
     .hidden { display: none !important; }
+    svg { max-width: 100%; max-height: 100%; display: block; }
+    button svg, .nav-btn svg { width: 20px; height: 20px; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
     .flex { display: flex; }
     .grid { display: grid; }
-    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .items-center { align-items: center; }
-    .items-start { align-items: flex-start; }
     .justify-between { justify-content: space-between; }
     .justify-center { justify-content: center; }
-    .justify-end { justify-content: flex-end; }
-    .gap-1 { gap: 4px; }
-    .gap-1\.5 { gap: 6px; }
     .gap-2 { gap: 8px; }
-    .gap-2\.5 { gap: 10px; }
     .gap-3 { gap: 12px; }
-    .gap-4 { gap: 16px; }
-    .space-y-1 > * + * { margin-top: 4px; }
-    .space-y-1\.5 > * + * { margin-top: 6px; }
-    .space-y-2 > * + * { margin-top: 8px; }
-    .space-y-2\.5 > * + * { margin-top: 10px; }
-    .space-y-3 > * + * { margin-top: 12px; }
-    .space-y-4 > * + * { margin-top: 16px; }
-    .space-y-5 > * + * { margin-top: 20px; }
-    .p-2 { padding: 8px; }
-    .p-2\.5 { padding: 10px; }
-    .p-3 { padding: 12px; }
-    .p-3\.5 { padding: 14px; }
-    .p-4 { padding: 16px; }
-    .p-5 { padding: 20px; }
-    .p-6 { padding: 24px; }
-    .px-2 { padding-left: 8px; padding-right: 8px; }
-    .px-2\.5 { padding-left: 10px; padding-right: 10px; }
-    .px-3 { padding-left: 12px; padding-right: 12px; }
-    .px-3\.5 { padding-left: 14px; padding-right: 14px; }
-    .px-4 { padding-left: 16px; padding-right: 16px; }
-    .px-5 { padding-left: 20px; padding-right: 20px; }
-    .py-0\.5 { padding-top: 2px; padding-bottom: 2px; }
-    .py-1 { padding-top: 4px; padding-bottom: 4px; }
-    .py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
-    .py-2 { padding-top: 8px; padding-bottom: 8px; }
-    .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
-    .py-3 { padding-top: 12px; padding-bottom: 12px; }
-    .py-3\.5 { padding-top: 14px; padding-bottom: 14px; }
-    .pt-1 { padding-top: 4px; }
-    .pt-2 { padding-top: 8px; }
-    .pt-2\.5 { padding-top: 10px; }
-    .pt-3 { padding-top: 12px; }
-    .pt-4 { padding-top: 16px; }
-    .pt-5 { padding-top: 20px; }
-    .pb-2 { padding-bottom: 8px; }
-    .pb-3 { padding-bottom: 12px; }
-    .w-full { width: 100%; }
-    .w-8 { width: 32px; }
-    .w-9 { width: 36px; }
-    .w-10 { width: 40px; }
-    .w-11 { width: 44px; }
-    .w-14 { width: 56px; }
-    .w-16 { width: 64px; }
-    .h-1\.5 { height: 6px; }
-    .h-8 { height: 32px; }
-    .h-9 { height: 36px; }
-    .h-10 { height: 40px; }
-    .h-11 { height: 44px; }
-    .h-14 { height: 56px; }
-    .h-16 { height: 64px; }
-    .h-48 { height: 192px; }
-    .max-w-md { max-width: 448px; }
-    .max-w-xs { max-width: 320px; }
-    .max-h-32 { max-height: 128px; }
-    .max-h-40 { max-height: 160px; }
-    .max-h-56 { max-height: 224px; }
-    .max-h-\[86vh\] { max-height: 86vh; }
-    .mx-auto { margin-left: auto; margin-right: auto; }
-    .my-auto { margin-top: auto; margin-bottom: auto; }
-    .my-2 { margin-top: 8px; margin-bottom: 8px; }
-    .mt-1 { margin-top: 4px; }
-    .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 12px; }
-    .mt-6 { margin-top: 24px; }
-    .-my-2\.5 { margin-top: -10px; margin-bottom: -10px; }
-    .rounded-lg { border-radius: 8px; }
     .rounded-xl { border-radius: 12px; }
     .rounded-2xl { border-radius: 16px; }
     .rounded-3xl { border-radius: 24px; }
-    .rounded-full { border-radius: 9999px; }
-    .shrink-0 { flex-shrink: 0; }
-    .flex-1 { flex: 1 1 0%; }
-    .flex-col { flex-direction: column; }
-    .overflow-hidden { overflow: hidden; }
-    .overflow-y-auto { overflow-y: auto; }
-    .overflow-x-auto { overflow-x: auto; }
-    .overflow-visible { overflow: visible; }
-    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .break-all { word-break: break-all; }
-    .break-words { overflow-wrap: break-word; }
-    .whitespace-nowrap { white-space: nowrap; }
-    .text-center { text-align: center; }
-    .text-right { text-align: right; }
-    .text-end { text-align: right; }
-    .text-start { text-align: left; }
-    .font-bold { font-weight: 700; }
-    .font-extrabold { font-weight: 800; }
-    .font-semibold { font-weight: 600; }
-    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    .text-\[10px\] { font-size: 10px; }
-    .text-\[11px\] { font-size: 11px; }
-    .text-xs { font-size: 12px; line-height: 16px; }
-    .text-sm { font-size: 14px; line-height: 20px; }
-    .text-base { font-size: 16px; line-height: 24px; }
-    .text-lg { font-size: 18px; line-height: 28px; }
-    .text-xl { font-size: 20px; line-height: 28px; }
-    .text-2xl { font-size: 24px; line-height: 32px; }
-    .text-3xl { font-size: 30px; line-height: 36px; }
-    .text-4xl { font-size: 36px; line-height: 40px; }
-    .leading-tight { line-height: 1.25; }
-    .leading-relaxed { line-height: 1.625; }
-
-    .text-white { color: #ffffff; }
-    .text-slate-200 { color: #e2e8f0; }
-    .text-slate-300 { color: #cbd5e1; }
-    .text-slate-400 { color: #94a3b8; }
-    .text-slate-500 { color: #64748b; }
-    .text-slate-950 { color: #020617; }
-    .text-emerald-300 { color: #6ee7b7; }
-    .text-emerald-400 { color: #34d399; }
-    .text-amber-300 { color: #fcd34d; }
-    .text-amber-400 { color: #fbbf24; }
-    .text-red-300 { color: #fca5a5; }
-    .text-red-400 { color: #f87171; }
-
-    .bg-slate-800 { background-color: #121b24; }
-    .bg-slate-900 { background-color: #0b1219; }
-    .bg-slate-950 { background-color: #050a0f; }
-    .bg-black\/30 { background-color: rgba(0, 0, 0, 0.34); }
-    .bg-black\/40 { background-color: rgba(0, 0, 0, 0.44); }
-    .bg-black\/45 { background-color: rgba(0, 0, 0, 0.50); }
-    .bg-black\/50 { background-color: rgba(0, 0, 0, 0.56); }
-    .bg-black\/80 { background-color: rgba(3, 7, 11, 0.86); }
-    .bg-black\/85 { background-color: rgba(3, 7, 11, 0.90); }
-    .bg-black\/95 { background-color: rgba(3, 7, 11, 0.97); }
-    .bg-white\/5 { background-color: rgba(255, 255, 255, 0.05); }
-    .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.12); }
-    .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.17); }
-    .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.12); }
-    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.17); }
-    .bg-red-500\/10 { background-color: rgba(239, 68, 68, 0.13); }
-    .bg-red-500\/15 { background-color: rgba(239, 68, 68, 0.18); }
-
-    .border { border: 1px solid rgba(255, 255, 255, 0.075); }
-    .border-2 { border-width: 2px; border-style: solid; }
-    .border-slate-700 { border-color: #21303f; }
-    .border-slate-800 { border-color: #141f2a; }
-    .border-white\/5 { border-color: rgba(255, 255, 255, 0.05); }
-    .border-white\/10 { border-color: rgba(255, 255, 255, 0.085); }
-    .border-emerald-400 { border-color: #34d399; }
-    .border-emerald-500\/20 { border-color: rgba(16, 185, 129, 0.22); }
-    .border-emerald-500\/25 { border-color: rgba(16, 185, 129, 0.28); }
-    .border-amber-500\/20 { border-color: rgba(245, 158, 11, 0.22); }
-    .border-amber-500\/25 { border-color: rgba(245, 158, 11, 0.28); }
-    .border-amber-500\/30 { border-color: rgba(245, 158, 11, 0.34); }
-    .border-amber-500\/35 { border-color: rgba(245, 158, 11, 0.38); }
-    .border-red-500\/25 { border-color: rgba(239, 68, 68, 0.28); }
-    .border-t { border-top: 1px solid rgba(255, 255, 255, 0.07); }
-    .border-b { border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-
-    .fixed { position: fixed; }
-    .sticky { position: sticky; }
-    .relative { position: relative; }
-    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
-    .top-0 { top: 0; }
-    .top-3 { top: 12px; }
-    .bottom-4 { bottom: 16px; }
-    .left-3 { left: 12px; }
-    .right-3 { right: 12px; }
-    .left-4 { left: 16px; }
-    .right-4 { right: 16px; }
-    .z-10 { z-index: 10; }
-    .z-20 { z-index: 20; }
-    .z-30 { z-index: 30; }
-    .z-50 { z-index: 50; }
-    .z-\[45\] { z-index: 45; }
-    .z-\[60\] { z-index: 60; }
-    .z-\[65\] { z-index: 65; }
-    .z-\[70\] { z-index: 70; }
-    .z-\[80\] { z-index: 80; }
-    .z-\[90\] { z-index: 90; }
-    .pointer-events-none { pointer-events: none; }
-    .cursor-pointer { cursor: pointer; }
-    .select-all { user-select: all; }
-    .select-none { user-select: none; }
-    .touch-none { touch-action: none; }
-    .aspect-square { aspect-ratio: 1 / 1; }
-    .object-cover { object-fit: cover; }
-
-    .header-dark {
-      background: linear-gradient(180deg, rgba(5, 10, 15, 0.96) 0%, rgba(5, 10, 15, 0.88) 100%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    }
-
-    .wallet-switcher-card {
-      background: linear-gradient(145deg, rgba(16, 26, 35, 0.96) 0%, rgba(10, 17, 23, 0.99) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-    }
-
-    .glass-card {
-      background: linear-gradient(145deg, rgba(15, 24, 32, 0.94) 0%, rgba(9, 15, 21, 0.98) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.075);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
-    }
-
-    .asset-row-card {
-      background: linear-gradient(145deg, rgba(16, 26, 35, 0.95) 0%, rgba(9, 15, 21, 0.99) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.075);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-    }
-
-    .hero-card {
-      background:
-        radial-gradient(circle at 22% 14%, rgba(16, 185, 129, 0.20), transparent 52%),
-        radial-gradient(circle at 86% 84%, rgba(245, 158, 11, 0.11), transparent 55%),
-        linear-gradient(150deg, #0f1b24 0%, #080f15 100%);
-      border: 1px solid rgba(16, 185, 129, 0.16);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.62);
-    }
-
-    .pin-screen-bg {
-      background:
-        radial-gradient(circle at 52% 24%, rgba(16, 185, 129, 0.22), transparent 48%),
-        radial-gradient(circle at 82% 82%, rgba(16, 185, 129, 0.10), transparent 50%),
-        linear-gradient(180deg, #071318 0%, #04090e 100%);
-    }
-
-    .pin-key-btn {
-      background: linear-gradient(145deg, rgba(17, 27, 36, 0.94) 0%, rgba(10, 17, 23, 0.99) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      box-shadow: 0 5px 0 rgba(2, 6, 10, 0.92), 0 10px 20px rgba(0, 0, 0, 0.52);
-      color: #f8fafc;
-      transition: transform 0.1s ease, border-color 0.15s ease;
-    }
-
-    .pin-key-btn:active {
-      transform: translateY(2px);
-      border-color: rgba(52, 211, 153, 0.45);
-    }
-
-    .gold-gradient {
-      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-      box-shadow: 0 8px 20px rgba(180, 83, 9, 0.25);
-    }
-
-    .emerald-gradient {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
-    }
-
-    .tron-ruby-gradient {
-      background: radial-gradient(circle at 30% 30%, rgba(248, 113, 113, 0.35), transparent 60%), linear-gradient(135deg, #991b1b 0%, #3b0707 100%);
-    }
-
-    /* شريط التنقل السفلي داكن 100% مثل المشروع السابق */
-    nav#bottomNav,
-    .nav-glass {
-      background: linear-gradient(180deg, #0b131a 0%, #070d12 100%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85) !important;
-    }
-
-    nav#bottomNav button,
-    .nav-tab-inactive {
-      background: transparent !important;
-      color: #94a3b8 !important;
-      border: 1px solid transparent !important;
-    }
-
-    nav#bottomNav button.nav-tab-active,
-    .nav-tab-active {
-      background: linear-gradient(145deg, #0d3329 0%, #08211b 100%) !important;
-      border: 1px solid rgba(52, 211, 153, 0.24) !important;
-      color: #34d399 !important;
-      box-shadow: inset 0 1px 0 rgba(110, 231, 183, 0.14), 0 6px 16px rgba(0, 0, 0, 0.45) !important;
-    }
-
-    .lang-pill-3d {
-      background: linear-gradient(145deg, #121d27 0%, #080f15 100%);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      box-shadow: 0 4px 0 #03060a, 0 8px 18px rgba(0, 0, 0, 0.65);
-    }
-
-    .lang-sheet-3d {
-      background:
-        radial-gradient(circle at top right, rgba(245, 158, 11, 0.14), transparent 45%),
-        radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.14), transparent 50%),
-        linear-gradient(160deg, #0f1822 0%, #060b10 100%);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-    }
-
-    .lang-card-3d {
-      background: linear-gradient(145deg, rgba(20, 30, 41, 0.90) 0%, rgba(9, 15, 22, 0.97) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 6px 0 #04070c, 0 12px 22px rgba(0, 0, 0, 0.6);
-    }
-
-    .lang-card-3d.selected {
-      background:
-        radial-gradient(circle at top left, rgba(245, 158, 11, 0.22), transparent 65%),
-        linear-gradient(145deg, rgba(23, 34, 46, 0.96) 0%, rgba(11, 17, 25, 0.99) 100%);
-      border: 1.5px solid rgba(245, 158, 11, 0.75);
-    }
-
-    .ltr { direction: ltr; unicode-bidi: embed; }
-    button, input, textarea { font-family: inherit; }
-    button { cursor: pointer; }
-    .progress-fill { height: 100%; border-radius: 9999px; transition: width 0.25s ease; width: 0%; }
-
-    #toast {
-      position: fixed;
-      top: 70px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: linear-gradient(145deg, #11202c 0%, #081017 100%);
-      color: #f8fafc;
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      padding: 10px 18px;
-      border-radius: 16px;
-      font-size: 12px;
-      font-weight: 800;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 80;
-      max-width: 90vw;
-      text-align: center;
-    }
-    #toast.visible { opacity: 1; }
+    .p-3 { padding: 12px; }
+    .p-4 { padding: 16px; }
+    .p-5 { padding: 20px; }
+    .px-5 { padding-left: 20px; padding-right: 20px; }
+    .py-3 { padding-top: 12px; padding-bottom: 12px; }
+    .w-full { width: 100%; }
+    .max-w-md { max-width: 448px; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
   </style>
 </head>
-<body>
-
-  <div id="luxuryDepositBanner" class="hidden fixed top-3 left-3 right-3 max-w-md mx-auto z-[90] hero-card border border-emerald-400/50 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer">
-    <div class="flex items-center gap-3 overflow-hidden">
-      <div class="w-10 h-10 rounded-xl emerald-gradient flex items-center justify-center text-white font-extrabold text-lg shrink-0">↓</div>
-      <div class="overflow-hidden">
-        <div id="bannerDepositTitle" class="text-xs font-extrabold text-emerald-300 truncate">تم استلام دفعة جديدة</div>
-        <div id="bannerDepositBody" class="text-[11px] text-slate-200 truncate">+0.00 USDT</div>
-      </div>
-    </div>
-    <span class="text-[10px] font-bold text-amber-300 bg-amber-500/15 px-2 py-1 rounded-lg shrink-0">T-Guard</span>
-  </div>
-
-  <div id="tokenSearchModal" class="hidden fixed inset-0 bg-black/85 z-[60] flex items-center justify-center p-4">
-    <div class="lang-sheet-3d w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[86vh] flex flex-col">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 data-i18n="token_mgr_title" class="text-base font-extrabold text-white">إدارة والبحث عن العملات</h3>
-          <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
-            <span>🛡️</span>
-            <span data-i18n="scam_shield_sub">محمي بفلتر مكافحة الاحتيال وانتحال الأسماء</span>
-          </p>
-        </div>
-        <button id="closeTokenSearchBtn" type="button" class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm">✕</button>
-      </div>
-
-      <div class="relative flex items-center gap-2">
-        <input id="modalTokenSearchInput" type="text" data-i18n-placeholder="token_search_ph" placeholder="ابحث عن أي عملة موثّقة أو الصق عقد T..." class="w-full px-3.5 py-3 rounded-2xl bg-slate-950 border border-amber-500/35 text-xs font-semibold text-white" />
-        <button id="clearSearchBtn" type="button" class="hidden text-slate-400 text-xs px-2 py-1">✕</button>
-      </div>
-
-      <div id="customContractCard" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="overflow-hidden">
-            <span class="text-[10px] font-extrabold text-amber-300" data-i18n="contract_detected">فحص العقد الذكي TRC20</span>
-            <div id="detectedTokenTitle" class="text-sm font-extrabold text-white mt-0.5 truncate">جاري قراءة بيانات العقد...</div>
-            <div id="detectedTokenMeta" class="text-[10px] font-mono text-slate-400 ltr">T...</div>
-          </div>
-          <button id="importDetectedTokenBtn" type="button" data-i18n="btn_add_token" class="px-3.5 py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs shrink-0">+ إضافة</button>
-        </div>
-        <p id="unverifiedContractWarning" class="hidden text-[10px] text-red-300 bg-red-500/15 border border-red-500/25 rounded-xl px-2.5 py-1.5 leading-relaxed" data-i18n="unverified_contract_warn">
-          تنبيه: هذا العقد غير موثّق رسمياً؛ تأكد من مصدره قبل التعامل لتجنب العملات الوهمية.
+<body class="min-h-screen flex flex-col max-w-md mx-auto relative pb-28">
+<div class="hidden fixed top-3 left-3 right-3 max-w-md mx-auto z-[90] hero-card border border-emerald-400/50 rounded-2xl p-3.5 shadow-2xl shadow-emerald-500/25 flex items-center justify-between gap-3 cursor-pointer animate-banner" id="luxuryDepositBanner">
+<div class="flex items-center gap-3 overflow-hidden">
+<div class="w-10 h-10 rounded-xl emerald-gradient flex items-center justify-center text-white font-extrabold text-lg shrink-0 shadow-md">↓</div>
+<div class="overflow-hidden">
+<div class="text-xs font-extrabold text-emerald-300 truncate" id="bannerDepositTitle">💰 تم استلام دفعة جديدة</div>
+<div class="text-[11px] text-slate-200 truncate" id="bannerDepositBody">+0.00 USDT</div>
+</div>
+</div>
+<span class="text-[10px] font-bold text-amber-300 bg-amber-500/15 px-2 py-1 rounded-lg shrink-0">T-Guard</span>
+</div>
+<div class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center p-4" id="tokenSearchModal">
+<div class="lang-sheet-3d animate-sheet w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[86vh] flex flex-col">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="text-base font-extrabold text-white" data-i18n="token_mgr_title">إدارة والبحث عن العملات</h3>
+<p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1" data-i18n="token_mgr_sub">
+<span>🛡️</span>
+<span data-i18n="scam_shield_sub">محمي بفلتر مكافحة الاحتيال وانتحال الأسماء</span>
+</p>
+</div>
+<button class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm" id="closeTokenSearchBtn" type="button">✕</button>
+</div>
+<div class="relative">
+<input class="w-full px-10 py-3 rounded-2xl bg-slate-950/90 border border-amber-500/35 text-xs font-semibold text-white focus:outline-none focus:border-amber-400 shadow-inner" data-i18n-placeholder="token_search_ph" id="modalTokenSearchInput" placeholder="ابحث عن أي عملة موثّقة أو الصق عقد T..." type="text"/>
+<svg class="w-4 h-4 text-amber-400 absolute top-3.5 rtl:right-3.5 ltr:left-3.5 pointer-events-none" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path></svg>
+<div class="hidden w-4 h-4 rounded-full border-2 border-amber-400 border-t-transparent animate-spin absolute top-3.5 rtl:left-9 ltr:right-9" id="searchLiveSpinner"></div>
+<button class="hidden absolute top-3 rtl:left-3 ltr:right-3 text-slate-400 hover:text-white text-xs px-1.5 py-0.5" id="clearSearchBtn" type="button">✕</button>
+</div>
+<div class="hidden bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 space-y-2.5" id="customContractCard">
+<div class="flex items-center justify-between gap-2">
+<div class="overflow-hidden">
+<span class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider" data-i18n="contract_detected" id="contractSecurityBadge">فحص العقد الذكي TRC20</span>
+<div class="text-sm font-extrabold text-white mt-0.5 truncate" id="detectedTokenTitle">جاري قراءة بيانات العقد...</div>
+<div class="text-[10px] font-mono text-slate-400 ltr" id="detectedTokenMeta">T...</div>
+</div>
+<button class="px-3.5 py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs shadow-lg shrink-0" data-i18n="btn_add_token" id="importDetectedTokenBtn" type="button">+ إضافة</button>
+</div>
+<p class="hidden text-[10px] text-red-300 bg-red-500/15 border border-red-500/25 rounded-xl px-2.5 py-1.5 leading-relaxed" data-i18n="unverified_contract_warn" id="unverifiedContractWarning">
+          ⚠️ تنبيه: هذا العقد غير موثّق رسمياً؛ تأكد من مصدره قبل التعامل لتجنب العملات الوهمية.
         </p>
-      </div>
-
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-[11px] font-extrabold overflow-x-auto">
-          <button type="button" data-dir-filter="all" id="dirFilter-all" class="px-3 py-1 rounded-full gold-gradient text-slate-950 shrink-0" data-i18n="filter_all">الكل</button>
-          <button type="button" data-dir-filter="verified" id="dirFilter-verified" class="px-3 py-1 rounded-full bg-white/5 text-emerald-400 border border-emerald-500/25 shrink-0" data-i18n="filter_verified">✓ الموثّقة</button>
-          <button type="button" data-dir-filter="enabled" id="dirFilter-enabled" class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 shrink-0" data-i18n="filter_enabled">المفعّلة</button>
-        </div>
-        <span id="directoryCountBadge" class="text-[10px] font-bold text-slate-400 shrink-0"></span>
-      </div>
-
-      <div id="tokenDirectoryList" class="space-y-2.5 overflow-y-auto flex-1"></div>
-    </div>
-  </div>
-
-  <div id="languageModal" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
-    <div class="lang-sheet-3d w-full max-w-md rounded-3xl p-6 space-y-5 relative overflow-hidden">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 data-i18n="lang_modal_title" class="text-base font-extrabold text-white">اختر لغة الواجهة</h3>
-          <p data-i18n="lang_modal_sub" class="text-[11px] text-amber-300 font-semibold">تتغير اللغة والاتجاه فوراً بدقة عالية</p>
-        </div>
-        <button id="closeLangModalBtn" type="button" class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300 flex items-center justify-center text-sm">✕</button>
-      </div>
-
-      <div class="grid grid-cols-1 gap-3.5 pt-1">
-        <button id="langCard-ar" data-lang-select="ar" type="button" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-right">
-          <div>
-            <div class="text-sm font-extrabold text-white">العربية</div>
-            <div class="text-[11px] text-slate-400 font-semibold">Arabic • واجهة عربية كاملة</div>
-          </div>
-          <div id="langCheck-ar" class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold"></div>
-        </button>
-
-        <button id="langCard-en" data-lang-select="en" type="button" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-start">
-          <div>
-            <div class="text-sm font-extrabold text-white">English</div>
-            <div class="text-[11px] text-slate-400 font-semibold">International • Global Standard</div>
-          </div>
-          <div id="langCheck-en" class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold"></div>
-        </button>
-
-        <button id="langCard-de" data-lang-select="de" type="button" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-start">
-          <div>
-            <div class="text-sm font-extrabold text-white">Deutsch</div>
-            <div class="text-[11px] text-slate-400 font-semibold">German • Europäischer Standard</div>
-          </div>
-          <div id="langCheck-de" class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold"></div>
-        </button>
-
-        <button id="langCard-ru" data-lang-select="ru" type="button" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-start">
-          <div>
-            <div class="text-sm font-extrabold text-white">Русский</div>
-            <div class="text-[11px] text-slate-400 font-semibold">Russian • Полный интерфейс</div>
-          </div>
-          <div id="langCheck-ru" class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold"></div>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div id="multiWalletModal" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
-    <div class="lang-sheet-3d w-full max-w-md rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 data-i18n="mw_title" class="text-base font-extrabold text-white">إدارة المحافظ (Multi-Wallet)</h3>
-          <p data-i18n="mw_sub" class="text-[11px] text-amber-300 font-semibold">بدّل بين محافظك أو أضف محفظة جديدة</p>
-        </div>
-        <button id="closeMwModalBtn" type="button" class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm">✕</button>
-      </div>
-
-      <div id="multiWalletList" class="space-y-2.5 max-h-56 overflow-y-auto"></div>
-
-      <div class="grid grid-cols-2 gap-2.5 pt-2 border-t">
-        <button id="mwCreateBtn" type="button" data-i18n="mw_btn_create" class="py-3 rounded-2xl emerald-gradient font-extrabold text-xs text-white">+ محفظة جديدة (12 كلمة)</button>
-        <button id="mwToggleImportBtn" type="button" data-i18n="mw_btn_import" class="py-3 rounded-2xl glass-card font-extrabold text-xs text-amber-300">استيراد محفظة</button>
-      </div>
-
-      <div id="mwImportBox" class="hidden space-y-2.5 pt-2 border-t">
-        <input id="mwNewNameInput" type="text" data-i18n-placeholder="mw_name_ph" placeholder="اسم المحفظة (مثلاً: محفظة العمل)" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
-        <textarea id="mwSecretInput" rows="2" data-i18n-placeholder="mw_secret_ph" placeholder="أدخل 12 كلمة أو المفتاح الخاص (64 حرفاً)..." class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono ltr text-white"></textarea>
-        <button id="mwConfirmImportBtn" type="button" data-i18n="btn_confirm_import" class="w-full py-2.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs">تأكيد الاستيراد</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="swapModal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4">
-    <div class="lang-sheet-3d w-full max-w-md rounded-3xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 data-i18n="swap_title" class="text-base font-extrabold text-white">مبادلة فورية ذكية</h3>
-          <p data-i18n="swap_sub" class="text-[11px] text-emerald-400 font-semibold">حوّل أي عملة رقمية إلى USDT بلمسة واحدة</p>
-        </div>
-        <button id="closeSwapModalBtn" type="button" class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm">✕</button>
-      </div>
-
-      <div class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between text-xs">
-          <span data-i18n="swap_from" class="text-slate-400 font-semibold">تبيع (من):</span>
-          <div class="flex items-center gap-1.5 ltr">
-            <span id="swapFromAvail" class="text-slate-300 font-bold">0.00</span>
-            <button type="button" data-swap-pct="0.25" class="px-1.5 py-0.5 rounded bg-white/5 text-[10px] font-extrabold text-amber-300">25%</button>
-            <button type="button" data-swap-pct="0.50" class="px-1.5 py-0.5 rounded bg-white/5 text-[10px] font-extrabold text-amber-300">50%</button>
-            <button type="button" data-swap-pct="1.0" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-[10px] font-extrabold text-emerald-400">MAX</button>
-          </div>
-        </div>
-        <div class="flex items-center gap-3">
-          <button type="button" id="swapFromSelectorBtn" class="px-3 py-2 rounded-xl lang-pill-3d flex items-center gap-2 shrink-0">
-            <span id="swapFromBadge" class="text-xs font-extrabold text-amber-300">TRX</span>
-            <span class="text-[9px] text-slate-400">▼</span>
-          </button>
-          <input id="swapAmountInput" type="number" step="any" placeholder="0.00" class="w-full bg-transparent text-2xl font-extrabold text-white ltr text-right" />
-        </div>
-      </div>
-
-      <div class="flex justify-center -my-2.5 relative z-10">
-        <button type="button" id="flipSwapBtn" class="w-10 h-10 rounded-full lang-pill-3d flex items-center justify-center text-amber-400 font-extrabold">⇅</button>
-      </div>
-
-      <div class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between text-xs">
-          <span data-i18n="swap_to_est" class="text-slate-400 font-semibold">تستلم (إلى):</span>
-          <span id="swapRateLabel" class="text-amber-400 font-bold ltr text-[11px]">1 TRX ≈ $0.0000</span>
-        </div>
-        <div class="flex items-center justify-between gap-3">
-          <button type="button" id="swapToSelectorBtn" class="px-3 py-2 rounded-xl emerald-gradient flex items-center gap-2 shrink-0">
-            <span id="swapToBadge" class="text-xs font-extrabold text-white">USDT</span>
-            <span class="text-[9px] text-white">▼</span>
-          </button>
-          <div class="text-right ltr overflow-hidden">
-            <span id="swapEstimatedOutput" class="text-2xl font-extrabold text-emerald-400 truncate">0.00</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-black/40 border border-white/5 rounded-2xl p-3 space-y-1.5 text-[11px]">
-        <div class="flex justify-between">
-          <span data-i18n="swap_route_label" class="text-slate-400">مسار السيولة الذكي:</span>
-          <span id="swapRouteDisplay" class="font-mono font-bold text-amber-300 ltr">TRX → USDT</span>
-        </div>
-        <div class="flex justify-between">
-          <span data-i18n="service_fee_label" class="text-slate-400">رسوم الخدمة (المنصة):</span>
-          <span class="font-bold text-emerald-400 ltr">0.30%</span>
-        </div>
-      </div>
-
-      <button id="confirmSwapBtn" type="button" data-i18n="btn_confirm_swap" class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm">
+</div>
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 text-[11px] font-extrabold overflow-x-auto pb-0.5">
+<button class="px-3 py-1 rounded-full gold-gradient text-slate-950 shrink-0" data-dir-filter="all" data-i18n="filter_all" id="dirFilter-all" type="button">الكل</button>
+<button class="px-3 py-1 rounded-full bg-white/5 text-emerald-400 border border-emerald-500/25 shrink-0" data-dir-filter="verified" data-i18n="filter_verified" id="dirFilter-verified" type="button">✓ الموثّقة</button>
+<button class="px-3 py-1 rounded-full bg-white/5 text-slate-300 border border-white/10 shrink-0" data-dir-filter="enabled" data-i18n="filter_enabled" id="dirFilter-enabled" type="button">المفعّلة</button>
+</div>
+<span class="text-[10px] font-bold text-slate-400 shrink-0" id="directoryCountBadge"></span>
+</div>
+<div class="space-y-2.5 overflow-y-auto flex-1 pr-0.5" id="tokenDirectoryList"></div>
+</div>
+</div>
+<div class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center p-4" id="languageModal">
+<div class="lang-sheet-3d animate-sheet w-full max-w-md rounded-3xl p-6 space-y-5 relative overflow-hidden">
+<div class="w-12 h-1.5 rounded-full bg-amber-400/30 mx-auto -mt-1"></div>
+<div class="flex items-center justify-between">
+<div>
+<h3 class="text-base font-extrabold text-white tracking-tight" data-i18n="lang_modal_title">اختر لغة الواجهة</h3>
+<p class="text-[11px] text-amber-300/80 font-semibold" data-i18n="lang_modal_sub">تتغير اللغة والاتجاه فوراً بدقة عالية</p>
+</div>
+<button class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center text-sm active:scale-90 transition" id="closeLangModalBtn" type="button">✕</button>
+</div>
+<div class="grid grid-cols-1 gap-3.5 pt-1">
+<button class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-right" data-lang-select="ar" id="langCard-ar" type="button">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-full flag-orb-3d overflow-hidden shrink-0 border border-white/20 flex items-center justify-center bg-[#006C35]">
+<svg class="w-full h-full" viewbox="0 0 36 36"><rect fill="#006C35" height="36" width="36"></rect><path d="M9 13h18v2.5H9zm2 4h14v2H11z" fill="#fff" opacity="0.9"></path><path d="M10 23.5h16l-1.5 1.8H11.5z" fill="#fff"></path></svg>
+</div>
+<div>
+<div class="text-sm font-extrabold text-white">العربية</div>
+<div class="text-[11px] text-slate-400 font-semibold">Arabic • واجهة عربية كاملة</div>
+</div>
+</div>
+<div class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold" id="langCheck-ar"></div>
+</button>
+<button class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-left" data-lang-select="en" id="langCard-en" type="button">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-full flag-orb-3d overflow-hidden shrink-0 border border-white/20">
+<svg class="w-full h-full" viewbox="0 0 36 36"><rect fill="#B22234" height="36" width="36"></rect><path d="M0 5h36v3H0zm0 6h36v3H0zm0 6h36v3H0zm0 6h36v3H0zm0 6h36v3H0z" fill="#fff"></path><rect fill="#3C3B6E" height="19" width="17"></rect></svg>
+</div>
+<div>
+<div class="text-sm font-extrabold text-white">English</div>
+<div class="text-[11px] text-slate-400 font-semibold">International • Global Standard</div>
+</div>
+</div>
+<div class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold" id="langCheck-en"></div>
+</button>
+<button class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-left" data-lang-select="de" id="langCard-de" type="button">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-full flag-orb-3d overflow-hidden shrink-0 border border-white/20">
+<svg class="w-full h-full" viewbox="0 0 36 36"><rect fill="#111827" height="12" width="36" y="0"></rect><rect fill="#DD0000" height="12" width="36" y="12"></rect><rect fill="#FFCE00" height="12" width="36" y="24"></rect></svg>
+</div>
+<div>
+<div class="text-sm font-extrabold text-white">Deutsch</div>
+<div class="text-[11px] text-slate-400 font-semibold">German • Europäischer Standard</div>
+</div>
+</div>
+<div class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold" id="langCheck-de"></div>
+</button>
+<button class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-left" data-lang-select="ru" id="langCard-ru" type="button">
+<div class="flex items-center gap-3.5">
+<div class="w-11 h-11 rounded-full flag-orb-3d overflow-hidden shrink-0 border border-white/20">
+<svg class="w-full h-full" viewbox="0 0 36 36"><rect fill="#F8FAFC" height="12" width="36" y="0"></rect><rect fill="#0039A6" height="12" width="36" y="12"></rect><rect fill="#D52B1E" height="12" width="36" y="24"></rect></svg>
+</div>
+<div>
+<div class="text-sm font-extrabold text-white">Русский</div>
+<div class="text-[11px] text-slate-400 font-semibold">Russian • Полный интерфейс</div>
+</div>
+</div>
+<div class="px-2.5 py-1 rounded-xl text-[10px] font-extrabold" id="langCheck-ru"></div>
+</button>
+</div>
+</div>
+</div>
+<div class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center p-4" id="multiWalletModal">
+<div class="lang-sheet-3d animate-sheet w-full max-w-md rounded-3xl p-5 space-y-4">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="text-base font-extrabold text-white" data-i18n="mw_title">إدارة المحافظ (Multi-Wallet)</h3>
+<p class="text-[11px] text-amber-300/80 font-semibold" data-i18n="mw_sub">بدّل بين محافظك أو أضف محفظة جديدة</p>
+</div>
+<button class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm" id="closeMwModalBtn" type="button">✕</button>
+</div>
+<div class="space-y-2.5 max-h-56 overflow-y-auto" id="multiWalletList"></div>
+<div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-white/10">
+<button class="py-3 rounded-2xl emerald-gradient font-extrabold text-xs text-white shadow-lg shadow-emerald-500/20" data-i18n="mw_btn_create" id="mwCreateBtn" type="button">+ محفظة جديدة (12 كلمة)</button>
+<button class="py-3 rounded-2xl glass-card hover:bg-slate-800 font-extrabold text-xs text-amber-300" data-i18n="mw_btn_import" id="mwToggleImportBtn" type="button">استيراد محفظة</button>
+</div>
+<div class="hidden space-y-2.5 pt-2 border-t border-white/10" id="mwImportBox">
+<input class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-amber-400" data-i18n-placeholder="mw_name_ph" id="mwNewNameInput" placeholder="اسم المحفظة (مثلاً: محفظة العمل)" type="text"/>
+<textarea class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono ltr focus:outline-none focus:border-emerald-500" data-i18n-placeholder="mw_secret_ph" id="mwSecretInput" placeholder="أدخل 12 كلمة (Seed Phrase) أو المفتاح الخاص (64 حرفاً)..." rows="2"></textarea>
+<button class="w-full py-2.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs" data-i18n="btn_confirm_import" id="mwConfirmImportBtn" type="button">تأكيد الاستيراد</button>
+</div>
+</div>
+</div>
+<div class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-end sm:items-center justify-center p-4" id="swapModal">
+<div class="lang-sheet-3d animate-sheet w-full max-w-md rounded-3xl p-5 space-y-4">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="text-base font-extrabold text-white" data-i18n="swap_title">مبادلة فورية ذكية</h3>
+<p class="text-[11px] text-emerald-400 font-semibold" data-i18n="swap_sub">حوّل أي عملة رقمية إلى USDT بلمسة واحدة</p>
+</div>
+<button class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm" id="closeSwapModalBtn" type="button">✕</button>
+</div>
+<div class="hidden bg-slate-950/95 border border-amber-500/30 rounded-2xl p-3 space-y-2" id="swapAssetPickerDrawer">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-extrabold text-amber-300" id="swapPickerTitle">اختر العملة:</span>
+<button class="text-xs text-slate-400 px-1.5" type="button">✕</button>
+</div>
+<div class="max-h-40 overflow-y-auto space-y-1.5" id="swapAssetPickerList"></div>
+</div>
+<div class="bg-slate-900/95 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-slate-400 font-semibold" data-i18n="swap_from">تبيع (من):</span>
+<div class="flex items-center gap-1.5 ltr">
+<span class="text-slate-300 font-bold" id="swapFromAvail">0.00</span>
+<button class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[10px] font-extrabold text-amber-300" type="button">25%</button>
+<button class="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[10px] font-extrabold text-amber-300" type="button">50%</button>
+<button class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-[10px] font-extrabold text-emerald-400" type="button">MAX</button>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-3 py-2 rounded-xl lang-pill-3d flex items-center gap-2 shrink-0" id="swapFromSelectorBtn" type="button">
+<span class="text-xs font-extrabold text-amber-300" id="swapFromBadge">TRX</span>
+<span class="text-[9px] text-slate-400">▼</span>
+</button>
+<input class="w-full bg-transparent text-2xl font-extrabold text-white ltr focus:outline-none text-right" id="swapAmountInput" placeholder="0.00" step="any" type="number"/>
+</div>
+</div>
+<div class="flex justify-center -my-2.5 relative z-10">
+<button class="w-10 h-10 rounded-full lang-pill-3d flex items-center justify-center text-amber-400 font-extrabold active:rotate-180 transition duration-200" id="flipSwapBtn" type="button">⇅</button>
+</div>
+<div class="bg-slate-900/95 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-slate-400 font-semibold" data-i18n="swap_to_est">تستلم (إلى):</span>
+<span class="text-amber-400 font-bold ltr text-[11px]" id="swapRateLabel">1 TRX ≈ $0.0000</span>
+</div>
+<div class="flex items-center justify-between gap-3">
+<button class="px-3 py-2 rounded-xl emerald-gradient flex items-center gap-2 shrink-0 shadow-md" id="swapToSelectorBtn" type="button">
+<span class="text-xs font-extrabold text-white" id="swapToBadge">USDT</span>
+<span class="text-[9px] text-white/80">▼</span>
+</button>
+<div class="text-right ltr overflow-hidden">
+<span class="text-2xl font-extrabold text-emerald-400 block truncate" id="swapEstimatedOutput">0.00</span>
+</div>
+</div>
+</div>
+<div class="bg-black/40 border border-white/5 rounded-2xl p-3 space-y-1.5 text-[11px]">
+<div class="flex justify-between">
+<span class="text-slate-400" data-i18n="swap_route_label">مسار السيولة الذكي:</span>
+<span class="font-mono font-bold text-amber-300 ltr" id="swapRouteDisplay">TRX → USDT</span>
+</div>
+<div class="flex justify-between">
+<span class="text-slate-400" data-i18n="service_fee_label">رسوم الخدمة (المنصة):</span>
+<span class="font-bold text-emerald-400 ltr">0.30%</span>
+</div>
+</div>
+<button class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 active:scale-[0.98] transition" data-i18n="btn_confirm_swap" id="confirmSwapBtn" type="button">
         تأكيد المبادلة الفورية
       </button>
-    </div>
-  </div>
-
-  <!-- شاشة PIN الفخمة الداكنة المطابقة -->
-  <div id="pinOverlay" class="hidden fixed inset-0 pin-screen-bg z-[70] flex flex-col items-center justify-between p-6">
-    <div class="w-full flex justify-between items-center pt-2">
-      <button id="pinLangBtn" type="button" class="lang-pill-3d px-3.5 py-1.5 rounded-full flex items-center gap-2 text-xs font-extrabold text-amber-300 whitespace-nowrap">
-        <span class="text-emerald-400 text-xs">≡</span>
-        <span id="pinLangCode">AR</span>
-        <span class="text-[10px] text-amber-400">▼</span>
-      </button>
-      <span class="text-xs font-extrabold text-slate-300 tracking-wide whitespace-nowrap">T-Guard Wallet Security</span>
-    </div>
-
-    <div class="text-center space-y-5 my-auto w-full max-w-xs">
-      <div class="w-16 h-16 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-white font-extrabold text-2xl">
-        🔐
+</div>
+</div>
+<div class="hidden fixed inset-0 bg-[#070a12]/98 backdrop-blur-2xl z-[70] flex flex-col items-center justify-between p-6" id="pinOverlay">
+<div class="w-full flex justify-between items-center pt-2">
+<span class="text-xs font-bold text-slate-400">T-Guard Wallet Security</span>
+<button class="lang-pill-3d px-3 py-1.5 rounded-full flex items-center gap-2 text-xs font-extrabold text-amber-300" id="pinLangBtn" type="button">
+<span class="w-4 h-4 rounded-full overflow-hidden inline-flex shrink-0" id="pinFlagIcon"></span>
+<span id="pinLangCode">AR</span>
+<span class="text-[9px] text-amber-400">▼</span>
+</button>
+</div>
+<div class="text-center space-y-5 my-auto w-full max-w-xs">
+<div class="w-16 h-16 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-white shadow-xl shadow-emerald-500/25">
+<svg class="w-8 h-8" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
+</svg>
+</div>
+<div class="space-y-1">
+<h2 class="text-lg font-extrabold text-white" id="pinTitle">أدخل رمز الحماية (PIN)</h2>
+<p class="text-xs text-slate-400" id="pinSubtitle">أدخل الرمز المكون من 4 أرقام للمتابعة</p>
+</div>
+<div class="flex items-center justify-center gap-4 py-2 ltr" id="pinDotsContainer">
+<span class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all" id="dot-0"></span>
+<span class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all" id="dot-1"></span>
+<span class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all" id="dot-2"></span>
+<span class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all" id="dot-3"></span><span class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all" id="dot-4"></span><span class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all" id="dot-5"></span>
+</div>
+<div class="grid grid-cols-3 gap-3 pt-2 ltr">
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition" data-pin-digit="1" type="button">1</button>
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition" data-pin-digit="2" type="button">2</button>
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition" data-pin-digit="3" type="button">3</button>
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition" data-pin-digit="4" type="button">4</button>
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition" data-pin-digit="5" type="button">5</button>
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition" data-pin-digit="6" type="button">6</button>
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition" data-pin-digit="7" type="button">7</button>
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition" data-pin-digit="8" type="button">8</button>
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition" data-pin-digit="9" type="button">9</button>
+<button class="h-14 rounded-2xl text-xs font-bold text-slate-400 hover:text-white active:scale-95 transition" id="pinCancelBtn" type="button">إلغاء</button>
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-xl font-extrabold active:scale-95 transition" data-pin-digit="0" type="button">0</button>
+<button class="h-14 rounded-2xl glass-card hover:bg-slate-800 text-base font-bold text-amber-400 active:scale-95 transition" id="pinDeleteBtn" type="button">⌫</button>
+</div>
+</div>
+<div class="pb-2">
+<button class="hidden text-xs text-slate-400 underline" id="pinSkipSetupBtn" type="button">تخطي إعداد القفل حالياً</button>
+</div>
+</div>
+<header class="px-5 pt-5 pb-3 flex items-center justify-between sticky top-0 z-20 bg-[#070a12]/85 backdrop-blur-md">
+<button class="flex items-center gap-2.5 text-start active:scale-95 transition" id="openMultiWalletBtn" type="button">
+<div class="w-10 h-10 rounded-2xl emerald-gradient flex items-center justify-center font-extrabold text-lg text-white shadow-lg shadow-emerald-500/25 shrink-0">
+        ₮
       </div>
-
-      <div class="space-y-1.5">
-        <h2 id="pinTitle" class="text-xl font-extrabold text-white">تعيين رمز حماية جديد (PIN)</h2>
-        <p id="pinSubtitle" class="text-xs text-slate-400 font-semibold">اختر 6 أرقام غير سهلة لحماية محفظتك</p>
-      </div>
-
-      <div id="pinDotsContainer" class="flex items-center justify-center gap-3 py-2 ltr">
-        <span id="dot-0" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
-        <span id="dot-1" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
-        <span id="dot-2" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
-        <span id="dot-3" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
-        <span id="dot-4" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
-        <span id="dot-5" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
-      </div>
-
-      <div class="grid grid-cols-3 gap-3.5 pt-2 ltr">
-        <button type="button" data-pin-digit="1" class="h-14 rounded-2xl pin-key-btn text-xl font-extrabold">1</button>
-        <button type="button" data-pin-digit="2" class="h-14 rounded-2xl pin-key-btn text-xl font-extrabold">2</button>
-        <button type="button" data-pin-digit="3" class="h-14 rounded-2xl pin-key-btn text-xl font-extrabold">3</button>
-        <button type="button" data-pin-digit="4" class="h-14 rounded-2xl pin-key-btn text-xl font-extrabold">4</button>
-        <button type="button" data-pin-digit="5" class="h-14 rounded-2xl pin-key-btn text-xl font-extrabold">5</button>
-        <button type="button" data-pin-digit="6" class="h-14 rounded-2xl pin-key-btn text-xl font-extrabold">6</button>
-        <button type="button" data-pin-digit="7" class="h-14 rounded-2xl pin-key-btn text-xl font-extrabold">7</button>
-        <button type="button" data-pin-digit="8" class="h-14 rounded-2xl pin-key-btn text-xl font-extrabold">8</button>
-        <button type="button" data-pin-digit="9" class="h-14 rounded-2xl pin-key-btn text-xl font-extrabold">9</button>
-        <button id="pinCancelBtn" type="button" class="h-14 rounded-2xl text-xs font-bold text-slate-400">إلغاء</button>
-        <button type="button" data-pin-digit="0" class="h-14 rounded-2xl pin-key-btn text-xl font-extrabold">0</button>
-        <button id="pinDeleteBtn" type="button" class="h-14 rounded-2xl pin-key-btn text-base font-extrabold text-amber-400">⌫</button>
-      </div>
-    </div>
-
-    <div class="pb-2"></div>
-  </div>
-
-  <!-- الترويسة العلوية الداكنة المطابقة -->
-  <header class="px-5 pt-4 pb-3 flex items-center justify-between gap-2 sticky top-0 z-20 header-dark">
-    <div class="flex items-center gap-2 shrink-0">
-      <span id="networkBadge" class="px-3 py-1.5 rounded-full bg-red-500/10 border border-red-500/25 text-[11px] font-extrabold text-red-400 whitespace-nowrap">
-        غير متصل
-      </span>
-
-      <button id="openLangHeaderBtn" type="button" class="lang-pill-3d px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-extrabold text-amber-300 whitespace-nowrap">
-        <span class="text-emerald-400 text-xs">≡</span>
-        <span id="headerLangCode">AR</span>
-      </button>
-    </div>
-
-    <button id="openMultiWalletBtn" type="button" class="wallet-switcher-card px-3 py-1.5 rounded-2xl flex items-center gap-2.5 text-end min-w-0">
-      <div class="min-w-0">
-        <div class="flex items-center justify-end gap-1">
-          <span class="text-[10px] text-amber-400 shrink-0">▼</span>
-          <h1 id="activeWalletHeaderName" data-i18n="app_title" class="text-sm font-extrabold leading-tight text-white truncate">T-Guard Wallet</h1>
-        </div>
-        <span class="text-[10px] text-emerald-400 font-bold flex items-center justify-end gap-1 whitespace-nowrap">
-          <span>USDT &amp; TRX</span>
-          <span>●</span>
+<div>
+<div class="flex items-center gap-1">
+<h1 class="text-sm font-extrabold leading-tight tracking-tight max-w-[125px] truncate" data-i18n="app_title" id="activeWalletHeaderName">T-Guard Wallet</h1>
+<span class="text-[10px] text-amber-400">▼</span>
+</div>
+<span class="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          USDT &amp; TRX
         </span>
-      </div>
-      <div class="w-9 h-9 rounded-xl emerald-gradient flex items-center justify-center font-extrabold text-base text-white shrink-0">₮</div>
-    </button>
-  </header>
-
-  <main class="px-5 flex-1 space-y-5 pt-1">
-
-    <section id="onboardingView" class="hidden glass-card rounded-3xl p-6 text-center space-y-5 mt-6">
-      <div class="w-16 h-16 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-3xl font-extrabold text-white">₮</div>
-      <div class="space-y-1.5">
-        <h2 data-i18n="welcome_title" class="text-xl font-extrabold text-white">مرحباً بك في T-Guard Wallet</h2>
-        <p data-i18n="welcome_desc" class="text-xs text-slate-400 leading-relaxed">أنشئ محفظة جديدة بعبارة استرداد (12 كلمة) أو استورد محفظتك الحالية عبر الـ 12 كلمة أو المفتاح الخاص.</p>
-      </div>
-      <div class="space-y-3 pt-2">
-        <button id="createWalletBtn" type="button" data-i18n="btn_create_wallet" class="w-full py-3.5 rounded-2xl emerald-gradient font-bold text-sm text-white">
+</div>
+</button>
+<div class="flex items-center gap-2">
+<button class="lang-pill-3d px-2.5 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] font-extrabold text-amber-300" id="openLangHeaderBtn" type="button">
+<span class="w-4 h-4 rounded-full overflow-hidden inline-flex shrink-0 border border-white/25" id="headerFlagIcon"></span>
+<span id="headerLangCode">AR</span>
+</button>
+<span class="px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-bold text-amber-400" id="networkBadge">
+        ...
+      </span>
+</div>
+</header>
+<main class="px-5 flex-1 space-y-5 pt-1">
+<section class="hidden glass-card rounded-3xl p-6 text-center space-y-5 mt-6" id="onboardingView">
+<div class="w-16 h-16 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-3xl font-extrabold shadow-xl shadow-emerald-500/25">₮</div>
+<div class="space-y-1.5">
+<h2 class="text-xl font-extrabold" data-i18n="welcome_title">مرحباً بك في T-Guard Wallet</h2>
+<p class="text-xs text-slate-400 leading-relaxed" data-i18n="welcome_desc">أنشئ محفظة جديدة بعبارة استرداد (12 كلمة) أو استورد محفظتك الحالية عبر الـ 12 كلمة أو المفتاح الخاص.</p>
+</div>
+<div class="space-y-3 pt-2">
+<button class="w-full py-3.5 rounded-2xl emerald-gradient font-bold text-sm shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition" data-i18n="btn_create_wallet" id="createWalletBtn" type="button">
           + إنشاء محفظة جديدة (12 كلمة)
         </button>
-        <button id="showImportBtn" type="button" data-i18n="btn_import_wallet" class="w-full py-3.5 rounded-2xl bg-slate-800 border border-slate-700 font-bold text-sm text-white">
+<button class="w-full py-3.5 rounded-2xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 font-bold text-sm active:scale-[0.98] transition" data-i18n="btn_import_wallet" id="showImportBtn" type="button">
           استيراد (12 كلمة أو المفتاح الخاص)
         </button>
-      </div>
-      <div id="importBox" class="hidden space-y-3 pt-2">
-        <label data-i18n="label_enter_pk" class="text-xs text-slate-300 font-semibold">أدخل عبارة الاسترداد (12 كلمة) أو المفتاح الخاص (64 حرفاً):</label>
-        <textarea id="importKeyInput" rows="2" placeholder="12-word phrase or 64-char Private Key..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono ltr text-white"></textarea>
-        <button id="confirmImportBtn" type="button" data-i18n="btn_confirm_import" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-extrabold text-sm">
+</div>
+<div class="hidden space-y-3 pt-2" id="importBox">
+<label class="text-xs text-slate-300 font-semibold block" data-i18n="label_enter_pk">أدخل عبارة الاسترداد (12 كلمة) أو المفتاح الخاص (64 حرفاً):</label>
+<textarea class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-mono ltr focus:outline-none focus:border-emerald-500" id="importKeyInput" placeholder="12-word phrase or 64-char Private Key..." rows="2"></textarea>
+<button class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-extrabold text-sm" data-i18n="btn_confirm_import" id="confirmImportBtn" type="button">
           تأكيد الاستيراد
         </button>
-      </div>
-    </section>
-
-    <div id="appShell" class="hidden space-y-5">
-
-      <div id="tab-wallet" class="space-y-4">
-        <section class="hero-card rounded-3xl p-5 relative overflow-hidden">
-          <div class="flex items-center justify-between mb-1">
-            <button id="refreshBalancesBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400 flex items-center gap-1.5 font-extrabold whitespace-nowrap">
-              <span data-i18n="btn_refresh">تحديث</span>
-              <span>↻</span>
-            </button>
-            <div class="flex items-center gap-2">
-              <span data-i18n="total_usdt_label" class="text-xs text-slate-300 font-bold">إجمالي رصيد USDT المتاح</span>
-              <button id="togglePrivacyBtn" type="button" class="p-1.5 rounded-lg bg-white/5 text-amber-400 text-xs font-bold">◎</button>
-            </div>
-          </div>
-
-          <div class="flex items-baseline gap-2 my-2 ltr">
-            <span id="usdtBalance" class="text-4xl font-extrabold text-white">0.00</span>
-            <span class="text-sm font-extrabold text-emerald-400">USDT</span>
-          </div>
-
-          <div class="flex items-center justify-between pt-3 mt-2 border-t text-xs">
-            <div class="flex items-center gap-2">
-              <button id="quickSendTrxBtn" type="button" data-i18n="btn_send_short" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-300 text-[11px] font-bold whitespace-nowrap">إرسال</button>
-              <span class="font-extrabold text-amber-400 ltr whitespace-nowrap"><span id="trxBalance">0.00</span> TRX</span>
-            </div>
-            <span class="text-slate-300 flex items-center gap-1.5 font-bold">
-              <span data-i18n="trx_gas_label">رصيد ترون (TRX / الرسوم):</span>
-              <span class="text-amber-400">●</span>
-            </span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t text-[11px]">
-            <div class="bg-black/30 rounded-xl p-2.5 border border-white/5">
-              <div class="flex justify-between text-slate-300 font-bold mb-1.5 ltr">
-                <span id="energyText" class="text-amber-400">0 / 0</span>
-                <span>Energy</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div id="energyBar" class="progress-fill gold-gradient"></div>
-              </div>
-            </div>
-            <div class="bg-black/30 rounded-xl p-2.5 border border-white/5">
-              <div class="flex justify-between text-slate-300 font-bold mb-1.5 ltr">
-                <span id="bwText" class="text-emerald-400">600 / 600</span>
-                <span>Bandwidth</span>
-              </div>
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div id="bwBar" class="progress-fill emerald-gradient" style="width: 100%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="copyAddressBar" class="mt-3 bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer">
-            <span data-i18n="btn_copy" class="text-xs text-emerald-400 font-extrabold shrink-0 bg-emerald-500/15 border border-emerald-500/25 px-3 py-1 rounded-xl whitespace-nowrap">نسخ</span>
-            <div class="flex items-center gap-2 overflow-hidden">
-              <span id="walletAddressShort" class="text-xs font-mono text-slate-200 truncate ltr">T...</span>
-              <span data-i18n="unified_addr_label" class="text-xs text-slate-400 font-bold shrink-0">عنوانك الموحد:</span>
-            </div>
-          </div>
-        </section>
-
-        <section class="grid grid-cols-3 gap-2.5">
-          <button id="openSwapBtn" type="button" class="py-3.5 rounded-2xl glass-card border border-amber-500/25 font-extrabold text-xs text-amber-300 flex flex-col items-center justify-center gap-1">
-            <span class="text-amber-400 text-sm">⇄</span>
-            <span data-i18n="btn_swap">مبادلة</span>
-          </button>
-          <button id="openReceiveBtn" type="button" class="py-3.5 rounded-2xl glass-card font-extrabold text-xs text-white flex flex-col items-center justify-center gap-1">
-            <span class="text-amber-400 text-sm">↓</span>
-            <span data-i18n="btn_receive_qr">استلام</span>
-          </button>
-          <button id="openSendUsdtBtn" type="button" class="py-3.5 rounded-2xl emerald-gradient font-extrabold text-xs text-white flex flex-col items-center justify-center gap-1">
-            <span class="text-sm">↑</span>
-            <span data-i18n="btn_send_short">إرسال</span>
-          </button>
-        </section>
-
-        <section class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <button id="openTokenManagerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs font-extrabold text-amber-300 flex items-center gap-1 whitespace-nowrap">
-              <span data-i18n="btn_manage_tokens">إدارة العملات</span>
-              <span>+</span>
-            </button>
-            <h3 data-i18n="tokens_section_title" class="text-sm font-extrabold text-slate-200">الرموز المميزة</h3>
-          </div>
-
-          <div id="homeSearchTrigger" class="w-full px-3.5 py-2.5 rounded-2xl glass-card text-xs font-bold text-slate-400 flex items-center justify-between gap-2 cursor-pointer">
-            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-[11px] font-extrabold text-emerald-400 shrink-0 whitespace-nowrap" data-i18n="btn_explore_all">بحث آمن</span>
-            <span data-i18n="home_search_ph" class="truncate">ابحث في العملات الموثّقة أو الصق عقداً...</span>
-            <span class="text-slate-400 shrink-0">🔍</span>
-          </div>
-
-          <div id="assetCard-USDT" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
-            <div class="text-start ltr">
-              <div id="tokenRowUsdtUsd" class="text-sm font-extrabold text-white">$0.00</div>
-              <div class="text-xs font-bold text-slate-400 mt-0.5">0.00%</div>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="text-end">
-                <div class="flex items-center justify-end gap-1.5">
-                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">✓ TRC20</span>
-                  <span class="text-sm font-extrabold text-white">Tether</span>
-                </div>
-                <div class="text-xs text-slate-400 font-bold ltr mt-1">
-                  <span class="text-slate-400">$1.00</span> • <span id="tokenRowUsdtAmt">0.00</span> USDT
-                </div>
-              </div>
-              <div class="w-11 h-11 rounded-full emerald-gradient flex items-center justify-center font-extrabold text-xl text-white shrink-0">₮</div>
-            </div>
-          </div>
-
-          <div id="assetCard-TRX" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
-            <div class="text-start ltr">
-              <div id="tokenRowTrxUsd" class="text-sm font-extrabold text-white">$0.00</div>
-              <div id="tokenRowTrxChange" class="text-xs font-bold text-emerald-400 mt-0.5">+0.00%</div>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="text-end">
-                <div class="flex items-center justify-end gap-1.5">
-                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">✓ TRX</span>
-                  <span class="text-sm font-extrabold text-white">TRON</span>
-                </div>
-                <div class="text-xs text-slate-400 font-bold ltr mt-1">
-                  <span id="tokenRowTrxPrice" class="text-amber-400">$0.0000</span> • <span id="tokenRowTrxAmt">0.00</span> TRX
-                </div>
-              </div>
-              <div class="w-11 h-11 rounded-full tron-ruby-gradient flex items-center justify-center font-extrabold text-lg text-white shrink-0">⚡</div>
-            </div>
-          </div>
-
-          <div id="customTokensHomeList" class="space-y-2.5"></div>
-        </section>
-
-        <section class="space-y-3">
-          <div class="flex items-center justify-between px-1">
-            <button id="viewAllTxBtn" type="button" data-i18n="btn_view_all" class="text-xs text-amber-400 font-extrabold whitespace-nowrap">عرض الكل</button>
-            <h3 data-i18n="recent_tx_title" class="text-sm font-extrabold text-slate-200">آخر العمليات (USDT و TRX)</h3>
-          </div>
-          <div id="txListHome" class="space-y-2.5">
-            <div data-i18n="loading_tx" class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">لا توجد نتائج موثّقة مطابقة.</div>
-          </div>
-        </section>
-      </div>
-
-      <div id="tab-activity" class="hidden space-y-4">
-        <div class="glass-card rounded-3xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="text-start">
-              <span data-i18n="trx_usd_val_label" class="text-xs text-slate-400 font-bold block">قيمة رصيدك من TRX</span>
-              <span id="trxUsdValue" class="text-sm font-extrabold text-slate-200 ltr">$0.00</span>
-            </div>
-            <div class="text-end">
-              <span data-i18n="trx_price_label" class="text-xs text-slate-400 font-bold block">سعر عملة TRON (TRX)</span>
-              <span id="trxPriceDisplay" class="text-xl font-extrabold text-amber-400 ltr">$0.0000</span>
-            </div>
-          </div>
-          <div class="grid grid-cols-3 gap-2 pt-2.5 border-t text-center text-xs ltr">
-            <div class="bg-black/30 rounded-xl p-2.5">
-              <span class="text-slate-400 text-[11px] font-bold block">24h Vol</span>
-              <span id="trx24hVol" class="font-extrabold text-amber-300">$0M</span>
-            </div>
-            <div class="bg-black/30 rounded-xl p-2.5">
-              <span class="text-slate-400 text-[11px] font-bold block">24h Low</span>
-              <span id="trx24hLow" class="font-extrabold text-red-400">$0.0000</span>
-            </div>
-            <div class="bg-black/30 rounded-xl p-2.5">
-              <span class="text-slate-400 text-[11px] font-bold block">24h High</span>
-              <span id="trx24hHigh" class="font-extrabold text-emerald-400">$0.0000</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between px-1">
-          <div class="flex items-center gap-2">
-            <button id="refreshHistoryBtn" type="button" data-i18n="btn_refresh_log" class="px-3 py-1.5 rounded-xl glass-card text-xs text-slate-200 font-extrabold whitespace-nowrap">تحديث</button>
-            <button id="exportCsvBtn" type="button" data-i18n="btn_export_csv" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-extrabold whitespace-nowrap">تصدير CSV</button>
-          </div>
-          <h3 data-i18n="full_tx_title" class="text-sm font-extrabold text-slate-200">سجل المعاملات الكامل</h3>
-        </div>
-
-        <div id="txListFull" class="space-y-2.5">
-          <div data-i18n="loading_tx" class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400">لا توجد نتائج موثّقة مطابقة.</div>
-        </div>
-      </div>
-
-      <div id="tab-settings" class="hidden space-y-4">
-        <div class="glass-card rounded-3xl p-5 space-y-4">
-          <h3 data-i18n="sec_lang_title" class="text-sm font-extrabold text-slate-200 text-end">الأمان واللغة</h3>
-
-          <div class="flex items-center justify-between py-2.5 border-b text-xs gap-2">
-            <button id="openLangSettingsBtn" type="button" class="lang-pill-3d px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold text-amber-300 shrink-0 whitespace-nowrap">
-              <span class="text-[10px] text-amber-400">▼</span>
-              <span id="settingsLangName">العربية</span>
-              <span class="text-emerald-400">≡</span>
-            </button>
-            <span data-i18n="settings_lang_label" class="text-slate-200 font-bold">لغة التطبيق</span>
-          </div>
-
-          <div class="flex items-center justify-between py-2.5 border-b text-xs gap-2">
-            <button id="testNotifBtn" type="button" data-i18n="btn_test_notif" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 font-extrabold text-xs shrink-0 whitespace-nowrap">تجربة الإشعار</button>
-            <div class="text-end">
-              <span data-i18n="settings_notif_label" class="text-slate-200 font-bold block">إشعارات استلام الأموال</span>
-              <span id="notifStatusBadge" class="text-[11px] text-emerald-400 font-bold">مفعّلة (فورية)</span>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between py-2 text-xs gap-2">
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="disablePinBtn" type="button" data-i18n="btn_disable_pin" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 border border-red-500/25 text-red-400 font-extrabold text-xs whitespace-nowrap">إيقاف</button>
-              <button id="changePinBtn" type="button" data-i18n="btn_change_pin" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-300 font-extrabold text-xs whitespace-nowrap">تعيين / تغيير</button>
-            </div>
-            <div class="text-end">
-              <span data-i18n="settings_pin_label" class="text-slate-200 font-bold block">قفل الحماية (PIN &amp; Auto-Lock)</span>
-              <span id="pinStatusBadge" class="text-[11px] text-emerald-400 font-bold">مفعّل (6 أرقام)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-3xl p-5 space-y-4">
-          <div class="flex items-center justify-end gap-3">
-            <div class="text-end">
-              <h3 data-i18n="backup_title" class="text-sm font-extrabold text-white">النسخ الاحتياطي (12 كلمة والمفتاح)</h3>
-              <p data-i18n="backup_desc" class="text-xs text-slate-400 font-semibold">احفظ عبارة الاسترداد أو المفتاح الخاص بأمان</p>
-            </div>
-            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center font-bold shrink-0">🔑</div>
-          </div>
-
-          <div id="mnemonicBackupBox" class="hidden bg-black/50 p-3.5 rounded-2xl border border-amber-500/20 space-y-2">
-            <div class="flex items-center justify-between">
-              <button id="copyMnemonicBtn" type="button" data-i18n="btn_copy" class="text-xs text-emerald-400 font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/15">نسخ</button>
-              <span class="text-xs text-amber-300 font-bold ltr">:Word Seed Phrase-12</span>
-            </div>
-            <p id="mnemonicDisplay" class="text-xs font-mono break-words text-slate-400 ltr select-all">•••• •••• •••• •••• •••• ••••</p>
-          </div>
-
-          <div class="bg-black/50 p-3.5 rounded-2xl border border-white/10 space-y-2">
-            <div class="flex items-center justify-between">
-              <button id="togglePkBtn" type="button" data-i18n="btn_show" class="text-xs text-amber-400 font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/15">إظهار</button>
-              <span data-i18n="pk_label" class="text-xs text-slate-300 font-bold">المفتاح الخاص (Private Key):</span>
-            </div>
-            <p id="privateKeyDisplay" class="text-xs font-mono break-all text-slate-500 ltr select-all">••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••</p>
-          </div>
-
-          <button id="copyPkSaveBtn" type="button" data-i18n="btn_copy_pk" class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm">
+</div>
+</section>
+<div class="hidden space-y-5" id="appShell">
+<div class="space-y-4" id="tab-wallet">
+<section class="hero-card rounded-3xl p-5 relative overflow-hidden shadow-2xl">
+<div class="flex items-center justify-between mb-1">
+<div class="flex items-center gap-2">
+<span class="text-xs text-slate-400 font-semibold" data-i18n="total_usdt_label">إجمالي رصيد USDT المتاح</span>
+<button class="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-amber-400 transition" id="togglePrivacyBtn" title="Hide/Show Balances" type="button">
+<svg class="w-4 h-4" fill="none" id="eyeOpenIcon" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<svg class="w-4 h-4 hidden" fill="none" id="eyeClosedIcon" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</button>
+</div>
+<button class="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-emerald-400 flex items-center gap-1.5 font-bold active:scale-95 transition" id="refreshBalancesBtn" type="button">
+<svg class="w-3.5 h-3.5" fill="none" id="refreshIcon" stroke="currentColor" viewbox="0 0 24 24">
+<path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span data-i18n="btn_refresh">تحديث</span>
+</button>
+</div>
+<div class="flex items-baseline gap-2 my-2 ltr">
+<span class="text-4xl font-extrabold tracking-tight text-white" id="usdtBalance">0.00</span>
+<span class="text-sm font-extrabold text-emerald-400">USDT</span>
+</div>
+<div class="flex items-center justify-between pt-3 mt-2 border-t border-white/10 text-xs">
+<span class="text-slate-300 flex items-center gap-1.5 font-semibold">
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+<span data-i18n="trx_gas_label">رصيد ترون (TRX / الرسوم):</span>
+</span>
+<div class="flex items-center gap-2">
+<span class="font-extrabold text-amber-400 ltr"><span id="trxBalance">0.00</span> TRX</span>
+<button class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-[10px] font-bold hover:bg-amber-500/25 transition" data-i18n="btn_send_short" id="quickSendTrxBtn" type="button">إرسال</button>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2.5 mt-3 pt-2.5 border-t border-white/5 text-[10px]">
+<div class="bg-black/30 rounded-xl p-2 border border-white/5">
+<div class="flex justify-between text-slate-400 font-bold mb-1">
+<span>Bandwidth</span>
+<span class="text-emerald-400 ltr" id="bwText">0 / 600</span>
+</div>
+<div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+<div class="h-full emerald-gradient rounded-full transition-all" id="bwBar" style="width: 0%"></div>
+</div>
+</div>
+<div class="bg-black/30 rounded-xl p-2 border border-white/5">
+<div class="flex justify-between text-slate-400 font-bold mb-1">
+<span>Energy</span>
+<span class="text-amber-400 ltr" id="energyText">0 / 0</span>
+</div>
+<div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+<div class="h-full gold-gradient rounded-full transition-all" id="energyBar" style="width: 0%"></div>
+</div>
+</div>
+</div>
+<div class="mt-3 bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2 flex items-center justify-between cursor-pointer active:scale-[0.99] transition" id="copyAddressBar">
+<div class="flex items-center gap-2 overflow-hidden">
+<span class="text-[11px] text-slate-400 shrink-0" data-i18n="unified_addr_label">عنوانك الموحد:</span>
+<span class="text-xs font-mono text-slate-200 truncate ltr" id="walletAddressShort">T...</span>
+</div>
+<span class="text-[11px] text-emerald-400 font-bold shrink-0 bg-emerald-500/10 px-2.5 py-0.5 rounded-lg" data-i18n="btn_copy">نسخ</span>
+</div>
+</section>
+<section class="grid grid-cols-3 gap-2.5">
+<button class="py-3 rounded-2xl emerald-gradient font-extrabold text-xs flex flex-col items-center justify-center gap-1 shadow-lg shadow-emerald-500/20 active:scale-[0.97] transition" id="openSendUsdtBtn" type="button">
+<svg class="w-4 h-4 rotate-45" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>
+<span data-i18n="btn_send_short">إرسال</span>
+</button>
+<button class="py-3 rounded-2xl glass-card hover:bg-slate-800/90 font-extrabold text-xs flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition" id="openReceiveBtn" type="button">
+<svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 14l-7 7m0 0l-7-7m7 7V3" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>
+<span data-i18n="btn_receive_qr">استلام</span>
+</button>
+<button class="py-3 rounded-2xl glass-card hover:bg-slate-800/90 border border-amber-500/25 font-extrabold text-xs text-amber-300 flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition" id="openSwapBtn" type="button">
+<svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>
+<span data-i18n="btn_swap">مبادلة</span>
+</button>
+</section>
+<section class="space-y-2.5">
+<div class="flex items-center justify-between px-0.5">
+<h3 class="text-sm font-extrabold text-slate-200 flex items-center gap-1.5" data-i18n="tokens_section_title">
+<span>الرموز المميزة</span>
+<span class="text-amber-400 text-xs">›</span>
+</h3>
+<button class="px-2.5 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[10px] font-extrabold text-amber-300 flex items-center gap-1 active:scale-95 transition" id="openTokenManagerBtn" type="button">
+<span>+</span>
+<span data-i18n="btn_manage_tokens">إدارة العملات</span>
+</button>
+</div>
+<div class="relative cursor-pointer" id="homeSearchTrigger">
+<div class="w-full px-9 py-2.5 rounded-2xl bg-slate-900/90 border border-white/10 text-xs font-semibold text-slate-400 flex items-center justify-between">
+<span data-i18n="home_search_ph">ابحث في العملات الموثّقة أو الصق عقداً...</span>
+<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-[10px] font-extrabold text-emerald-400" data-i18n="btn_explore_all">بحث آمن</span>
+</div>
+<svg class="w-4 h-4 text-amber-400 absolute top-2.5 rtl:right-3 ltr:left-3 pointer-events-none" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path></svg>
+</div>
+<div class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer" id="assetCard-USDT">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full emerald-gradient flex items-center justify-center font-extrabold text-xl text-white shadow-lg shadow-emerald-500/25 border border-white/20 shrink-0">₮</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="text-sm font-extrabold text-white">Tether</span>
+<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">TRC20 ✓</span>
+</div>
+<div class="text-xs text-slate-400 font-semibold ltr mt-0.5">
+<span id="tokenRowUsdtAmt">0.00</span> USDT • <span class="text-slate-500">$1.00</span>
+</div>
+</div>
+</div>
+<div class="text-right ltr">
+<div class="text-sm font-extrabold text-white" id="tokenRowUsdtUsd">$0.00</div>
+<div class="text-[11px] font-bold text-emerald-400">0.00%</div>
+</div>
+</div>
+<div class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer" id="assetCard-TRX">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full tron-ruby-gradient flex items-center justify-center shadow-lg shadow-red-500/25 border border-white/20 shrink-0">
+<svg class="w-6 h-6 text-white" fill="none" viewbox="0 0 32 32">
+<path d="M5.5 6.5L26.5 10.2L17.8 26.8L5.5 6.5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2.1"></path>
+<path d="M5.5 6.5L17.2 15.2L26.5 10.2" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path>
+<path d="M17.2 15.2L17.8 26.8" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="text-sm font-extrabold text-white">TRON</span>
+<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400">TRX ✓</span>
+</div>
+<div class="text-xs text-slate-400 font-semibold ltr mt-0.5">
+<span id="tokenRowTrxAmt">0.00</span> TRX • <span class="text-amber-400/90" id="tokenRowTrxPrice">$0.0000</span>
+</div>
+</div>
+</div>
+<div class="text-right ltr">
+<div class="text-sm font-extrabold text-white" id="tokenRowTrxUsd">$0.00</div>
+<div class="text-[11px] font-bold text-emerald-400" id="tokenRowTrxChange">+0.00%</div>
+</div>
+</div>
+<div class="space-y-2.5" id="customTokensHomeList"></div>
+</section>
+<section class="space-y-3">
+<div class="flex items-center justify-between">
+<h3 class="text-sm font-extrabold text-slate-200" data-i18n="recent_tx_title">آخر العمليات (USDT و TRX)</h3>
+<button class="text-[11px] text-amber-400 font-bold" data-i18n="btn_view_all" id="viewAllTxBtn" type="button">عرض الكل</button>
+</div>
+<div class="space-y-2.5" id="txListHome">
+<div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400" data-i18n="loading_tx">جاري تحميل سجل العمليات...</div>
+</div>
+</section>
+</div>
+<div class="hidden space-y-4" id="tab-activity">
+<div class="glass-card rounded-3xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<div>
+<span class="text-[11px] text-slate-400 block" data-i18n="trx_price_label">سعر عملة TRON (TRX)</span>
+<span class="text-xl font-extrabold text-amber-400 ltr" id="trxPriceDisplay">$0.0000</span>
+</div>
+<div class="text-right">
+<span class="text-[11px] text-slate-400 block" data-i18n="trx_usd_val_label">قيمة رصيدك من TRX</span>
+<span class="text-sm font-bold text-slate-200 ltr" id="trxUsdValue">$0.00</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/10 text-center text-[11px] ltr">
+<div class="bg-black/30 rounded-xl p-2">
+<span class="text-slate-400 block text-[10px]">24h High</span>
+<span class="font-extrabold text-emerald-400" id="trx24hHigh">$0.0000</span>
+</div>
+<div class="bg-black/30 rounded-xl p-2">
+<span class="text-slate-400 block text-[10px]">24h Low</span>
+<span class="font-extrabold text-red-400" id="trx24hLow">$0.0000</span>
+</div>
+<div class="bg-black/30 rounded-xl p-2">
+<span class="text-slate-400 block text-[10px]">24h Vol</span>
+<span class="font-extrabold text-amber-300" id="trx24hVol">$0M</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<h3 class="text-sm font-extrabold text-slate-200" data-i18n="full_tx_title">سجل المعاملات الكامل</h3>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-400 text-[11px] font-bold" data-i18n="btn_export_csv" id="exportCsvBtn" type="button">تصدير CSV</button>
+<button class="text-xs text-emerald-400 font-bold" data-i18n="btn_refresh_log" id="refreshHistoryBtn" type="button">تحديث</button>
+</div>
+</div>
+<div class="space-y-2.5" id="txListFull">
+<div class="glass-card rounded-2xl p-4 text-center text-xs text-slate-400" data-i18n="loading_tx">جاري تحميل السجل...</div>
+</div>
+</div>
+<div class="hidden space-y-4" id="tab-settings">
+<div class="glass-card rounded-3xl p-5 space-y-4">
+<h3 class="text-sm font-extrabold text-slate-200" data-i18n="sec_lang_title">الأمان واللغة</h3>
+<div class="flex items-center justify-between py-2 border-b border-white/5 text-xs">
+<span class="text-slate-300 font-semibold" data-i18n="settings_lang_label">لغة التطبيق</span>
+<button class="lang-pill-3d px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold text-amber-300" id="openLangSettingsBtn" type="button">
+<span class="w-4 h-4 rounded-full overflow-hidden inline-flex shrink-0 border border-white/25" id="settingsFlagIcon"></span>
+<span id="settingsLangName">العربية</span>
+<span class="text-[10px] text-amber-400">▼</span>
+</button>
+</div>
+<div class="flex items-center justify-between py-2 border-b border-white/5 text-xs">
+<div>
+<span class="text-slate-300 font-semibold block" data-i18n="settings_notif_label">إشعارات استلام الأموال</span>
+<span class="text-[11px] text-emerald-400 font-bold" id="notifStatusBadge">مفعّلة (فورية)</span>
+</div>
+<button class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 font-bold text-[11px]" data-i18n="btn_test_notif" id="testNotifBtn" type="button">تجربة الإشعار</button>
+</div>
+<div class="flex items-center justify-between py-2 text-xs">
+<div>
+<span class="text-slate-300 font-semibold block" data-i18n="settings_pin_label">قفل الحماية (PIN &amp; Auto-Lock)</span>
+<span class="text-[11px] text-emerald-400 font-bold" id="pinStatusBadge">مفعّل</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 font-bold text-[11px]" data-i18n="btn_disable_pin" id="disablePinBtn" type="button">إيقاف</button><button class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-400 font-bold text-[11px]" data-i18n="btn_change_pin" id="changePinBtn" type="button">تعيين / تغيير</button>
+</div>
+</div>
+</div>
+<div class="glass-card rounded-3xl p-5 space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<div>
+<h3 class="text-sm font-extrabold" data-i18n="backup_title">النسخ الاحتياطي (12 كلمة والمفتاح)</h3>
+<p class="text-[11px] text-slate-400" data-i18n="backup_desc">احفظ عبارة الاسترداد أو المفتاح الخاص بأمان</p>
+</div>
+</div>
+<div class="hidden bg-black/50 p-3.5 rounded-2xl border border-amber-500/20 space-y-2" id="mnemonicBackupBox">
+<div class="flex items-center justify-between">
+<span class="text-[11px] text-amber-300 font-bold">12-Word Seed Phrase:</span>
+<button class="text-[10px] text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10" data-i18n="btn_copy" id="copyMnemonicBtn" type="button">نسخ</button>
+</div>
+<p class="text-xs font-mono break-words text-slate-400 ltr select-all" id="mnemonicDisplay">•••• •••• •••• •••• •••• ••••</p>
+</div>
+<div class="bg-black/50 p-3.5 rounded-2xl border border-white/10 space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] text-slate-400" data-i18n="pk_label">المفتاح الخاص (Private Key):</span>
+<button class="text-[11px] text-amber-400 font-bold px-2 py-0.5 rounded bg-amber-500/10" data-i18n="btn_show" id="togglePkBtn" type="button">إظهار</button>
+</div>
+<p class="text-xs font-mono break-all text-slate-500 ltr select-all" id="privateKeyDisplay">••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••</p>
+</div>
+<button class="w-full py-3 rounded-2xl gold-gradient text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 active:scale-[0.98] transition" data-i18n="btn_copy_pk" id="copyPkSaveBtn" type="button">
             نسخ المفتاح الخاص للحفظ
           </button>
-        </div>
-
-        <div class="glass-card rounded-3xl p-5 space-y-3 text-xs">
-          <h4 data-i18n="info_title" class="font-extrabold text-sm text-slate-200 text-end">معلومات المحفظة والشبكة</h4>
-          <div class="flex justify-between items-center py-2.5 border-b">
-            <span class="font-extrabold text-emerald-400 ltr">USDT, TRX &amp; Verified TRC20</span>
-            <span data-i18n="supported_assets" class="text-slate-300 font-bold">العملات المدعومة</span>
-          </div>
-          <div class="flex justify-between items-center py-2.5 border-b">
-            <span id="proxyStatusText" class="font-bold text-amber-400">غير متصل</span>
-            <span data-i18n="proxy_status" class="text-slate-300 font-bold">حالة الخادم الوسيط</span>
-          </div>
-          <a href="privacy.html" class="flex items-center justify-between py-2.5 border-b rounded-xl px-1">
-            <span data-i18n="btn_view_policy" class="font-extrabold text-amber-400">عرض ↗</span>
-            <span data-i18n="privacy_policy_link" class="text-slate-200 font-bold">🛡️ سياسة الخصوصية</span>
-          </a>
-          <div class="flex justify-between items-center py-2">
-            <span class="font-mono text-slate-300 font-bold ltr">T-Guard v1.2.1 Push</span>
-            <span data-i18n="app_version" class="text-slate-300 font-bold">إصدار التطبيق</span>
-          </div>
-        </div>
-
-        <button id="logoutWalletBtn" type="button" data-i18n="btn_logout" class="w-full py-3.5 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-400 font-extrabold text-xs">
+</div>
+<div class="glass-card rounded-3xl p-5 space-y-3 text-xs">
+<h4 class="font-extrabold text-slate-200 mb-1" data-i18n="info_title">معلومات المحفظة والشبكة</h4>
+<div class="flex justify-between py-2 border-b border-white/5">
+<span class="text-slate-400" data-i18n="supported_assets">العملات المدعومة</span>
+<span class="font-bold text-emerald-400">USDT, TRX &amp; Verified TRC20</span>
+</div>
+<div class="flex justify-between py-2 border-b border-white/5">
+<span class="text-slate-400" data-i18n="proxy_status">حالة الخادم الوسيط</span>
+<span class="font-bold text-amber-400" id="proxyStatusText">...</span>
+</div>
+<a class="flex items-center justify-between py-2.5 border-b border-white/5 hover:bg-white/5 rounded-xl px-1 transition" href="privacy.html" rel="noopener noreferrer" target="_blank">
+<span class="flex items-center gap-2 text-slate-300 font-semibold">
+<svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span data-i18n="privacy_policy_link">سياسة الخصوصية</span>
+</span>
+<span class="flex items-center gap-1 font-bold text-amber-400">
+<span data-i18n="btn_view_policy">عرض</span>
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path></svg>
+</span>
+</a>
+<div class="flex justify-between py-2">
+<span class="text-slate-400" data-i18n="app_version">إصدار التطبيق</span>
+<span class="font-mono text-slate-300">T-Guard v1.2.1 Push</span>
+</div>
+</div>
+<button class="w-full py-3.5 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-400 font-extrabold text-xs active:scale-[0.98] transition" data-i18n="btn_logout" id="logoutWalletBtn" type="button">
           تسجيل الخروج وحذف المحافظ من هذا الجهاز
         </button>
-      </div>
-
-    </div>
-  </main>
-
-  <div id="tokenDetailModal" class="hidden fixed inset-0 bg-slate-950 z-[45] flex flex-col max-w-md mx-auto overflow-y-auto p-5 space-y-5">
-    <div class="flex items-center justify-between border-b pb-3">
-      <button id="closeTokenDetailBtn" type="button" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-slate-200 font-bold">←</button>
-      <div class="text-center">
-        <div id="detailTokenName" class="text-sm font-extrabold text-white">Tether (USDT)</div>
-        <span id="detailTokenNetwork" class="text-[10px] font-bold text-emerald-400">TRC20 Network</span>
-      </div>
-      <button id="reloadChartBtn" type="button" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-amber-400 font-bold">↻</button>
-    </div>
-
-    <div class="flex items-start justify-between">
-      <div>
-        <span data-i18n="chart_live_price" class="text-[11px] text-slate-400 font-semibold">السعر المباشر في السوق</span>
-        <div class="flex items-baseline gap-2.5 mt-1 ltr">
-          <span id="detailLivePrice" class="text-3xl font-extrabold text-white">$1.0000</span>
-          <span id="detailPriceChange" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-extrabold">+0.00%</span>
-        </div>
-        <div id="detailTouchTime" class="text-[11px] text-amber-300 font-semibold mt-1 ltr"></div>
-      </div>
-      <div class="text-right ltr">
-        <span data-i18n="chart_your_balance" class="text-[11px] text-slate-400 font-semibold">رصيدك الحالي</span>
-        <div id="detailOwnedCrypto" class="text-sm font-extrabold text-white mt-1">0.00 USDT</div>
-        <div id="detailOwnedUsd" class="text-xs font-bold text-emerald-400">$0.00</div>
-      </div>
-    </div>
-
-    <div class="hero-card rounded-3xl p-4 relative overflow-hidden space-y-3">
-      <div class="w-full h-48 relative select-none touch-none" id="chartContainer">
-        <svg id="tokenChartSvg" viewBox="0 0 360 170" class="w-full h-full overflow-visible">
-          <line x1="0" y1="35" x2="360" y2="35" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" />
-          <line x1="0" y1="85" x2="360" y2="85" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" />
-          <line x1="0" y1="135" x2="360" y2="135" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4" />
-          <path id="chartLinePath" d="" fill="none" stroke="#10b981" stroke-width="2.8" />
-          <line id="chartCrosshairLine" x1="0" y1="0" x2="0" y2="170" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3 3" class="hidden" />
-          <circle id="chartCrosshairDot" cx="0" cy="0" r="5" fill="#f59e0b" class="hidden" />
-        </svg>
-      </div>
-
-      <div class="grid grid-cols-4 gap-2 pt-3 border-t ltr">
-        <button type="button" data-tf="1h" id="tfBtn-1h" class="py-1.5 rounded-xl text-xs font-extrabold text-slate-400">1H</button>
-        <button type="button" data-tf="24h" id="tfBtn-24h" class="py-1.5 rounded-xl text-xs font-extrabold gold-gradient text-slate-950">24H</button>
-        <button type="button" data-tf="7d" id="tfBtn-7d" class="py-1.5 rounded-xl text-xs font-extrabold text-slate-400">7D</button>
-        <button type="button" data-tf="1m" id="tfBtn-1m" class="py-1.5 rounded-xl text-xs font-extrabold text-slate-400">1M</button>
-      </div>
-    </div>
-
-    <div class="grid grid-cols-2 gap-3">
-      <button id="detailSendBtn" type="button" class="py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm text-white">
-        <span id="detailSendBtnText">إرسال USDT</span>
-      </button>
-      <button id="detailSwapBtn" type="button" class="py-3.5 rounded-2xl glass-card border border-amber-500/25 font-extrabold text-sm text-amber-300">
-        <span data-i18n="btn_swap">مبادلة</span>
-      </button>
-    </div>
-
-    <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between text-xs">
-      <span data-i18n="chart_contract_label" class="text-slate-400 font-semibold">نوع الأصل / العقد:</span>
-      <span id="detailContractBadge" class="font-mono font-bold text-amber-300 ltr">TRC20 • TR7NHq...jLj6t</span>
-    </div>
-
-    <div class="space-y-2.5">
-      <h4 id="detailHistoryTitle" class="text-sm font-extrabold text-slate-200">سجل معاملات USDT</h4>
-      <div id="detailTxList" class="space-y-2.5"></div>
-    </div>
-  </div>
-
-  <!-- شريط التنقل السفلي الداكن المطابق 100% -->
-  <nav id="bottomNav" class="hidden fixed bottom-4 left-4 right-4 max-w-md mx-auto nav-glass rounded-3xl p-1.5 z-30">
-    <div class="grid grid-cols-3 gap-1.5">
-      <button type="button" data-tab-nav="settings" id="nav-settings" class="flex flex-col items-center justify-center py-2.5 rounded-2xl nav-tab-inactive gap-1">
-        <span class="text-base leading-none">⚙</span>
-        <span data-i18n="nav_settings" class="text-xs font-bold">الإعدادات</span>
-      </button>
-
-      <button type="button" data-tab-nav="activity" id="nav-activity" class="flex flex-col items-center justify-center py-2.5 rounded-2xl nav-tab-inactive gap-1">
-        <span class="text-base leading-none">☰</span>
-        <span data-i18n="nav_activity" class="text-xs font-bold">السجل والأسعار</span>
-      </button>
-
-      <button type="button" data-tab-nav="wallet" id="nav-wallet" class="flex flex-col items-center justify-center py-2.5 rounded-2xl nav-tab-active gap-1">
-        <span class="text-base leading-none">▣</span>
-        <span data-i18n="nav_wallet" class="text-xs font-extrabold">المحفظة</span>
-      </button>
-    </div>
-  </nav>
-
-  <div id="toast"></div>
-
-  <div id="sendModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-    <div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4 my-auto">
-      <div class="flex items-center justify-between">
-        <h3 data-i18n="send_modal_title" class="text-base font-extrabold">إرسال أموال (شبكة TRON)</h3>
-        <button id="closeSendModalBtn" type="button" class="text-slate-400 p-1">✕</button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl border border-white/10">
-        <button id="assetBtnUSDT" type="button" class="py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs">USDT (TRC20)</button>
-        <button id="assetBtnTRX" type="button" class="py-2 rounded-xl text-slate-400 font-bold text-xs">TRX (TRON)</button>
-      </div>
-
-      <div class="space-y-3">
-        <div class="space-y-2">
-          <label data-i18n="recipient_label" class="text-xs text-slate-300 font-bold">عنوان المستلم (يبدأ بحرف T):</label>
-          <input id="sendToInput" type="text" placeholder="T..." class="w-full px-3.5 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-xs font-mono ltr text-white" />
-
-          <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button id="toggleContactsBtn" type="button" class="lang-pill-3d py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-[11px] font-extrabold text-amber-300 whitespace-nowrap">
-              <span data-i18n="btn_contacts">جهات الاتصال</span>
-            </button>
-            <button id="openQrScanBtn" type="button" class="py-2 px-3 rounded-xl bg-slate-900 border border-emerald-400/35 flex items-center justify-center gap-2 text-[11px] font-extrabold text-emerald-300 whitespace-nowrap">
-              <span data-i18n="btn_scan_qr">مسح QR</span>
-            </button>
-          </div>
-
-          <div id="addressBookDrawer" class="hidden mt-2 bg-slate-950 border border-amber-500/25 rounded-2xl p-3 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span data-i18n="saved_contacts_title" class="text-[11px] font-extrabold text-amber-300">دفتر العناوين المحفوظة</span>
-              <button id="toggleAddContactBtn" type="button" data-i18n="btn_new_contact" class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-lg">+ حفظ العنوان الحالي</button>
-            </div>
-            <div id="addContactForm" class="hidden flex gap-1.5 pt-1">
-              <input id="newContactName" type="text" data-i18n-placeholder="contact_name_ph" placeholder="اسم المستلم" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white" />
-              <button id="saveContactBtn" type="button" data-i18n="btn_save" class="px-3 py-1.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs">حفظ</button>
-            </div>
-            <div id="addressBookList" class="max-h-32 overflow-y-auto space-y-1.5"></div>
-          </div>
-        </div>
-
-        <div>
-          <div class="flex justify-between text-xs mb-1">
-            <label id="sendAmountLabel" class="text-slate-400">Amount:</label>
-            <button id="setMaxAmountBtn" type="button" data-i18n="btn_max" class="text-emerald-400 font-bold">الحد الأقصى</button>
-          </div>
-          <input id="sendAmountInput" type="number" step="0.01" placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold ltr text-white" />
-        </div>
-
-        <div class="bg-slate-900 border border-white/10 rounded-xl p-3 space-y-1.5 text-xs">
-          <div class="flex justify-between text-slate-400">
-            <span data-i18n="service_fee_label">رسوم الخدمة (المنصة):</span>
-            <span id="serviceFeeDisplay" class="font-bold text-amber-400 ltr">0.50 USDT</span>
-          </div>
-          <div class="flex justify-between text-slate-400">
-            <span data-i18n="network_gas_label">طاقة الشبكة المقدّرة:</span>
-            <span id="smartGasDisplay" class="font-bold text-emerald-400 ltr">~14 - 28 TRX</span>
-          </div>
-          <div class="flex justify-between text-slate-200 font-extrabold pt-1 border-t">
-            <span data-i18n="total_deduct_label">الإجمالي المخصوم:</span>
-            <span id="totalDeductDisplay" class="ltr">0.50 USDT</span>
-          </div>
-        </div>
-
-        <div id="sendFeeNote" class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 text-[11px] text-amber-300 leading-relaxed"></div>
-
-        <button id="confirmSendBtn" type="button" data-i18n="btn_confirm_send" class="w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm text-white">تأكيد وإرسال الآن</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="qrScannerModal" class="fixed inset-0 bg-black/95 z-[65] hidden flex flex-col items-center justify-between p-6">
-    <div class="w-full max-w-md flex items-center justify-between pt-2">
-      <h3 data-i18n="scan_modal_title" class="text-base font-extrabold text-white">مسح رمز الاستجابة (QR)</h3>
-      <button id="closeQrScannerBtn" type="button" class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center text-sm">✕</button>
-    </div>
-    <div class="relative w-full max-w-xs aspect-square rounded-3xl overflow-hidden border-2 border-emerald-400 bg-slate-950 my-auto">
-      <video id="qrVideo" class="w-full h-full object-cover" playsinline muted></video>
-      <canvas id="qrCanvas" class="hidden"></canvas>
-    </div>
-    <p data-i18n="scan_modal_hint" class="text-xs text-slate-300 text-center pb-4">وجّه الكاميرا نحو رمز QR الخاص بعنوان محفظة TRON</p>
-  </div>
-
-  <div id="receiptModal" class="fixed inset-0 bg-black/85 z-[60] hidden flex items-center justify-center p-4">
-    <div class="hero-card w-full max-w-md rounded-3xl p-6 space-y-5 relative overflow-hidden">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-extrabold text-amber-400">T-GUARD WALLET RECEIPT</span>
-        <button id="closeReceiptBtn" type="button" class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm">✕</button>
-      </div>
-      <div class="text-center space-y-2 py-2">
-        <div class="w-14 h-14 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-2xl text-white">✓</div>
-        <h3 data-i18n="receipt_title" class="text-lg font-extrabold text-white">تم التحويل بنجاح</h3>
-        <div id="receiptAmountDisplay" class="text-3xl font-extrabold text-emerald-400 ltr">0.00 USDT</div>
-      </div>
-      <div class="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-2.5 text-xs">
-        <div class="flex justify-between gap-3"><span data-i18n="receipt_to" class="text-slate-400 shrink-0">إلى العنوان:</span><span id="receiptToDisplay" class="font-mono text-slate-200 truncate ltr">T...</span></div>
-        <div class="flex justify-between gap-3"><span data-i18n="receipt_fee" class="text-slate-400 shrink-0">رسوم الخدمة:</span><span id="receiptFeeDisplay" class="font-bold text-amber-400 ltr">0.50 USDT</span></div>
-        <div class="flex justify-between gap-3"><span data-i18n="receipt_date" class="text-slate-400 shrink-0">التاريخ والوقت:</span><span id="receiptDateDisplay" class="text-slate-200 ltr">--</span></div>
-        <div class="flex justify-between gap-3"><span data-i18n="receipt_txid" class="text-slate-400 shrink-0">رقم العملية (TXID):</span><span id="receiptTxIdDisplay" class="font-mono text-emerald-400 truncate ltr">--</span></div>
-      </div>
-      <div class="grid grid-cols-2 gap-3 pt-1">
-        <button id="shareReceiptImgBtn" type="button" class="py-3 rounded-2xl emerald-gradient font-extrabold text-xs text-white flex items-center justify-center">
-          <span data-i18n="btn_share_receipt_img">مشاركة كصورة</span>
-        </button>
-        <button id="copyReceiptTextBtn" type="button" class="py-3 rounded-2xl glass-card font-extrabold text-xs text-amber-300 flex items-center justify-center">
-          <span data-i18n="btn_copy_receipt">نسخ النص</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div id="receiveModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
-    <div class="glass-card w-full max-w-md rounded-3xl p-6 text-center space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 data-i18n="receive_modal_title" class="text-base font-extrabold">استلام USDT و TRX</h3>
-        <button id="closeReceiveBtn" type="button" class="text-slate-400 p-1">✕</button>
-      </div>
-      <div class="bg-slate-900 p-4 rounded-2xl inline-block mx-auto border border-amber-400/30">
-        <div id="qrAddressMatrix" class="font-mono text-xs text-amber-300 ltr break-all"></div>
-      </div>
-      <div class="space-y-2">
-        <div data-i18n="unified_badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400 font-bold">عنوان موحد يدعم USDT (TRC20) و TRX معاً</div>
-        <p data-i18n="receive_gas_hint" class="text-[11px] text-slate-400">لشحن طاقة الرسوم، أرسل عملة TRX إلى هذا العنوان نفسه:</p>
-        <p id="receiveAddressFull" class="text-xs font-mono bg-slate-900 p-3 rounded-xl border border-slate-800 break-all select-all ltr"></p>
-      </div>
-      <button id="copyUnifiedAddrBtn" type="button" data-i18n="btn_copy_unified" class="w-full py-3 rounded-2xl emerald-gradient font-bold text-sm text-white">نسخ العنوان الموحد</button>
-    </div>
-  </div>
+</div>
+</div>
+</main>
+<div class="hidden fixed inset-0 bg-[#070a12] z-[45] flex flex-col max-w-md mx-auto overflow-y-auto pb-10" id="tokenDetailModal">
+<div class="px-5 pt-5 pb-3 flex items-center justify-between sticky top-0 z-20 bg-[#070a12]/90 backdrop-blur-md border-b border-white/5">
+<button class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-slate-200 hover:text-amber-400 active:scale-90 transition" id="closeTokenDetailBtn" type="button">
+<svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path></svg>
+</button>
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full emerald-gradient flex items-center justify-center font-extrabold text-xs text-white" id="detailTokenIcon">₮</div>
+<div class="text-center">
+<div class="text-sm font-extrabold text-white leading-none" id="detailTokenName">Tether (USDT)</div>
+<span class="text-[10px] font-bold text-emerald-400" id="detailTokenNetwork">TRC20 Network</span>
+</div>
+</div>
+<button class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-amber-400 active:scale-90 transition" id="reloadChartBtn" type="button">
+<svg class="w-4 h-4" fill="none" id="detailChartSpinIcon" stroke="currentColor" viewbox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path></svg>
+</button>
+</div>
+<div class="px-5 pt-4 space-y-5">
+<div class="flex items-start justify-between">
+<div>
+<span class="text-[11px] text-slate-400 font-semibold block" data-i18n="chart_live_price">السعر المباشر في السوق</span>
+<div class="flex items-baseline gap-2.5 mt-0.5 ltr">
+<span class="text-3xl font-extrabold text-white tracking-tight" id="detailLivePrice">$1.0000</span>
+<span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-extrabold" id="detailPriceChange">+0.00%</span>
+</div>
+<div class="text-[11px] text-amber-300/90 font-semibold mt-1 h-4 ltr" id="detailTouchTime"></div>
+</div>
+<div class="text-right ltr">
+<span class="text-[11px] text-slate-400 font-semibold block" data-i18n="chart_your_balance">رصيدك الحالي</span>
+<div class="text-sm font-extrabold text-white mt-0.5" id="detailOwnedCrypto">0.00 USDT</div>
+<div class="text-xs font-bold text-emerald-400" id="detailOwnedUsd">$0.00</div>
+</div>
+</div>
+<div class="hero-card rounded-3xl p-4 relative overflow-hidden">
+<div class="hidden absolute inset-0 bg-[#070a12]/80 backdrop-blur-sm z-10 flex flex-col items-center justify-center gap-2.5" id="chartCloudLoader">
+<div class="w-8 h-8 rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></div>
+<span class="text-xs font-bold text-amber-300" data-i18n="chart_cloud_loading">جاري مزامنة بيانات الشارت من السحابة...</span>
+</div>
+<div class="w-full h-48 relative select-none touch-none" id="chartContainer">
+<svg class="w-full h-full overflow-visible" id="tokenChartSvg" viewbox="0 0 360 170">
+<defs>
+<lineargradient id="chartAreaGrad" x1="0" x2="0" y1="0" y2="1">
+<stop id="chartGradStop1" offset="0%" stop-color="#10b981" stop-opacity="0.38"></stop>
+<stop id="chartGradStop2" offset="100%" stop-color="#10b981" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<line stroke="rgba(255,255,255,0.05)" stroke-dasharray="4 4" x1="0" x2="360" y1="35" y2="35"></line>
+<line stroke="rgba(255,255,255,0.05)" stroke-dasharray="4 4" x1="0" x2="360" y1="85" y2="85"></line>
+<line stroke="rgba(255,255,255,0.05)" stroke-dasharray="4 4" x1="0" x2="360" y1="135" y2="135"></line>
+<path d="" fill="url(#chartAreaGrad)" id="chartAreaPath"></path>
+<path d="" fill="none" id="chartLinePath" stroke="#10b981" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"></path>
+<line class="hidden" id="chartCrosshairLine" stroke="#f59e0b" stroke-dasharray="3 3" stroke-width="1.2" x1="0" x2="0" y1="0" y2="170"></line>
+<circle class="hidden" cx="0" cy="0" fill="#f59e0b" id="chartCrosshairDot" r="5" stroke="#070a12" stroke-width="2"></circle>
+</svg>
+</div>
+<div class="grid grid-cols-4 gap-2 pt-3 mt-2 border-t border-white/10 ltr">
+<button class="tf-btn py-1.5 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition" id="tfBtn-1h" type="button">1H</button>
+<button class="tf-btn py-1.5 rounded-xl text-xs font-extrabold gold-gradient text-slate-950 shadow-md transition" id="tfBtn-24h" type="button">24H</button>
+<button class="tf-btn py-1.5 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition" id="tfBtn-7d" type="button">7D</button>
+<button class="tf-btn py-1.5 rounded-xl text-xs font-extrabold text-slate-400 hover:text-white transition" id="tfBtn-1m" type="button">1M</button>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<button class="py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition" id="detailSendBtn" type="button">
+<svg class="w-4 h-4 rotate-45" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>
+<span id="detailSendBtnText">إرسال USDT</span>
+</button>
+<button class="py-3.5 rounded-2xl glass-card hover:bg-slate-800/90 border border-amber-500/25 font-extrabold text-sm text-amber-300 flex items-center justify-center gap-2 active:scale-[0.98] transition" id="detailSwapBtn" type="button">
+<svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg>
+<span data-i18n="btn_swap">مبادلة</span>
+</button>
+</div>
+<div class="glass-card rounded-2xl p-3.5 flex items-center justify-between text-xs">
+<span class="text-slate-400 font-semibold" data-i18n="chart_contract_label">نوع الأصل / العقد:</span>
+<span class="font-mono font-bold text-amber-300 ltr" id="detailContractBadge">TRC20 • TR7NHq...jLj6t</span>
+</div>
+<div class="space-y-2.5">
+<h4 class="text-sm font-extrabold text-slate-200" id="detailHistoryTitle">سجل معاملات USDT</h4>
+<div class="space-y-2.5" id="detailTxList"></div>
+</div>
+</div>
+</div>
+<nav class="hidden fixed bottom-4 left-4 right-4 max-w-md mx-auto nav-glass rounded-3xl p-1.5 z-30" id="bottomNav">
+<div class="grid grid-cols-3 gap-1">
+<button class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl bg-emerald-500/15 text-emerald-400 transition" data-tab-nav="wallet" id="nav-wallet" type="button">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="text-[11px] font-extrabold" data-i18n="nav_wallet">المحفظة</span>
+</button>
+<button class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 hover:text-slate-200 transition" data-tab-nav="activity" id="nav-activity" type="button">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="text-[11px] font-bold" data-i18n="nav_activity">السجل والأسعار</span>
+</button>
+<button class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-slate-400 hover:text-slate-200 transition" data-tab-nav="settings" id="nav-settings" type="button">
+<svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+<span class="text-[11px] font-bold" data-i18n="nav_settings">الإعدادات</span>
+</button>
+</div>
+</nav>
+<div class="fixed top-16 left-1/2 -translate-x-1/2 bg-slate-800 border border-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 z-[80] whitespace-nowrap" id="toast"></div>
+<div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-4 overflow-y-auto" id="sendModal">
+<div class="glass-card w-full max-w-md rounded-3xl p-5 space-y-4 my-auto">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-extrabold" data-i18n="send_modal_title">إرسال أموال (شبكة TRON)</h3>
+<button class="text-slate-400 hover:text-white p-1" id="closeSendModalBtn" type="button">✕</button>
+</div>
+<div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl border border-white/10" id="sendAssetSelectorRow">
+<button class="py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs transition" id="assetBtnUSDT" type="button">USDT (TRC20)</button>
+<button class="py-2 rounded-xl text-slate-400 font-bold text-xs transition" id="assetBtnTRX" type="button">TRX (TRON)</button>
+</div>
+<div class="space-y-3">
+<div class="space-y-2">
+<label class="text-xs text-slate-300 font-bold block" data-i18n="recipient_label">عنوان المستلم (يبدأ بحرف T):</label>
+<input class="w-full px-3.5 py-3 rounded-2xl bg-slate-900/95 border border-slate-700/80 text-xs font-mono ltr focus:outline-none focus:border-emerald-500 shadow-inner" id="sendToInput" placeholder="T..." type="text"/>
+<div class="grid grid-cols-2 gap-2.5 pt-0.5">
+<button class="lang-pill-3d py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-[11px] font-extrabold text-amber-300 whitespace-nowrap" id="toggleContactsBtn" type="button">
+<span data-i18n="btn_contacts">جهات الاتصال</span>
+</button>
+<button class="py-2 px-3 rounded-xl bg-gradient-to-b from-emerald-500/20 to-emerald-950/60 border border-emerald-400/35 shadow-[0_4px_0_#041f17,0_6px_14px_rgba(0,0,0,0.5)] active:translate-y-[2px] transition flex items-center justify-center gap-2 text-[11px] font-extrabold text-emerald-300 whitespace-nowrap" id="openQrScanBtn" type="button">
+<span data-i18n="btn_scan_qr">مسح QR</span>
+</button>
+</div>
+<div class="hidden mt-2 bg-slate-950/95 border border-amber-500/25 rounded-2xl p-3 space-y-2.5" id="addressBookDrawer">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-extrabold text-amber-300" data-i18n="saved_contacts_title">دفتر العناوين المحفوظة</span>
+<button class="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-lg" data-i18n="btn_new_contact" id="toggleAddContactBtn" type="button">+ حفظ العنوان الحالي</button>
+</div>
+<div class="hidden flex gap-1.5 pt-1" id="addContactForm">
+<input class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs focus:outline-none focus:border-amber-400" data-i18n-placeholder="contact_name_ph" id="newContactName" placeholder="اسم المستلم" type="text"/>
+<button class="px-3 py-1.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs" data-i18n="btn_save" id="saveContactBtn" type="button">حفظ</button>
+</div>
+<div class="max-h-32 overflow-y-auto space-y-1.5" id="addressBookList"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs mb-1">
+<label class="text-slate-400" id="sendAmountLabel">Amount:</label>
+<button class="text-emerald-400 font-bold" data-i18n="btn_max" id="setMaxAmountBtn" type="button">الحد الأقصى</button>
+</div>
+<input class="w-full px-3.5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm font-bold ltr focus:outline-none focus:border-emerald-500" id="sendAmountInput" placeholder="0.00" step="0.01" type="number"/>
+</div>
+<div class="bg-slate-900/90 border border-white/10 rounded-xl p-3 space-y-1.5 text-xs">
+<div class="flex justify-between text-slate-400">
+<span data-i18n="service_fee_label">رسوم الخدمة (المنصة):</span>
+<span class="font-bold text-amber-400 ltr" id="serviceFeeDisplay">0.50 USDT</span>
+</div>
+<div class="flex justify-between text-slate-400" id="smartGasRow">
+<span data-i18n="network_gas_label">طاقة الشبكة المقدّرة:</span>
+<span class="font-bold text-emerald-400 ltr" id="smartGasDisplay">~14 - 28 TRX</span>
+</div>
+<div class="flex justify-between text-slate-200 font-extrabold pt-1 border-t border-white/5">
+<span data-i18n="total_deduct_label">الإجمالي المخصوم:</span>
+<span class="ltr" id="totalDeductDisplay">0.50 USDT</span>
+</div>
+</div>
+<div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 text-[11px] text-amber-300 leading-relaxed" id="sendFeeNote"></div>
+<button class="w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20" data-i18n="btn_confirm_send" id="confirmSendBtn" type="button">تأكيد وإرسال الآن</button>
+</div>
+</div>
+</div>
+<div class="fixed inset-0 bg-black/95 z-[65] hidden flex flex-col items-center justify-between p-6" id="qrScannerModal">
+<div class="w-full max-w-md flex items-center justify-between pt-2">
+<h3 class="text-base font-extrabold text-white" data-i18n="scan_modal_title">مسح رمز الاستجابة (QR)</h3>
+<button class="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center text-sm" id="closeQrScannerBtn" type="button">✕</button>
+</div>
+<div class="relative w-full max-w-xs aspect-square rounded-3xl overflow-hidden border-2 border-emerald-400 shadow-2xl shadow-emerald-500/20 bg-slate-950 my-auto">
+<video class="w-full h-full object-cover" id="qrVideo" muted="" playsinline=""></video>
+<canvas class="hidden" id="qrCanvas"></canvas>
+<div class="absolute inset-8 border-2 border-amber-400/80 rounded-2xl pointer-events-none"></div>
+</div>
+<p class="text-xs text-slate-300 text-center pb-4" data-i18n="scan_modal_hint">وجّه الكاميرا نحو رمز QR الخاص بعنوان محفظة TRON</p>
+</div>
+<div class="fixed inset-0 bg-black/85 backdrop-blur-md z-[60] hidden flex items-end sm:items-center justify-center p-4" id="receiptModal">
+<div class="hero-card animate-sheet w-full max-w-md rounded-3xl p-6 space-y-5 relative overflow-hidden shadow-2xl">
+<div class="flex items-center justify-between">
+<span class="text-xs font-extrabold text-amber-400 tracking-wide">T-GUARD WALLET RECEIPT</span>
+<button class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm" id="closeReceiptBtn" type="button">✕</button>
+</div>
+<div class="text-center space-y-2 py-2">
+<div class="w-14 h-14 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-2xl text-white shadow-lg shadow-emerald-500/30">✓</div>
+<h3 class="text-lg font-extrabold text-white" data-i18n="receipt_title">تم التحويل بنجاح</h3>
+<div class="text-3xl font-extrabold text-emerald-400 ltr" id="receiptAmountDisplay">0.00 USDT</div>
+</div>
+<div class="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-2.5 text-xs">
+<div class="flex justify-between gap-3"><span class="text-slate-400 shrink-0" data-i18n="receipt_to">إلى العنوان:</span><span class="font-mono text-slate-200 truncate ltr" id="receiptToDisplay">T...</span></div>
+<div class="flex justify-between gap-3"><span class="text-slate-400 shrink-0" data-i18n="receipt_fee">رسوم الخدمة:</span><span class="font-bold text-amber-400 ltr" id="receiptFeeDisplay">0.50 USDT</span></div>
+<div class="flex justify-between gap-3"><span class="text-slate-400 shrink-0" data-i18n="receipt_date">التاريخ والوقت:</span><span class="text-slate-200 ltr" id="receiptDateDisplay">--</span></div>
+<div class="flex justify-between gap-3"><span class="text-slate-400 shrink-0" data-i18n="receipt_txid">رقم العملية (TXID):</span><span class="font-mono text-emerald-400 truncate ltr" id="receiptTxIdDisplay">--</span></div>
+</div>
+<div class="grid grid-cols-2 gap-3 pt-1">
+<button class="py-3 rounded-2xl emerald-gradient font-extrabold text-xs text-white flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20 active:scale-95 transition" id="shareReceiptImgBtn" type="button">
+<span data-i18n="btn_share_receipt_img">مشاركة كصورة</span>
+</button>
+<button class="py-3 rounded-2xl glass-card hover:bg-slate-800 font-extrabold text-xs text-amber-300 flex items-center justify-center gap-1.5 active:scale-95 transition" id="copyReceiptTextBtn" type="button">
+<span data-i18n="btn_copy_receipt">نسخ النص</span>
+</button>
+</div>
+</div>
+</div>
+<div class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-4" id="receiveModal">
+<div class="glass-card w-full max-w-md rounded-3xl p-6 text-center space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-extrabold" data-i18n="receive_modal_title">استلام USDT و TRX</h3>
+<button class="text-slate-400 hover:text-white p-1" id="closeReceiveBtn" type="button">✕</button>
+</div>
+<div class="bg-white p-3.5 rounded-2xl inline-block mx-auto"><div id="qrcode"></div></div>
+<div class="space-y-2">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400 font-bold" data-i18n="unified_badge">عنوان موحد يدعم USDT (TRC20) و TRX معاً</div>
+<p class="text-[11px] text-slate-400" data-i18n="receive_gas_hint">لشحن طاقة الرسوم، أرسل عملة TRX إلى هذا العنوان نفسه:</p>
+<p class="text-xs font-mono bg-slate-900 p-3 rounded-xl border border-slate-800 break-all select-all ltr" id="receiveAddressFull"></p>
+</div>
+<button class="w-full py-3 rounded-2xl emerald-gradient font-bold text-sm" data-i18n="btn_copy_unified" id="copyUnifiedAddrBtn" type="button">نسخ العنوان الموحد</button>
+</div>
+</div>
 
   <script>
     const WORKER_URL = 'https://usdt-wallet.ahmad273890.workers.dev';
@@ -1275,6 +1027,22 @@
     let pinLockedUntil = 0;
     let autoLockTimer = null;
 
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const MINI_FLAGS = {
+      ar: `<svg viewBox="0 0 36 36" class="w-full h-full"><rect width="36" height="36" fill="#006C35"/><path d="M9 13h18v2.5H9zm2 4h14v2H11z" fill="#fff" opacity="0.9"/><path d="M10 23.5h16l-1.5 1.8H11.5z" fill="#fff"/></svg>`,
+      en: `<svg viewBox="0 0 36 36" class="w-full h-full"><rect width="36" height="36" fill="#B22234"/><path d="M0 5h36v3H0zm0 6h36v3H0zm0 6h36v3H0zm0 6h36v3H0zm0 6h36v3H0z" fill="#fff"/><rect width="17" height="19" fill="#3C3B6E"/></svg>`,
+      de: `<svg viewBox="0 0 36 36" class="w-full h-full"><rect width="36" height="12" y="0" fill="#111827"/><rect width="36" height="12" y="12" fill="#DD0000"/><rect width="36" height="12" y="24" fill="#FFCE00"/></svg>`,
+      ru: `<svg viewBox="0 0 36 36" class="w-full h-full"><rect width="36" height="12" y="0" fill="#F8FAFC"/><rect width="36" height="12" y="12" fill="#0039A6"/><rect width="36" height="12" y="24" fill="#D52B1E"/></svg>`
+    };
+
     function t(key) {
       return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || TRANSLATIONS.ar[key] || key;
     }
@@ -1283,8 +1051,8 @@
       const el = document.getElementById('toast');
       if (!el) return;
       el.textContent = msg;
-      el.classList.add('visible');
-      setTimeout(() => el.classList.remove('visible'), 2800);
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2800);
     }
 
     async function sha256Bytes(bytes) {
@@ -1463,17 +1231,20 @@
       if (badge) {
         badge.textContent = online ? t('status_online') : t('status_offline');
         badge.className = online
-          ? 'px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-extrabold text-emerald-400 whitespace-nowrap'
-          : 'px-3 py-1.5 rounded-full bg-red-500/10 border border-red-500/25 text-[11px] font-extrabold text-red-400 whitespace-nowrap';
+          ? 'px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-400'
+          : 'px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-[10px] font-bold text-red-400';
       }
       if (proxyText) {
         proxyText.textContent = online ? t('proxy_active') : t('status_offline');
-        proxyText.className = online ? 'font-extrabold text-emerald-400' : 'font-bold text-amber-400';
+        proxyText.className = online ? 'font-bold text-emerald-400' : 'font-bold text-red-400';
       }
     }
 
     function renderBalances() {
       const hide = isPrivacyHidden;
+      const eyeOpen = document.getElementById('eyeOpenIcon');
+      const eyeClosed = document.getElementById('eyeClosedIcon');
+      if (eyeOpen && eyeClosed) { eyeOpen.classList.toggle('hidden', hide); eyeClosed.classList.toggle('hidden', !hide); }
       document.getElementById('usdtBalance').textContent = hide ? '••••' : currentUsdtBalance.toFixed(2);
       document.getElementById('trxBalance').textContent = hide ? '••••' : currentTrxBalance.toFixed(2);
       document.getElementById('tokenRowUsdtAmt').textContent = hide ? '••••' : currentUsdtBalance.toFixed(2);
@@ -1494,9 +1265,11 @@
         const btn = document.getElementById('nav-' + name);
         if (sec) sec.classList.toggle('hidden', name !== activeMainTab);
         if (btn) {
-          btn.className = name === activeMainTab
-            ? 'flex flex-col items-center justify-center py-2.5 rounded-2xl nav-tab-active gap-1'
-            : 'flex flex-col items-center justify-center py-2.5 rounded-2xl nav-tab-inactive gap-1';
+          btn.classList.remove('bg-emerald-500/15', 'text-emerald-400', 'text-slate-400');
+          if (name === activeMainTab) btn.classList.add('bg-emerald-500/15', 'text-emerald-400');
+          else btn.classList.add('text-slate-400');
+          const lbl = btn.querySelector('span');
+          if (lbl) { lbl.classList.toggle('font-extrabold', name === activeMainTab); lbl.classList.toggle('font-bold', name !== activeMainTab); }
         }
       });
     }
@@ -1509,7 +1282,13 @@
       document.getElementById('activeWalletHeaderName').textContent = w.name;
       document.getElementById('walletAddressShort').textContent = currentAddress ? (currentAddress.slice(0, 8) + '...' + currentAddress.slice(-6)) : 'T...';
       document.getElementById('receiveAddressFull').textContent = currentAddress;
-      document.getElementById('qrAddressMatrix').textContent = currentAddress;
+      const qrBox = document.getElementById('qrcode');
+      if (qrBox) {
+        qrBox.textContent = '';
+        if (currentAddress && typeof QRCode === 'function') {
+          try { new QRCode(qrBox, { text: currentAddress, width: 170, height: 170 }); } catch (_) {}
+        }
+      }
       document.getElementById('onboardingView').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
@@ -1559,7 +1338,7 @@
         const addr = await deriveAddressFromPk(w.privateKey);
         const isCur = activeWalletObj && activeWalletObj.id === w.id;
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between p-3 rounded-2xl border cursor-pointer ' + (isCur ? 'border-emerald-400 bg-emerald-500/10' : 'border-white/10 bg-slate-900');
+        row.className = 'flex items-center justify-between p-3 rounded-2xl border cursor-pointer ' + (isCur ? 'border-emerald-400/60 bg-emerald-500/10' : 'border-white/10 bg-slate-900/80');
         const left = document.createElement('div');
         left.className = 'overflow-hidden';
         const title = document.createElement('div');
@@ -1571,7 +1350,7 @@
         left.appendChild(title);
         left.appendChild(sub);
         const mark = document.createElement('span');
-        mark.className = 'text-xs font-extrabold text-emerald-400';
+        mark.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-lg ' + (isCur ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/5 text-slate-400');
         mark.textContent = isCur ? '✓' : '→';
         row.appendChild(left);
         row.appendChild(mark);
@@ -1612,22 +1391,24 @@
         const isEnabled = enabledCustomTokens.some(e => e.contract === tok.contract);
         const card = document.createElement('div');
         card.className = 'glass-card rounded-2xl p-3 flex items-center justify-between';
-        const info = document.createElement('div');
-        info.className = 'overflow-hidden';
-        const nEl = document.createElement('div');
-        nEl.className = 'text-xs font-extrabold text-white';
-        nEl.textContent = `${tok.name} (${tok.symbol})`;
-        const cEl = document.createElement('div');
-        cEl.className = 'text-[10px] font-mono text-slate-400 ltr truncate';
-        cEl.textContent = tok.contract.slice(0, 8) + '...' + tok.contract.slice(-6);
-        info.appendChild(nEl);
-        info.appendChild(cEl);
-
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'px-3 py-1.5 rounded-xl text-[11px] font-extrabold ' + (isEnabled ? 'emerald-gradient text-white' : 'bg-slate-800 text-slate-300');
-        toggleBtn.textContent = isEnabled ? '✓' : '+';
-        toggleBtn.addEventListener('click', () => {
+        card.innerHTML = `
+          <div class="flex items-center gap-3 overflow-hidden">
+            <div class="w-10 h-10 rounded-full ${escapeHtml(tok.color || 'indigo-token-gradient')} flex items-center justify-center font-extrabold text-xs text-white shrink-0 border border-white/15">${escapeHtml(tok.symbol.slice(0, 4))}</div>
+            <div class="overflow-hidden">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-white truncate">${escapeHtml(tok.name)}</span>
+                <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-white/10 text-slate-300">${escapeHtml(tok.symbol)}</span>
+                ${tok.verified
+                  ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400" title="Verified Official Contract">✓</span>'
+                  : '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300" title="Unverified Custom Token">!</span>'}
+              </div>
+              <div class="text-[10px] font-mono text-slate-400 ltr truncate">${escapeHtml(tok.contract.slice(0, 6) + '...' + tok.contract.slice(-5))}</div>
+            </div>
+          </div>
+          <button type="button" class="w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 ${isEnabled ? 'emerald-gradient' : 'bg-slate-800 border border-white/10'}">
+            <div class="w-5 h-5 rounded-full bg-white shadow transition-transform ${isEnabled ? 'rtl:-translate-x-5 ltr:translate-x-5' : 'translate-x-0'}"></div>
+          </button>`;
+        card.querySelector('button').addEventListener('click', () => {
           const idx = enabledCustomTokens.findIndex(e => e.contract === tok.contract);
           if (idx >= 0) {
             enabledCustomTokens.splice(idx, 1);
@@ -1639,9 +1420,6 @@
           renderDirectoryList();
           renderCustomTokens();
         });
-
-        card.appendChild(info);
-        card.appendChild(toggleBtn);
         container.appendChild(card);
       });
     }
@@ -1651,22 +1429,27 @@
       container.textContent = '';
       enabledCustomTokens.forEach(tok => {
         const bal = customBalancesMap[tok.contract] || 0;
+        const balStr = isPrivacyHidden ? '••••' : bal.toLocaleString('en-US', { maximumFractionDigits: 4 });
+        const usdStr = isPrivacyHidden ? '••••' : '$' + (bal * (tok.price || 0)).toFixed(2);
         const row = document.createElement('div');
-        row.className = 'asset-row-card rounded-2xl p-3.5 flex items-center justify-between';
-        const left = document.createElement('div');
-        const title = document.createElement('div');
-        title.className = 'text-sm font-extrabold text-white';
-        title.textContent = tok.name;
-        const sub = document.createElement('div');
-        sub.className = 'text-xs text-slate-400 font-semibold ltr mt-1';
-        sub.textContent = (isPrivacyHidden ? '••••' : bal.toFixed(2)) + ' ' + tok.symbol;
-        left.appendChild(title);
-        left.appendChild(sub);
-        const badge = document.createElement('span');
-        badge.className = 'text-[10px] font-extrabold text-emerald-400';
-        badge.textContent = tok.symbol;
-        row.appendChild(left);
-        row.appendChild(badge);
+        row.className = 'asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer';
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-full ${escapeHtml(tok.color || 'indigo-token-gradient')} flex items-center justify-center font-extrabold text-xs text-white shadow-lg border border-white/20 shrink-0">${escapeHtml(tok.symbol.slice(0, 4))}</div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-extrabold text-white">${escapeHtml(tok.name)}</span>
+                <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded ${tok.verified ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-300'}">TRC20 ${tok.verified ? '✓' : ''}</span>
+              </div>
+              <div class="text-xs text-slate-400 font-semibold ltr mt-0.5">
+                <span>${escapeHtml(balStr)}</span> ${escapeHtml(tok.symbol)}
+              </div>
+            </div>
+          </div>
+          <div class="text-right ltr">
+            <div class="text-sm font-extrabold text-white">${escapeHtml(usdStr)}</div>
+            <div class="text-[10px] font-bold text-slate-400">${escapeHtml(tok.symbol)}</div>
+          </div>`;
         container.appendChild(row);
       });
     }
@@ -1676,28 +1459,27 @@
       container.textContent = '';
       if (!list.length) {
         const empty = document.createElement('div');
-        empty.className = 'glass-card rounded-2xl p-4 text-center text-xs text-slate-400 font-semibold';
+        empty.className = 'glass-card rounded-2xl p-5 text-center text-xs text-slate-400';
         empty.textContent = t('no_tx');
         container.appendChild(empty);
         return;
       }
       list.forEach(tx => {
+        const peer = String(tx.peer || '');
+        const shortPeer = peer ? peer.slice(0, 6) + '...' + peer.slice(-5) : '';
+        const dateStr = tx.timestamp ? new Date(tx.timestamp).toLocaleDateString(currentLang === 'ar' ? 'ar-EG' : (currentLang === 'de' ? 'de-DE' : (currentLang === 'ru' ? 'ru-RU' : 'en-US')), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        const isUsdt = tx.symbol === 'USDT';
         const row = document.createElement('div');
         row.className = 'glass-card rounded-2xl p-3.5 flex items-center justify-between';
-        const left = document.createElement('div');
-        const top = document.createElement('div');
-        top.className = 'text-xs font-bold text-white';
-        top.textContent = `${tx.isIncoming ? t('tx_in') : t('tx_out')} ${tx.symbol}`;
-        const bot = document.createElement('div');
-        bot.className = 'text-[11px] text-slate-400 font-mono ltr';
-        bot.textContent = tx.peer;
-        left.appendChild(top);
-        left.appendChild(bot);
-        const amt = document.createElement('div');
-        amt.className = 'text-xs font-extrabold ltr ' + (tx.isIncoming ? 'text-emerald-400' : 'text-amber-300');
-        amt.textContent = (isPrivacyHidden ? '••••' : ((tx.isIncoming ? '+' : '-') + Number(tx.amount).toFixed(2))) + ' ' + tx.symbol;
-        row.appendChild(left);
-        row.appendChild(amt);
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${tx.isIncoming ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">${tx.isIncoming ? '↓' : '↑'}</div>
+            <div>
+              <div class="text-xs font-bold flex items-center gap-1.5"><span>${escapeHtml(tx.isIncoming ? t('tx_in') : t('tx_out'))} ${escapeHtml(tx.symbol)}</span><span class="text-[9px] px-1.5 py-0.2 rounded ${isUsdt ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">${escapeHtml(tx.symbol)}</span></div>
+              <div class="text-[11px] text-slate-400 font-mono ltr">${escapeHtml(shortPeer)}${dateStr ? ' • ' + escapeHtml(dateStr) : ''}</div>
+            </div>
+          </div>
+          <div class="ltr"><div class="text-xs font-extrabold ${tx.isIncoming ? 'text-emerald-400' : 'text-slate-200'}">${isPrivacyHidden ? '••••' : ((tx.isIncoming ? '+' : '-') + Number(tx.amount).toFixed(2))}</div><div class="text-[10px] text-slate-500">${escapeHtml(tx.symbol)}</div></div>`;
         container.appendChild(row);
       });
     }
@@ -1705,8 +1487,9 @@
     function selectSendAsset(asset) {
       selectedSendAsset = asset === 'TRX' ? 'TRX' : 'USDT';
       const isU = selectedSendAsset === 'USDT';
-      document.getElementById('assetBtnUSDT').className = isU ? 'py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs' : 'py-2 rounded-xl text-slate-400 font-bold text-xs';
-      document.getElementById('assetBtnTRX').className = !isU ? 'py-2 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs' : 'py-2 rounded-xl text-slate-400 font-bold text-xs';
+      document.getElementById('assetBtnUSDT').className = isU ? 'py-2 rounded-xl emerald-gradient text-white font-extrabold text-xs transition' : 'py-2 rounded-xl text-slate-400 font-bold text-xs transition';
+      document.getElementById('assetBtnTRX').className = !isU ? 'py-2 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs transition' : 'py-2 rounded-xl text-slate-400 font-bold text-xs transition';
+      document.getElementById('confirmSendBtn').className = isU ? 'w-full py-3.5 rounded-2xl emerald-gradient font-extrabold text-sm shadow-lg shadow-emerald-500/20' : 'w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20';
       document.getElementById('sendAmountLabel').textContent = `${t('amount_avail')} ${(isU ? currentUsdtBalance : currentTrxBalance).toFixed(2)} ${selectedSendAsset}):`;
       document.getElementById('sendFeeNote').textContent = isU ? t('note_usdt') : t('note_trx');
       updateSendSummary();
@@ -1729,21 +1512,22 @@
         listEl.appendChild(empty);
         return;
       }
-      savedContacts.forEach(c => {
-        const item = document.createElement('button');
-        item.type = 'button';
-        item.className = 'w-full flex items-center justify-between bg-slate-900 border border-white/5 rounded-xl px-2.5 py-2 text-xs text-start';
-        const nm = document.createElement('span');
-        nm.className = 'font-bold text-slate-200 truncate';
-        nm.textContent = c.name;
-        const ad = document.createElement('span');
-        ad.className = 'text-[10px] font-mono text-slate-400 ltr truncate';
-        ad.textContent = c.address.slice(0, 6) + '...' + c.address.slice(-5);
-        item.appendChild(nm);
-        item.appendChild(ad);
-        item.addEventListener('click', () => {
+      savedContacts.forEach((c, idx) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between bg-slate-900/90 border border-white/5 rounded-xl px-2.5 py-2 text-xs';
+        item.innerHTML = `
+          <button type="button" data-pick class="flex-1 text-start overflow-hidden">
+            <div class="font-extrabold text-slate-200 truncate">${escapeHtml(c.name)}</div>
+            <div class="text-[10px] font-mono text-slate-400 truncate ltr">${escapeHtml(c.address)}</div>
+          </button>
+          <button type="button" data-del class="text-red-400/80 hover:text-red-400 px-2 text-xs">✕</button>`;
+        item.querySelector('[data-pick]').addEventListener('click', () => {
           document.getElementById('sendToInput').value = c.address;
           document.getElementById('addressBookDrawer').classList.add('hidden');
+        });
+        item.querySelector('[data-del]').addEventListener('click', () => {
+          savedContacts.splice(idx, 1);
+          renderAddressBook();
         });
         listEl.appendChild(item);
       });
@@ -1755,6 +1539,7 @@
       const meta = LANG_META[lang];
       document.documentElement.lang = lang;
       document.documentElement.dir = meta.dir;
+      ['headerFlagIcon', 'pinFlagIcon', 'settingsFlagIcon'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = MINI_FLAGS[lang]; });
       document.getElementById('headerLangCode').textContent = meta.code;
       document.getElementById('pinLangCode').textContent = meta.code;
       document.getElementById('settingsLangName').textContent = meta.native;
@@ -1798,6 +1583,10 @@
     };
 
     function bindEvents() {
+      ['tokenSearchModal', 'languageModal', 'multiWalletModal', 'swapModal'].forEach(mid => {
+        const m = document.getElementById(mid);
+        if (m) m.addEventListener('click', ev => { if (ev.target === m) m.classList.add('hidden'); });
+      });
       ['click', 'touchstart', 'keydown'].forEach(ev => window.addEventListener(ev, resetAutoLockTimer, { passive: true }));
       document.getElementById('luxuryDepositBanner').addEventListener('click', () => document.getElementById('luxuryDepositBanner').classList.add('hidden'));
 
@@ -1940,14 +1729,14 @@
         document.getElementById('detailTokenName').textContent = 'Tether (USDT)';
         document.getElementById('detailTokenNetwork').textContent = 'TRC20 Network';
         document.getElementById('detailContractBadge').textContent = 'TRC20 • ' + USDT_CONTRACT.slice(0, 6) + '...' + USDT_CONTRACT.slice(-5);
-        document.getElementById('detailTokenModal').classList.remove('hidden');
+        document.getElementById('tokenDetailModal').classList.remove('hidden');
       });
       document.getElementById('assetCard-TRX').addEventListener('click', () => {
         activeDetailAsset = 'TRX';
         document.getElementById('detailTokenName').textContent = 'TRON (TRX)';
         document.getElementById('detailTokenNetwork').textContent = 'TRON Network';
         document.getElementById('detailContractBadge').textContent = 'Native Coin • TRX';
-        document.getElementById('detailTokenModal').classList.remove('hidden');
+        document.getElementById('tokenDetailModal').classList.remove('hidden');
       });
       document.getElementById('closeTokenDetailBtn').addEventListener('click', () => document.getElementById('tokenDetailModal').classList.add('hidden'));
 
