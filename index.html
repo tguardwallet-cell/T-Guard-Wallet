@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#070a12" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://sweet-haze-9d25t-guardwallet.tguardwallet.workers.dev; media-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://sweet-haze-9d25t-guardwallet.tguardwallet.workers.dev; media-src blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <title>T-Guard Wallet | USDT & TRX</title>
   <link rel="stylesheet" href="fonts/fonts.css" />
@@ -68,6 +68,17 @@
 
       <div id="tokenDirectoryList" class="space-y-2.5 overflow-y-auto flex-1 pr-0.5"></div>
     </div>
+  </div>
+
+
+  <div id="privacyModal" class="hidden fixed inset-0 z-[70] flex flex-col" style="background:#070a12">
+    <div class="flex items-center gap-3 px-3 py-3 border-b border-white/10" style="padding-top:max(12px,env(safe-area-inset-top));background:rgba(13,19,33,.96)">
+      <button type="button" data-click="closePrivacy()" aria-label="Back" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 text-amber-400 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <span data-i18n="privacy_policy_link" class="text-sm font-extrabold text-white">سياسة الخصوصية</span>
+    </div>
+    <iframe id="privacyFrame" title="Privacy Policy" class="flex-1 w-full border-0" style="background:#070a12"></iframe>
   </div>
 
   <div id="languageModal" data-backdrop="@language" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center p-4">
@@ -664,7 +675,7 @@
             <span data-i18n="proxy_status" class="text-slate-400">حالة الخادم الوسيط</span>
             <span id="proxyStatusText" class="font-bold text-amber-400">...</span>
           </div>
-          <a href="privacy.html" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between py-2.5 border-b border-white/5 hover:bg-white/5 rounded-xl px-1 transition">
+          <button type="button" data-click="openPrivacy()" class="w-full text-start flex items-center justify-between py-2.5 border-b border-white/5 hover:bg-white/5 rounded-xl px-1 transition">
             <span class="flex items-center gap-2 text-slate-300 font-semibold">
               <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
               <span data-i18n="privacy_policy_link">سياسة الخصوصية</span>
@@ -673,7 +684,7 @@
               <span data-i18n="btn_view_policy">عرض</span>
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
             </span>
-          </a>
+          </button>
           <div class="flex justify-between py-2">
             <span data-i18n="app_version" class="text-slate-400">إصدار التطبيق</span>
             <span id="appVersionText" class="font-mono text-slate-300">T-Guard</span>

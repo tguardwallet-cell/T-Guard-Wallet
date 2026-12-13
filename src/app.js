@@ -2465,6 +2465,7 @@
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     window.onAndroidHardwareBack = function() {
+      if (document.getElementById('privacyModal') && !document.getElementById('privacyModal').classList.contains('hidden')) { closePrivacy(); return true; }
       const modals = [
         'qrScannerModal',
         'receiptModal',

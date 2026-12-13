@@ -188,6 +188,18 @@
   };
 
   /* ---------- delegated events (replaces inline onclick/oninput; no eval) ---------- */
+  window.openPrivacy = function () {
+    var f = document.getElementById('privacyFrame'), m = document.getElementById('privacyModal');
+    if (!f || !m) return;
+    var lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en' : 'ar';
+    f.src = 'privacy.html?embed=1#' + lang;
+    m.classList.remove('hidden');
+  };
+  window.closePrivacy = function () {
+    var m = document.getElementById('privacyModal'), f = document.getElementById('privacyFrame');
+    if (m) m.classList.add('hidden');
+    if (f) f.removeAttribute('src');
+  };
   window.hideEl = function (id) { var e = document.getElementById(id); if (e) e.classList.add('hidden'); };
 
   var CALL = /^\s*([A-Za-z_$][\w$]*)\s*\((.*)\)\s*;?\s*$/s;
