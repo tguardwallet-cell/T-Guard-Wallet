@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#060b10" />
+  <meta name="theme-color" content="#050a0f" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:;" />
   <title>T-Guard Wallet | USDT &amp; TRX</title>
 
@@ -14,11 +14,11 @@
       box-sizing: border-box;
     }
 
-    body {
-      background-color: #060b10;
+    html, body {
+      background-color: #050a0f;
       background-image:
-        radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.14), transparent 42%),
-        radial-gradient(circle at 12% 88%, rgba(245, 158, 11, 0.08), transparent 45%);
+        radial-gradient(circle at 82% 14%, rgba(16, 185, 129, 0.16), transparent 44%),
+        radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.08), transparent 46%);
       color: #f8fafc;
       overflow-x: hidden;
       margin: 0;
@@ -40,6 +40,7 @@
     .items-start { align-items: flex-start; }
     .justify-between { justify-content: space-between; }
     .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
     .gap-1 { gap: 4px; }
     .gap-1\.5 { gap: 6px; }
     .gap-2 { gap: 8px; }
@@ -93,7 +94,6 @@
     .h-9 { height: 36px; }
     .h-10 { height: 40px; }
     .h-11 { height: 44px; }
-    .h-13 { height: 52px; }
     .h-14 { height: 56px; }
     .h-16 { height: 64px; }
     .h-48 { height: 192px; }
@@ -129,12 +129,12 @@
     .whitespace-nowrap { white-space: nowrap; }
     .text-center { text-align: center; }
     .text-right { text-align: right; }
-    .text-start { text-align: start; }
+    .text-end { text-align: right; }
+    .text-start { text-align: left; }
     .font-bold { font-weight: 700; }
     .font-extrabold { font-weight: 800; }
     .font-semibold { font-weight: 600; }
     .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    .text-\[9px\] { font-size: 9px; }
     .text-\[10px\] { font-size: 10px; }
     .text-\[11px\] { font-size: 11px; }
     .text-xs { font-size: 12px; line-height: 16px; }
@@ -161,30 +161,30 @@
     .text-red-300 { color: #fca5a5; }
     .text-red-400 { color: #f87171; }
 
-    .bg-slate-800 { background-color: #131c26; }
-    .bg-slate-900 { background-color: #0c131b; }
-    .bg-slate-950 { background-color: #060b10; }
-    .bg-black\/30 { background-color: rgba(0, 0, 0, 0.32); }
-    .bg-black\/40 { background-color: rgba(0, 0, 0, 0.42); }
-    .bg-black\/45 { background-color: rgba(0, 0, 0, 0.48); }
-    .bg-black\/50 { background-color: rgba(0, 0, 0, 0.55); }
-    .bg-black\/80 { background-color: rgba(4, 8, 13, 0.84); }
-    .bg-black\/85 { background-color: rgba(4, 8, 13, 0.88); }
-    .bg-black\/95 { background-color: rgba(4, 8, 13, 0.96); }
+    .bg-slate-800 { background-color: #121b24; }
+    .bg-slate-900 { background-color: #0b1219; }
+    .bg-slate-950 { background-color: #050a0f; }
+    .bg-black\/30 { background-color: rgba(0, 0, 0, 0.34); }
+    .bg-black\/40 { background-color: rgba(0, 0, 0, 0.44); }
+    .bg-black\/45 { background-color: rgba(0, 0, 0, 0.50); }
+    .bg-black\/50 { background-color: rgba(0, 0, 0, 0.56); }
+    .bg-black\/80 { background-color: rgba(3, 7, 11, 0.86); }
+    .bg-black\/85 { background-color: rgba(3, 7, 11, 0.90); }
+    .bg-black\/95 { background-color: rgba(3, 7, 11, 0.97); }
     .bg-white\/5 { background-color: rgba(255, 255, 255, 0.05); }
-    .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.11); }
-    .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.16); }
-    .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.11); }
-    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.16); }
-    .bg-red-500\/10 { background-color: rgba(239, 68, 68, 0.11); }
-    .bg-red-500\/15 { background-color: rgba(239, 68, 68, 0.16); }
+    .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.12); }
+    .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.17); }
+    .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.12); }
+    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.17); }
+    .bg-red-500\/10 { background-color: rgba(239, 68, 68, 0.13); }
+    .bg-red-500\/15 { background-color: rgba(239, 68, 68, 0.18); }
 
-    .border { border: 1px solid rgba(255, 255, 255, 0.08); }
+    .border { border: 1px solid rgba(255, 255, 255, 0.075); }
     .border-2 { border-width: 2px; border-style: solid; }
-    .border-slate-700 { border-color: #243342; }
-    .border-slate-800 { border-color: #16222e; }
+    .border-slate-700 { border-color: #21303f; }
+    .border-slate-800 { border-color: #141f2a; }
     .border-white\/5 { border-color: rgba(255, 255, 255, 0.05); }
-    .border-white\/10 { border-color: rgba(255, 255, 255, 0.09); }
+    .border-white\/10 { border-color: rgba(255, 255, 255, 0.085); }
     .border-emerald-400 { border-color: #34d399; }
     .border-emerald-500\/20 { border-color: rgba(16, 185, 129, 0.22); }
     .border-emerald-500\/25 { border-color: rgba(16, 185, 129, 0.28); }
@@ -226,48 +226,48 @@
     .object-cover { object-fit: cover; }
 
     .header-dark {
-      background: linear-gradient(180deg, rgba(6, 11, 16, 0.96) 0%, rgba(6, 11, 16, 0.88) 100%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      background: linear-gradient(180deg, rgba(5, 10, 15, 0.96) 0%, rgba(5, 10, 15, 0.88) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     }
 
     .wallet-switcher-card {
-      background: linear-gradient(145deg, rgba(16, 26, 36, 0.95) 0%, rgba(10, 17, 24, 0.98) 100%);
+      background: linear-gradient(145deg, rgba(16, 26, 35, 0.96) 0%, rgba(10, 17, 23, 0.99) 100%);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
     }
 
     .glass-card {
-      background: linear-gradient(145deg, rgba(16, 25, 34, 0.92) 0%, rgba(10, 16, 23, 0.97) 100%);
+      background: linear-gradient(145deg, rgba(15, 24, 32, 0.94) 0%, rgba(9, 15, 21, 0.98) 100%);
       border: 1px solid rgba(255, 255, 255, 0.075);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
     }
 
     .asset-row-card {
-      background: linear-gradient(145deg, rgba(17, 27, 37, 0.95) 0%, rgba(10, 16, 23, 0.99) 100%);
+      background: linear-gradient(145deg, rgba(16, 26, 35, 0.95) 0%, rgba(9, 15, 21, 0.99) 100%);
       border: 1px solid rgba(255, 255, 255, 0.075);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
     }
 
     .hero-card {
       background:
-        radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.20), transparent 52%),
-        radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.12), transparent 55%),
-        linear-gradient(150deg, #101b26 0%, #091017 100%);
-      border: 1px solid rgba(16, 185, 129, 0.18);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+        radial-gradient(circle at 22% 14%, rgba(16, 185, 129, 0.20), transparent 52%),
+        radial-gradient(circle at 86% 84%, rgba(245, 158, 11, 0.11), transparent 55%),
+        linear-gradient(150deg, #0f1b24 0%, #080f15 100%);
+      border: 1px solid rgba(16, 185, 129, 0.16);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.62);
     }
 
     .pin-screen-bg {
       background:
-        radial-gradient(circle at 50% 22%, rgba(16, 185, 129, 0.18), transparent 48%),
-        radial-gradient(circle at 80% 82%, rgba(16, 185, 129, 0.09), transparent 50%),
-        linear-gradient(180deg, #071117 0%, #050a0f 100%);
+        radial-gradient(circle at 52% 24%, rgba(16, 185, 129, 0.22), transparent 48%),
+        radial-gradient(circle at 82% 82%, rgba(16, 185, 129, 0.10), transparent 50%),
+        linear-gradient(180deg, #071318 0%, #04090e 100%);
     }
 
     .pin-key-btn {
-      background: linear-gradient(145deg, rgba(18, 28, 38, 0.92) 0%, rgba(11, 18, 25, 0.98) 100%);
+      background: linear-gradient(145deg, rgba(17, 27, 36, 0.94) 0%, rgba(10, 17, 23, 0.99) 100%);
       border: 1px solid rgba(255, 255, 255, 0.07);
-      box-shadow: 0 5px 0 rgba(3, 7, 11, 0.9), 0 10px 20px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 5px 0 rgba(2, 6, 10, 0.92), 0 10px 20px rgba(0, 0, 0, 0.52);
       color: #f8fafc;
       transition: transform 0.1s ease, border-color 0.15s ease;
     }
@@ -278,8 +278,8 @@
     }
 
     .gold-gradient {
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.25);
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      box-shadow: 0 8px 20px rgba(180, 83, 9, 0.25);
     }
 
     .emerald-gradient {
@@ -288,45 +288,56 @@
     }
 
     .tron-ruby-gradient {
-      background: radial-gradient(circle at 30% 30%, rgba(248, 113, 113, 0.35), transparent 60%), linear-gradient(135deg, #b91c1c 0%, #450a0a 100%);
+      background: radial-gradient(circle at 30% 30%, rgba(248, 113, 113, 0.35), transparent 60%), linear-gradient(135deg, #991b1b 0%, #3b0707 100%);
     }
 
+    /* شريط التنقل السفلي داكن 100% مثل المشروع السابق */
+    nav#bottomNav,
     .nav-glass {
-      background: linear-gradient(180deg, rgba(12, 20, 28, 0.97) 0%, rgba(8, 14, 20, 0.99) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.82);
+      background: linear-gradient(180deg, #0b131a 0%, #070d12 100%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85) !important;
     }
 
+    nav#bottomNav button,
+    .nav-tab-inactive {
+      background: transparent !important;
+      color: #94a3b8 !important;
+      border: 1px solid transparent !important;
+    }
+
+    nav#bottomNav button.nav-tab-active,
     .nav-tab-active {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.20) 0%, rgba(6, 95, 70, 0.16) 100%);
-      border: 1px solid rgba(52, 211, 153, 0.22);
-      color: #34d399;
+      background: linear-gradient(145deg, #0d3329 0%, #08211b 100%) !important;
+      border: 1px solid rgba(52, 211, 153, 0.24) !important;
+      color: #34d399 !important;
+      box-shadow: inset 0 1px 0 rgba(110, 231, 183, 0.14), 0 6px 16px rgba(0, 0, 0, 0.45) !important;
     }
 
     .lang-pill-3d {
-      background: linear-gradient(145deg, #131f2c 0%, #091017 100%);
+      background: linear-gradient(145deg, #121d27 0%, #080f15 100%);
       border: 1px solid rgba(245, 158, 11, 0.35);
-      box-shadow: 0 4px 0 #04070c, 0 8px 18px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 4px 0 #03060a, 0 8px 18px rgba(0, 0, 0, 0.65);
     }
 
     .lang-sheet-3d {
       background:
         radial-gradient(circle at top right, rgba(245, 158, 11, 0.14), transparent 45%),
         radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.14), transparent 50%),
-        linear-gradient(160deg, #101924 0%, #070c12 100%);
+        linear-gradient(160deg, #0f1822 0%, #060b10 100%);
       border: 1px solid rgba(245, 158, 11, 0.25);
     }
 
     .lang-card-3d {
-      background: linear-gradient(145deg, rgba(21, 32, 45, 0.88) 0%, rgba(10, 16, 24, 0.96) 100%);
+      background: linear-gradient(145deg, rgba(20, 30, 41, 0.90) 0%, rgba(9, 15, 22, 0.97) 100%);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 6px 0 #05080e, 0 12px 22px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 6px 0 #04070c, 0 12px 22px rgba(0, 0, 0, 0.6);
     }
 
     .lang-card-3d.selected {
       background:
         radial-gradient(circle at top left, rgba(245, 158, 11, 0.22), transparent 65%),
-        linear-gradient(145deg, rgba(24, 36, 50, 0.96) 0%, rgba(12, 18, 27, 0.99) 100%);
+        linear-gradient(145deg, rgba(23, 34, 46, 0.96) 0%, rgba(11, 17, 25, 0.99) 100%);
       border: 1.5px solid rgba(245, 158, 11, 0.75);
     }
 
@@ -337,17 +348,17 @@
 
     #toast {
       position: fixed;
-      top: 68px;
+      top: 70px;
       left: 50%;
       transform: translateX(-50%);
-      background: linear-gradient(145deg, #132230 0%, #09121a 100%);
+      background: linear-gradient(145deg, #11202c 0%, #081017 100%);
       color: #f8fafc;
       border: 1px solid rgba(52, 211, 153, 0.35);
       padding: 10px 18px;
       border-radius: 16px;
       font-size: 12px;
       font-weight: 800;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
@@ -497,14 +508,6 @@
         <button id="closeSwapModalBtn" type="button" class="w-8 h-8 rounded-xl bg-white/5 text-slate-300 flex items-center justify-center text-sm">✕</button>
       </div>
 
-      <div id="swapAssetPickerDrawer" class="hidden bg-slate-950 border border-amber-500/30 rounded-2xl p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-extrabold text-amber-300">اختر العملة:</span>
-          <button id="closeSwapPickerBtn" type="button" class="text-xs text-slate-400 px-1.5">✕</button>
-        </div>
-        <div id="swapAssetPickerList" class="max-h-40 overflow-y-auto space-y-1.5"></div>
-      </div>
-
       <div class="bg-slate-900 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between text-xs">
           <span data-i18n="swap_from" class="text-slate-400 font-semibold">تبيع (من):</span>
@@ -561,15 +564,15 @@
     </div>
   </div>
 
-  <!-- شاشة PIN الفخمة الداكنة -->
+  <!-- شاشة PIN الفخمة الداكنة المطابقة -->
   <div id="pinOverlay" class="hidden fixed inset-0 pin-screen-bg z-[70] flex flex-col items-center justify-between p-6">
     <div class="w-full flex justify-between items-center pt-2">
-      <button id="pinLangBtn" type="button" class="lang-pill-3d px-3.5 py-1.5 rounded-full flex items-center gap-2 text-xs font-extrabold text-amber-300">
-        <span class="text-[10px] text-amber-400">▼</span>
-        <span id="pinLangCode">AR</span>
+      <button id="pinLangBtn" type="button" class="lang-pill-3d px-3.5 py-1.5 rounded-full flex items-center gap-2 text-xs font-extrabold text-amber-300 whitespace-nowrap">
         <span class="text-emerald-400 text-xs">≡</span>
+        <span id="pinLangCode">AR</span>
+        <span class="text-[10px] text-amber-400">▼</span>
       </button>
-      <span class="text-xs font-extrabold text-slate-300 tracking-wide">T-Guard Wallet Security</span>
+      <span class="text-xs font-extrabold text-slate-300 tracking-wide whitespace-nowrap">T-Guard Wallet Security</span>
     </div>
 
     <div class="text-center space-y-5 my-auto w-full max-w-xs">
@@ -583,12 +586,12 @@
       </div>
 
       <div id="pinDotsContainer" class="flex items-center justify-center gap-3 py-2 ltr">
-        <span id="dot-0" class="w-3.5 h-3.5 rounded-full border-2 border-slate-500"></span>
-        <span id="dot-1" class="w-3.5 h-3.5 rounded-full border-2 border-slate-500"></span>
-        <span id="dot-2" class="w-3.5 h-3.5 rounded-full border-2 border-slate-500"></span>
-        <span id="dot-3" class="w-3.5 h-3.5 rounded-full border-2 border-slate-500"></span>
-        <span id="dot-4" class="w-3.5 h-3.5 rounded-full border-2 border-slate-500"></span>
-        <span id="dot-5" class="w-3.5 h-3.5 rounded-full border-2 border-slate-500"></span>
+        <span id="dot-0" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
+        <span id="dot-1" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
+        <span id="dot-2" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
+        <span id="dot-3" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
+        <span id="dot-4" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
+        <span id="dot-5" class="w-3 h-3 rounded-full border-2 border-slate-500"></span>
       </div>
 
       <div class="grid grid-cols-3 gap-3.5 pt-2 ltr">
@@ -611,25 +614,25 @@
   </div>
 
   <!-- الترويسة العلوية الداكنة المطابقة -->
-  <header class="px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 z-20 header-dark">
-    <div class="flex items-center gap-2">
-      <span id="networkBadge" class="px-3 py-1.5 rounded-full bg-red-500/10 border border-red-500/25 text-xs font-extrabold text-red-400">
+  <header class="px-5 pt-4 pb-3 flex items-center justify-between gap-2 sticky top-0 z-20 header-dark">
+    <div class="flex items-center gap-2 shrink-0">
+      <span id="networkBadge" class="px-3 py-1.5 rounded-full bg-red-500/10 border border-red-500/25 text-[11px] font-extrabold text-red-400 whitespace-nowrap">
         غير متصل
       </span>
 
-      <button id="openLangHeaderBtn" type="button" class="lang-pill-3d px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-extrabold text-amber-300">
-        <span id="headerLangCode">AR</span>
+      <button id="openLangHeaderBtn" type="button" class="lang-pill-3d px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-extrabold text-amber-300 whitespace-nowrap">
         <span class="text-emerald-400 text-xs">≡</span>
+        <span id="headerLangCode">AR</span>
       </button>
     </div>
 
-    <button id="openMultiWalletBtn" type="button" class="wallet-switcher-card px-3 py-1.5 rounded-2xl flex items-center gap-2.5 text-end">
-      <div>
+    <button id="openMultiWalletBtn" type="button" class="wallet-switcher-card px-3 py-1.5 rounded-2xl flex items-center gap-2.5 text-end min-w-0">
+      <div class="min-w-0">
         <div class="flex items-center justify-end gap-1">
-          <span class="text-[10px] text-amber-400">▼</span>
+          <span class="text-[10px] text-amber-400 shrink-0">▼</span>
           <h1 id="activeWalletHeaderName" data-i18n="app_title" class="text-sm font-extrabold leading-tight text-white truncate">T-Guard Wallet</h1>
         </div>
-        <span class="text-[10px] text-emerald-400 font-bold flex items-center justify-end gap-1">
+        <span class="text-[10px] text-emerald-400 font-bold flex items-center justify-end gap-1 whitespace-nowrap">
           <span>USDT &amp; TRX</span>
           <span>●</span>
         </span>
@@ -668,7 +671,7 @@
       <div id="tab-wallet" class="space-y-4">
         <section class="hero-card rounded-3xl p-5 relative overflow-hidden">
           <div class="flex items-center justify-between mb-1">
-            <button id="refreshBalancesBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400 flex items-center gap-1.5 font-extrabold">
+            <button id="refreshBalancesBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400 flex items-center gap-1.5 font-extrabold whitespace-nowrap">
               <span data-i18n="btn_refresh">تحديث</span>
               <span>↻</span>
             </button>
@@ -685,8 +688,8 @@
 
           <div class="flex items-center justify-between pt-3 mt-2 border-t text-xs">
             <div class="flex items-center gap-2">
-              <button id="quickSendTrxBtn" type="button" data-i18n="btn_send_short" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-300 text-[11px] font-bold">إرسال</button>
-              <span class="font-extrabold text-amber-400 ltr"><span id="trxBalance">0.00</span> TRX</span>
+              <button id="quickSendTrxBtn" type="button" data-i18n="btn_send_short" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-300 text-[11px] font-bold whitespace-nowrap">إرسال</button>
+              <span class="font-extrabold text-amber-400 ltr whitespace-nowrap"><span id="trxBalance">0.00</span> TRX</span>
             </div>
             <span class="text-slate-300 flex items-center gap-1.5 font-bold">
               <span data-i18n="trx_gas_label">رصيد ترون (TRX / الرسوم):</span>
@@ -716,7 +719,7 @@
           </div>
 
           <div id="copyAddressBar" class="mt-3 bg-black/40 border border-white/10 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer">
-            <span data-i18n="btn_copy" class="text-xs text-emerald-400 font-extrabold shrink-0 bg-emerald-500/15 border border-emerald-500/25 px-3 py-1 rounded-xl">نسخ</span>
+            <span data-i18n="btn_copy" class="text-xs text-emerald-400 font-extrabold shrink-0 bg-emerald-500/15 border border-emerald-500/25 px-3 py-1 rounded-xl whitespace-nowrap">نسخ</span>
             <div class="flex items-center gap-2 overflow-hidden">
               <span id="walletAddressShort" class="text-xs font-mono text-slate-200 truncate ltr">T...</span>
               <span data-i18n="unified_addr_label" class="text-xs text-slate-400 font-bold shrink-0">عنوانك الموحد:</span>
@@ -741,7 +744,7 @@
 
         <section class="space-y-2.5">
           <div class="flex items-center justify-between px-1">
-            <button id="openTokenManagerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs font-extrabold text-amber-300 flex items-center gap-1">
+            <button id="openTokenManagerBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs font-extrabold text-amber-300 flex items-center gap-1 whitespace-nowrap">
               <span data-i18n="btn_manage_tokens">إدارة العملات</span>
               <span>+</span>
             </button>
@@ -749,7 +752,7 @@
           </div>
 
           <div id="homeSearchTrigger" class="w-full px-3.5 py-2.5 rounded-2xl glass-card text-xs font-bold text-slate-400 flex items-center justify-between gap-2 cursor-pointer">
-            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-[11px] font-extrabold text-emerald-400 shrink-0" data-i18n="btn_explore_all">بحث آمن</span>
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-[11px] font-extrabold text-emerald-400 shrink-0 whitespace-nowrap" data-i18n="btn_explore_all">بحث آمن</span>
             <span data-i18n="home_search_ph" class="truncate">ابحث في العملات الموثّقة أو الصق عقداً...</span>
             <span class="text-slate-400 shrink-0">🔍</span>
           </div>
@@ -797,7 +800,7 @@
 
         <section class="space-y-3">
           <div class="flex items-center justify-between px-1">
-            <button id="viewAllTxBtn" type="button" data-i18n="btn_view_all" class="text-xs text-amber-400 font-extrabold">عرض الكل</button>
+            <button id="viewAllTxBtn" type="button" data-i18n="btn_view_all" class="text-xs text-amber-400 font-extrabold whitespace-nowrap">عرض الكل</button>
             <h3 data-i18n="recent_tx_title" class="text-sm font-extrabold text-slate-200">آخر العمليات (USDT و TRX)</h3>
           </div>
           <div id="txListHome" class="space-y-2.5">
@@ -836,8 +839,8 @@
 
         <div class="flex items-center justify-between px-1">
           <div class="flex items-center gap-2">
-            <button id="refreshHistoryBtn" type="button" data-i18n="btn_refresh_log" class="px-3 py-1.5 rounded-xl glass-card text-xs text-slate-200 font-extrabold">تحديث</button>
-            <button id="exportCsvBtn" type="button" data-i18n="btn_export_csv" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-extrabold">تصدير CSV</button>
+            <button id="refreshHistoryBtn" type="button" data-i18n="btn_refresh_log" class="px-3 py-1.5 rounded-xl glass-card text-xs text-slate-200 font-extrabold whitespace-nowrap">تحديث</button>
+            <button id="exportCsvBtn" type="button" data-i18n="btn_export_csv" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-extrabold whitespace-nowrap">تصدير CSV</button>
           </div>
           <h3 data-i18n="full_tx_title" class="text-sm font-extrabold text-slate-200">سجل المعاملات الكامل</h3>
         </div>
@@ -852,7 +855,7 @@
           <h3 data-i18n="sec_lang_title" class="text-sm font-extrabold text-slate-200 text-end">الأمان واللغة</h3>
 
           <div class="flex items-center justify-between py-2.5 border-b text-xs gap-2">
-            <button id="openLangSettingsBtn" type="button" class="lang-pill-3d px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold text-amber-300 shrink-0">
+            <button id="openLangSettingsBtn" type="button" class="lang-pill-3d px-3.5 py-2 rounded-xl flex items-center gap-2 text-xs font-extrabold text-amber-300 shrink-0 whitespace-nowrap">
               <span class="text-[10px] text-amber-400">▼</span>
               <span id="settingsLangName">العربية</span>
               <span class="text-emerald-400">≡</span>
@@ -861,7 +864,7 @@
           </div>
 
           <div class="flex items-center justify-between py-2.5 border-b text-xs gap-2">
-            <button id="testNotifBtn" type="button" data-i18n="btn_test_notif" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 font-extrabold text-xs shrink-0">تجربة الإشعار</button>
+            <button id="testNotifBtn" type="button" data-i18n="btn_test_notif" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 font-extrabold text-xs shrink-0 whitespace-nowrap">تجربة الإشعار</button>
             <div class="text-end">
               <span data-i18n="settings_notif_label" class="text-slate-200 font-bold block">إشعارات استلام الأموال</span>
               <span id="notifStatusBadge" class="text-[11px] text-emerald-400 font-bold">مفعّلة (فورية)</span>
@@ -870,8 +873,8 @@
 
           <div class="flex items-center justify-between py-2 text-xs gap-2">
             <div class="flex items-center gap-1.5 shrink-0">
-              <button id="disablePinBtn" type="button" data-i18n="btn_disable_pin" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 border border-red-500/25 text-red-400 font-extrabold text-xs">إيقاف</button>
-              <button id="changePinBtn" type="button" data-i18n="btn_change_pin" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-300 font-extrabold text-xs">تعيين / تغيير</button>
+              <button id="disablePinBtn" type="button" data-i18n="btn_disable_pin" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 border border-red-500/25 text-red-400 font-extrabold text-xs whitespace-nowrap">إيقاف</button>
+              <button id="changePinBtn" type="button" data-i18n="btn_change_pin" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-300 font-extrabold text-xs whitespace-nowrap">تعيين / تغيير</button>
             </div>
             <div class="text-end">
               <span data-i18n="settings_pin_label" class="text-slate-200 font-bold block">قفل الحماية (PIN &amp; Auto-Lock)</span>
@@ -1004,15 +1007,15 @@
     </div>
   </div>
 
-  <!-- شريط التنقل السفلي الداكن المطابق -->
+  <!-- شريط التنقل السفلي الداكن المطابق 100% -->
   <nav id="bottomNav" class="hidden fixed bottom-4 left-4 right-4 max-w-md mx-auto nav-glass rounded-3xl p-1.5 z-30">
     <div class="grid grid-cols-3 gap-1.5">
-      <button type="button" data-tab-nav="settings" id="nav-settings" class="flex flex-col items-center justify-center py-2.5 rounded-2xl text-slate-400 gap-1">
+      <button type="button" data-tab-nav="settings" id="nav-settings" class="flex flex-col items-center justify-center py-2.5 rounded-2xl nav-tab-inactive gap-1">
         <span class="text-base leading-none">⚙</span>
         <span data-i18n="nav_settings" class="text-xs font-bold">الإعدادات</span>
       </button>
 
-      <button type="button" data-tab-nav="activity" id="nav-activity" class="flex flex-col items-center justify-center py-2.5 rounded-2xl text-slate-400 gap-1">
+      <button type="button" data-tab-nav="activity" id="nav-activity" class="flex flex-col items-center justify-center py-2.5 rounded-2xl nav-tab-inactive gap-1">
         <span class="text-base leading-none">☰</span>
         <span data-i18n="nav_activity" class="text-xs font-bold">السجل والأسعار</span>
       </button>
@@ -1460,8 +1463,8 @@
       if (badge) {
         badge.textContent = online ? t('status_online') : t('status_offline');
         badge.className = online
-          ? 'px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs font-extrabold text-emerald-400'
-          : 'px-3 py-1.5 rounded-full bg-red-500/10 border border-red-500/25 text-xs font-extrabold text-red-400';
+          ? 'px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-extrabold text-emerald-400 whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-full bg-red-500/10 border border-red-500/25 text-[11px] font-extrabold text-red-400 whitespace-nowrap';
       }
       if (proxyText) {
         proxyText.textContent = online ? t('proxy_active') : t('status_offline');
@@ -1493,7 +1496,7 @@
         if (btn) {
           btn.className = name === activeMainTab
             ? 'flex flex-col items-center justify-center py-2.5 rounded-2xl nav-tab-active gap-1'
-            : 'flex flex-col items-center justify-center py-2.5 rounded-2xl text-slate-400 gap-1';
+            : 'flex flex-col items-center justify-center py-2.5 rounded-2xl nav-tab-inactive gap-1';
         }
       });
     }
