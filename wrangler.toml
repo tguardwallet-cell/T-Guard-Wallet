@@ -1,0 +1,23 @@
+name = "sweet-haze-9d25t-guardwallet"
+main = "worker/worker.js"
+compatibility_date = "2026-12-01"
+
+# Run the deposit-notification job every minute
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+FEE_PERCENT = "0.005"
+MIN_FEE = "0.5"
+MAX_FEE = "25"
+BATCH = "20"
+# Extra browser origins allowed by CORS (comma separated). The Android app origin is built in.
+ALLOWED_ORIGINS = ""
+
+[[kv_namespaces]]
+binding = "WALLETS_KV"
+id = "d33c7f7cdb05429993f7a67483a98b86"
+
+# Secrets (set once, never commit):
+#   npx wrangler secret put TRONGRID_API_KEY
+#   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT   (paste the whole service-account JSON)
