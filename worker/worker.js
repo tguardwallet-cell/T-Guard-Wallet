@@ -53,7 +53,7 @@ async function sha256Hex(s) {
 }
 // best-effort per-isolate limiter (use a Cloudflare WAF rate-limit rule for hard limits)
 const buckets = new Map();
-function limited(ip, limit = 120, windowMs = 60000) {
+function limited(ip, limit = 400, windowMs = 60000) {
   const now = Date.now();
   let b = buckets.get(ip);
   if (!b || now - b.start > windowMs) { b = { start: now, n: 0 }; buckets.set(ip, b); }
@@ -73,7 +73,8 @@ async function cachedFetch(request, ctx, url, ttl, headers = {}) {
   const key = new Request(url, { method: 'GET' });
   const hit = await cache.match(key);
   if (hit) return hit;
-  const res = await fetch(url, { headers: { Accept: 'application/json', ...headers } });
+  let res = await fetch(url, { headers: { Accept: 'application/json', ...headers } });
+  if (res.status === 429) { await new Promise(r => setTimeout(r, 700)); res = await fetch(url, { headers: { Accept: 'application/json', ...headers } }); }
   const body = await res.text();
   const out = new Response(body, { status: res.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': res.ok ? `public, max-age=${ttl}` : 'no-store' } });
   if (res.ok) ctx.waitUntil(cache.put(key, out.clone()));

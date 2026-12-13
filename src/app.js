@@ -549,10 +549,10 @@
         const data = await res.json().catch(() => ({}));
         if (statusEl) {
           if (res.ok && data.ok) { statusEl.textContent = t('notif_on'); statusEl.className = 'text-[11px] text-emerald-400 font-bold'; }
-          else { statusEl.textContent = t('notif_error'); statusEl.className = 'text-[11px] text-red-400 font-bold'; }
+          else { statusEl.textContent = t('notif_error') + ' (' + res.status + (data && data.error ? ' ' + data.error : '') + ')'; statusEl.className = 'text-[11px] text-red-400 font-bold'; }
         }
       } catch (e) {
-        if (statusEl) { statusEl.textContent = t('notif_error'); statusEl.className = 'text-[11px] text-red-400 font-bold'; }
+        if (statusEl) { statusEl.textContent = t('notif_error') + ' (' + String((e && e.message) || e).slice(0, 40) + ')'; statusEl.className = 'text-[11px] text-red-400 font-bold'; }
       }
     }
 
@@ -806,7 +806,7 @@
       };
 
       checkNow();
-      depositWatcherInterval = setInterval(checkNow, 15000);
+      depositWatcherInterval = setInterval(checkNow, 45000);
     }
 
     function getAllSwappableAssets() {
@@ -2252,12 +2252,22 @@
       } catch (e) {}
     }
 
+    async function fetchRetry(url, opts) {
+      let res = await fetch(url, opts);
+      if (res.status === 429) {
+        const wait = Math.min(3000, (Number(res.headers.get('Retry-After')) || 1) * 1000);
+        await new Promise(r => setTimeout(r, wait));
+        res = await fetch(url, opts);
+      }
+      return res;
+    }
+
     async function refreshBalances() {
       if (!currentAddress) return;
       const icon = document.getElementById('refreshIcon');
       if (icon) icon.classList.add('animate-spin');
       try {
-        const res = await fetch(`${WORKER_URL}/v1/accounts/${currentAddress}`);
+        const res = await fetchRetry(`${WORKER_URL}/v1/accounts/${currentAddress}`);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
         let trxVal = 0, usdtVal = 0, trc20Arr = [];
@@ -2274,8 +2284,11 @@
         renderBalanceDisplays();
         refreshCustomTokenBalances(trc20Arr);
         setConnectionStatus(true);
-        await Promise.all([fetchTransactions(), fetchTrxPrice(), fetchAccountResources(), fetchRemoteFeeConfig()]);
-      } catch (e) { setConnectionStatus(false, e.message); }
+        for (const job of [fetchTransactions, fetchTrxPrice, fetchAccountResources, fetchRemoteFeeConfig]) { try { await job(); } catch (_) {} }
+      } catch (e) {
+        if (e && e.message === 'HTTP 429' && isOnlineState) { const p = document.getElementById('proxyStatusText'); if (p) p.textContent = 'HTTP 429'; }
+        else setConnectionStatus(false, e.message);
+      }
       finally { if (icon) icon.classList.remove('animate-spin'); }
     }
 

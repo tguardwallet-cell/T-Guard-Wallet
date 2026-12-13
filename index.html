@@ -575,7 +575,7 @@
               <span data-i18n="settings_notif_label" class="text-slate-300 font-semibold block">إشعارات استلام الأموال</span>
               <span id="notifStatusBadge" class="text-[11px] text-emerald-400 font-bold">مفعّلة (فورية)</span>
             </div>
-            <button data-click="testLuxuryNotification()" data-i18n="btn_test_notif" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 font-bold text-[11px]">تجربة الإشعار</button>
+            <button id="pushToggle" data-click="togglePushEnabled()" class="w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 bg-slate-800 border border-white/10" aria-label="toggle"><span class="block w-5 h-5 rounded-full bg-white transition-transform"></span></button>
           </div>
 
           <div class="flex items-center justify-between py-2 text-xs">
@@ -615,13 +615,6 @@
             <button id="hideOnStartToggle" data-click="toggleHideOnStart()" class="w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 bg-slate-800 border border-white/10" aria-label="toggle"><span class="block w-5 h-5 rounded-full bg-white transition-transform"></span></button>
           </div>
 
-          <div class="flex items-center justify-between py-2 text-xs gap-3">
-            <div>
-              <span data-i18n="set_push_label" class="text-slate-300 font-semibold block">إشعارات الإيداع (سحابية)</span>
-              <span data-i18n="set_push_hint" class="text-[11px] text-slate-500">يُرسل عنوانك فقط للخادم، لا مفاتيح</span>
-            </div>
-            <button id="pushToggle" data-click="togglePushEnabled()" class="w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 bg-slate-800 border border-white/10" aria-label="toggle"><span class="block w-5 h-5 rounded-full bg-white transition-transform"></span></button>
-          </div>
         </div>
 
         <div class="glass-card rounded-3xl p-5 space-y-3">
