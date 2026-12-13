@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Patches the freshly generated Capacitor 8 Android project (run after `npx cap add android`)."""
+import os, re, shutil, sys, json
+
+PKG = 'com.tguard.wallet'
+A = 'android'
+def rd(p): return open(p, encoding='utf-8').read()
+def wr(p, s): open(p, 'w', encoding='utf-8').write(s)
+
+# --- SDK levels (Google Play: target API 36 from 31 Aug 2026) ---
+vp = f'{A}/variables.gradle'
+v = rd(vp)
+for k, val in (('minSdkVersion', 24), ('compileSdkVersion', 36), ('targetSdkVersion', 36)):
+    v, n = re.subn(rf'{k}\s*=\s*\d+', f'{k} = {val}', v)
+    if n != 1: sys.exit(f'variables.gradle: {k} not found')
+wr(vp, v)
+
+# --- versioning ---
+run = os.environ.get('GITHUB_RUN_NUMBER', '1')
+ver = json.load(open('package.json'))['version']
+bp = f'{A}/app/build.gradle'
+b = rd(bp)
+b, n1 = re.subn(r'versionCode\s+\d+', f'versionCode {int(run) + int(os.environ.get("VERSION_CODE_OFFSET", "0"))}', b)
+b, n2 = re.subn(r'versionName\s+"[^"]*"', f'versionName "{ver}"', b)
+if n1 != 1 or n2 != 1: sys.exit('build.gradle: versionCode/versionName not found')
+
+# --- release signing from environment (no fallback passwords) ---
+if 'signingConfigs' not in b:
+    b += '''
+
+android {
+    signingConfigs {
+        release {
+            def ks = System.getenv('KEYSTORE_PATH')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('KEYSTORE_PASS')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            debuggable false
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+}
+'''
+wr(bp, b)
+
+# --- Java sources ---
+jd = f'{A}/app/src/main/java/' + PKG.replace('.', '/')
+os.makedirs(jd, exist_ok=True)
+for f in ('MainActivity.java', 'TGKeystore.java'):
+    shutil.copy(f'android-src/{f}', f'{jd}/{f}')
+xd = f'{A}/app/src/main/res/xml'
+os.makedirs(xd, exist_ok=True)
+for f in ('data_extraction_rules.xml', 'backup_rules.xml'):
+    shutil.copy(f'android-src/{f}', f'{xd}/{f}')
+
+# --- google-services.json ---
+gs = os.environ.get('GOOGLE_SERVICES_JSON', '').strip()
+if os.path.exists('google-services.json'):
+    shutil.copy('google-services.json', f'{A}/app/google-services.json')
+elif gs:
+    wr(f'{A}/app/google-services.json', gs + '\n')
+else:
+    print('::warning::google-services.json missing — push notifications will not work')
+
+# --- manifest ---
+mp = f'{A}/app/src/main/AndroidManifest.xml'
+m = rd(mp)
+for perm in ('POST_NOTIFICATIONS', 'CAMERA'):
+    if perm not in m:
+        m = m.replace('<application', f'<uses-permission android:name="android.permission.{perm}" />\n    <application', 1)
+m = re.sub(r'android:allowBackup="[^"]*"', '', m)
+m = m.replace('<application', '<application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:fullBackupContent="@xml/backup_rules"', 1)
+# Capacitor 8 / edge-to-edge: configChanges must include density
+def addcc(mo):
+    cc = mo.group(1)
+    return 'android:configChanges="' + cc + ('|density' if 'density' not in cc else '') + '"'
+m, n = re.subn(r'android:configChanges="([^"]*)"', addcc, m, count=1)
+if n != 1: sys.exit('manifest: configChanges not found')
+if 'default_notification_channel_id' not in m:
+    m = m.replace('</application>', '    <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="tguard_transactions" />\n    </application>', 1)
+wr(mp, m)
+print('android project configured')

@@ -1,63 +1,130 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy - T-Guard Wallet</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background-color: #070a12;
-      color: #e2e8f0;
-      line-height: 1.7;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 32px 20px;
-    }
-    h1, h2 { color: #10b981; }
-    h1 { border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; }
-    .card {
-      background: #111827;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-    a { color: #f59e0b; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="index,follow" />
+<title>سياسة الخصوصية | Privacy Policy — T-Guard Wallet</title>
+<style>
+  body{margin:0;background:#070a12;color:#e2e8f0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;line-height:1.8}
+  main{max-width:760px;margin:0 auto;padding:24px 18px 64px}
+  h1{color:#fbbf24;font-size:1.5rem;margin:.2em 0}
+  h2{color:#fcd34d;font-size:1.05rem;margin:1.6em 0 .3em}
+  p,li{font-size:.95rem;color:#cbd5e1}
+  a{color:#fbbf24}
+  .nav a{display:inline-block;margin-inline-end:12px;font-weight:700}
+  section{border-top:1px solid rgba(255,255,255,.1);margin-top:28px;padding-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  td,th{border:1px solid rgba(255,255,255,.12);padding:6px 8px;text-align:start;vertical-align:top}
+  th{background:rgba(255,255,255,.05)}
+  .note{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);border-radius:12px;padding:10px 14px}
+</style>
 </head>
 <body>
-  <h1>Privacy Policy — T-Guard Wallet</h1>
-  <p><strong>Effective Date:</strong> December 2026</p>
+<main>
+<p class="nav"><a href="#ar">العربية</a><a href="#en">English</a></p>
 
-  <div class="card">
-    <h2>1. Non-Custodial Architecture &amp; Local Key Storage</h2>
-    <p><strong>T-Guard Wallet</strong> is a strictly non-custodial (self-custody) cryptocurrency wallet for the TRON network (TRX and TRC20 tokens). Your 12-word recovery phrase, private keys, and security PIN are generated and stored exclusively on your device's local storage. We never transmit, collect, or store your private keys or seed phrases on any external server.</p>
-  </div>
+<section id="ar" dir="rtl" lang="ar">
+<h1>سياسة الخصوصية — T-Guard Wallet</h1>
+<p>آخر تحديث: 13 ديسمبر 2026</p>
+<p class="note">T-Guard محفظة <b>غير وصائية</b>: مفاتيحك الخاصة وعبارة الاسترداد تبقى على جهازك فقط، مشفّرة، ولا نملك أي وسيلة للوصول إليها أو استردادها.</p>
 
-  <div class="card">
-    <h2>2. Information We Do Not Collect</h2>
-    <p>We do not require account registration, KYC documents, names, phone numbers, or email addresses. We do not track your personal identity or sell user data to third parties.</p>
-  </div>
+<h2>1. ما الذي نجمعه؟</h2>
+<table>
+<tr><th>البيانات</th><th>أين تُحفظ</th><th>الغرض</th></tr>
+<tr><td>المفتاح الخاص وعبارة الاسترداد</td><td>على جهازك فقط، مشفّرة بـ AES-256-GCM بمفتاح مشتق من رمز PIN (PBKDF2) ومغلّفة بـ Android Keystore</td><td>تشغيل المحفظة. لا تُرسل لأي خادم أبداً</td></tr>
+<tr><td>عنوان المحفظة العام (TRON)</td><td>خادم Cloudflare (يُحذف تلقائياً بعد 90 يوماً من عدم النشاط)</td><td>إرسال إشعارات استلام الأموال فقط، وبموافقتك</td></tr>
+<tr><td>رمز إشعارات Firebase (FCM)</td><td>خادم Cloudflare، نفس المدة</td><td>تسليم الإشعارات إلى جهازك</td></tr>
+<tr><td>إعدادات التطبيق، جهات الاتصال، المحافظ المُضافة</td><td>على جهازك فقط</td><td>تفضيلاتك</td></tr>
+</table>
+<p>لا نجمع اسمك أو بريدك أو رقم هاتفك أو موقعك أو معرّفات الإعلانات، ولا نستخدم أدوات تحليلات أو إعلانات.</p>
 
-  <div class="card">
-    <h2>3. Public Blockchain &amp; Third-Party APIs</h2>
-    <p>When you check balances, search verified tokens, swap assets, or broadcast transactions, the app interacts with public TRON blockchain nodes, TronScan, SunSwap smart contracts, and market price feeds using your public wallet address. Blockchain transactions are public and permanent by nature.</p>
-  </div>
+<h2>2. الطرف الثالث</h2>
+<ul>
+<li><b>شبكة TRON / TronGrid</b>: تمر استعلامات الرصيد والمعاملات (عنوانك العام) عبر خادمنا الوسيط إلى شبكة بلوكتشين عامة بطبيعتها.</li>
+<li><b>Cloudflare</b>: يستضيف الخادم الوسيط وقاعدة بيانات الإشعارات، وقد يسجّل عنوان IP لأغراض أمنية وفق سياسته.</li>
+<li><b>Google Firebase Cloud Messaging</b>: لتسليم الإشعارات.</li>
+<li><b>Binance (عبر الوسيط)</b>: أسعار السوق العامة فقط؛ لا تُرسل بياناتك.</li>
+</ul>
+<p>جميع الاتصالات تمر عبر خادمنا الوسيط فقط، ولا يتصل التطبيق مباشرة بأي موقع آخر.</p>
 
-  <div class="card">
-    <h2>4. Camera Permission</h2>
-    <p>T-Guard Wallet requests camera access solely when you voluntarily open the QR code scanner to read a recipient's TRON wallet address. No images or video streams are recorded or uploaded.</p>
-  </div>
+<h2>3. الرسوم</h2>
+<p>يطبّق التطبيق رسم خدمة شفافاً يظهر قبل التأكيد: 0.5% على تحويلات USDT (حد أدنى 0.5 وأقصى 25 USDT)، و1 TRX على تحويلات TRX، و0.3% رسم منصة على المبادلات، إضافةً إلى رسوم الشبكة (طاقة/نطاق). تُرسل الرسوم إلى عنوان ثابت داخل التطبيق ولا يمكن للخادم تغييره.</p>
 
-  <div class="card">
-    <h2>5. User Responsibility &amp; Security</h2>
-    <p>Because T-Guard Wallet is self-custodial, you are solely responsible for backing up your 12-word recovery phrase and private key. Loss of your device or local app data without a backup will result in permanent loss of access to your funds.</p>
-  </div>
+<h2>4. الأذونات</h2>
+<ul>
+<li><b>الكاميرا</b>: لمسح رموز QR للعناوين فقط؛ لا تُحفظ الصور.</li>
+<li><b>الإشعارات</b>: لتنبيهك عند استلام أموال؛ اختيارية ويمكن إيقافها من الإعدادات.</li>
+</ul>
 
-  <div class="card">
-    <h2>6. Contact</h2>
-    <p>For support or privacy inquiries regarding T-Guard Wallet, contact us via our official support channel.</p>
-  </div>
+<h2>5. حذف بياناتك</h2>
+<ul>
+<li>من الإعدادات ← «حذف بياناتي من الخادم»: يُحذف عنوانك ورمز الإشعارات من خادمنا فوراً.</li>
+<li>«تسجيل الخروج وحذف المحافظ»: يمسح كل شيء من الجهاز (احفظ نسخة احتياطية أولاً!).</li>
+<li>إلغاء تثبيت التطبيق يحذف بيانات الجهاز؛ وتُحذف بيانات الخادم تلقائياً بعد 90 يوماً.</li>
+</ul>
+<p>بيانات المعاملات على بلوكتشين TRON عامة ودائمة ولا يمكن لأي جهة حذفها.</p>
+
+<h2>6. الأمان</h2>
+<p>تشفير المفاتيح محلياً، قفل برمز PIN من 6 أرقام مع تأخير بعد المحاولات الخاطئة، قفل تلقائي، منع لقطات الشاشة، والتحقق من كل معاملة قبل توقيعها. لا يوجد نظام آمن بنسبة 100%؛ أنت المسؤول عن حفظ نسختك الاحتياطية وعن سلامة جهازك.</p>
+
+<h2>7. الأطفال</h2>
+<p>التطبيق غير موجّه لمن هم دون 18 عاماً ولا نجمع عن قصد بيانات عنهم.</p>
+
+<h2>8. التغييرات والتواصل</h2>
+<p>قد نحدّث هذه السياسة وسيتغيّر تاريخ آخر تحديث أعلاه. للاستفسار: <b>CONTACT_EMAIL</b></p>
+</section>
+
+<section id="en" dir="ltr" lang="en">
+<h1>Privacy Policy — T-Guard Wallet</h1>
+<p>Last updated: 13 December 2026</p>
+<p class="note">T-Guard is a <b>non-custodial</b> wallet: your private keys and recovery phrase stay on your device only, encrypted. We have no way to access or recover them.</p>
+
+<h2>1. What we collect</h2>
+<table>
+<tr><th>Data</th><th>Where it lives</th><th>Purpose</th></tr>
+<tr><td>Private key &amp; recovery phrase</td><td>Your device only; AES-256-GCM encrypted with a key derived from your PIN (PBKDF2) and wrapped by the Android Keystore</td><td>Operating the wallet. Never sent to any server</td></tr>
+<tr><td>Public TRON wallet address</td><td>Cloudflare server (auto-deleted after 90 days of inactivity)</td><td>Deposit notifications only, with your consent</td></tr>
+<tr><td>Firebase (FCM) push token</td><td>Cloudflare server, same retention</td><td>Delivering notifications to your device</td></tr>
+<tr><td>Settings, contacts, added wallets</td><td>Your device only</td><td>Your preferences</td></tr>
+</table>
+<p>We do not collect your name, email, phone number, location or advertising IDs, and we use no analytics or advertising SDKs.</p>
+
+<h2>2. Third parties</h2>
+<ul>
+<li><b>TRON network / TronGrid</b>: balance and transaction queries (your public address) are relayed by our proxy to a public blockchain.</li>
+<li><b>Cloudflare</b>: hosts the proxy and notification store; it may log IP addresses for security under its own policy.</li>
+<li><b>Google Firebase Cloud Messaging</b>: delivers push notifications.</li>
+<li><b>Binance (via the proxy)</b>: public market prices only; none of your data is sent.</li>
+</ul>
+<p>The app talks only to our proxy server — never directly to other sites.</p>
+
+<h2>3. Fees</h2>
+<p>The app applies a transparent service fee shown before you confirm: 0.5% on USDT transfers (min 0.5, max 25 USDT), 1 TRX on TRX transfers, and a 0.3% platform fee on swaps, plus network fees (energy/bandwidth). Fees go to a fixed address built into the app that the server cannot change.</p>
+
+<h2>4. Permissions</h2>
+<ul>
+<li><b>Camera</b>: scanning address QR codes only; images are not stored.</li>
+<li><b>Notifications</b>: alerts when funds arrive; optional and can be turned off in Settings.</li>
+</ul>
+
+<h2>5. Deleting your data</h2>
+<ul>
+<li>Settings → “Delete my data from the server”: your address and push token are removed from our server immediately.</li>
+<li>“Log out and delete wallets” erases everything on the device (back up first!).</li>
+<li>Uninstalling removes on-device data; server data is deleted automatically after 90 days.</li>
+</ul>
+<p>Transactions on the TRON blockchain are public and permanent; nobody can delete them.</p>
+
+<h2>6. Security</h2>
+<p>Local key encryption, a 6-digit PIN with escalating lockouts, auto-lock, screenshot blocking, and verification of every transaction before signing. No system is 100% secure; you are responsible for your backup and device safety.</p>
+
+<h2>7. Children</h2>
+<p>The app is not directed to anyone under 18 and we do not knowingly collect their data.</p>
+
+<h2>8. Changes &amp; contact</h2>
+<p>We may update this policy; the date above will change. Contact: <b>CONTACT_EMAIL</b></p>
+</section>
+</main>
 </body>
 </html>

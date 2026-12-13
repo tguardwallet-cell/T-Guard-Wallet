@@ -1,0 +1,288 @@
+// T-Guard Wallet - Cloudflare Worker
+// Roles: (1) allow-listed proxy to TronGrid + a few public APIs, (2) authenticated FCM registration,
+// (3) cron job that pushes "incoming deposit" notifications.
+import { recoverTronSigner } from './tron-verify.js';
+
+const USDT_CONTRACT = 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t';
+const TRON_ADDR_RE = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
+const MAX_BODY = 100 * 1024;
+const SIG_WINDOW_MS = 5 * 60 * 1000;
+const KV_TTL = 60 * 60 * 24 * 90; // registrations expire after 90 days without refresh
+
+// TronWeb needs these node endpoints and nothing else.
+const POST_ALLOW = new Set([
+  '/wallet/getaccount', '/wallet/getaccountresource', '/wallet/getaccountnet', '/wallet/getnowblock',
+  '/wallet/getblockbynum', '/wallet/getchainparameters', '/wallet/getcontract', '/wallet/gettransactionbyid',
+  '/wallet/gettransactioninfobyid', '/wallet/createtransaction', '/wallet/triggersmartcontract',
+  '/wallet/triggerconstantcontract', '/wallet/estimateenergy', '/wallet/broadcasttransaction',
+  '/wallet/validateaddress', '/walletsolidity/gettransactionbyid', '/walletsolidity/gettransactioninfobyid',
+  '/walletsolidity/getaccount', '/walletsolidity/getnowblock',
+]);
+const GET_ALLOW = [
+  /^\/v1\/accounts\/T[1-9A-HJ-NP-Za-km-z]{33}$/,
+  /^\/v1\/accounts\/T[1-9A-HJ-NP-Za-km-z]{33}\/transactions$/,
+  /^\/v1\/accounts\/T[1-9A-HJ-NP-Za-km-z]{33}\/transactions\/trc20$/,
+  /^\/wallet\/getnowblock$/, /^\/wallet\/getchainparameters$/,
+];
+const KLINE_INTERVALS = new Set(['1m', '5m', '15m', '30m', '1h', '4h', '12h', '1d', '1w']);
+const KLINE_SYMBOLS = new Set(['TRXUSDT', 'BTCUSDT', 'ETHUSDT', 'USDCUSDT']);
+
+// ---------- helpers ----------
+function corsFor(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  const allowed = new Set(['https://localhost', 'capacitor://localhost', 'http://localhost']);
+  (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean).forEach(o => allowed.add(o));
+  const h = {
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Accept',
+    'Access-Control-Max-Age': '86400',
+    'Vary': 'Origin',
+  };
+  if (allowed.has(origin)) h['Access-Control-Allow-Origin'] = origin;
+  return h;
+}
+function json(obj, status, cors, extra = {}) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', ...extra },
+  });
+}
+async function sha256Hex(s) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+// best-effort per-isolate limiter (use a Cloudflare WAF rate-limit rule for hard limits)
+const buckets = new Map();
+function limited(ip, limit = 120, windowMs = 60000) {
+  const now = Date.now();
+  let b = buckets.get(ip);
+  if (!b || now - b.start > windowMs) { b = { start: now, n: 0 }; buckets.set(ip, b); }
+  b.n++;
+  if (buckets.size > 5000) for (const [k, v] of buckets) if (now - v.start > windowMs) buckets.delete(k);
+  return b.n > limit;
+}
+async function readJsonBody(request) {
+  const len = Number(request.headers.get('Content-Length') || 0);
+  if (len > MAX_BODY) throw new Error('too_large');
+  const text = await request.text();
+  if (text.length > MAX_BODY) throw new Error('too_large');
+  return text;
+}
+async function cachedFetch(request, ctx, url, ttl, headers = {}) {
+  const cache = caches.default;
+  const key = new Request(url, { method: 'GET' });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const res = await fetch(url, { headers: { Accept: 'application/json', ...headers } });
+  const body = await res.text();
+  const out = new Response(body, { status: res.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': res.ok ? `public, max-age=${ttl}` : 'no-store' } });
+  if (res.ok) ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
+}
+function withCors(res, cors) {
+  const h = new Headers(res.headers);
+  for (const [k, v] of Object.entries(cors)) h.set(k, v);
+  h.set('X-Content-Type-Options', 'nosniff');
+  return new Response(res.body, { status: res.status, headers: h });
+}
+function tronHeaders(env) {
+  const h = { Accept: 'application/json' };
+  if (env.TRONGRID_API_KEY) h['TRON-PRO-API-KEY'] = env.TRONGRID_API_KEY;
+  return h;
+}
+
+// ---------- FCM registration (authenticated) ----------
+async function verifyOwner(address, message, signature) {
+  if (!TRON_ADDR_RE.test(address)) return false;
+  const signer = await recoverTronSigner(message, signature);
+  return signer === address;
+}
+async function handleRegister(request, env, cors) {
+  if (!env.WALLETS_KV) return json({ error: 'server_misconfigured' }, 500, cors);
+  let body;
+  try { body = JSON.parse(await readJsonBody(request)); } catch (_) { return json({ error: 'bad_request' }, 400, cors); }
+  const { address, fcmToken, ts, sig } = body || {};
+  if (typeof fcmToken !== 'string' || fcmToken.length < 40 || fcmToken.length > 4096 || !/^[\w:\-.]+$/.test(fcmToken)) return json({ error: 'bad_token' }, 400, cors);
+  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > SIG_WINDOW_MS) return json({ error: 'stale_request' }, 400, cors);
+  const msg = `TGUARD-REGISTER|${address}|${await sha256Hex(fcmToken)}|${ts}`;
+  if (!(await verifyOwner(address, msg, sig))) return json({ error: 'bad_signature' }, 401, cors);
+  const prev = await env.WALLETS_KV.get(`wallet:${address}`);
+  const old = prev ? JSON.parse(prev) : {};
+  await env.WALLETS_KV.put(`wallet:${address}`, JSON.stringify({ address, fcmToken, lastChecked: old.lastChecked || Date.now() }), { expirationTtl: KV_TTL });
+  return json({ ok: true }, 200, cors);
+}
+async function handleUnregister(request, env, cors) {
+  if (!env.WALLETS_KV) return json({ error: 'server_misconfigured' }, 500, cors);
+  let body;
+  try { body = JSON.parse(await readJsonBody(request)); } catch (_) { return json({ error: 'bad_request' }, 400, cors); }
+  const { address, ts, sig } = body || {};
+  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > SIG_WINDOW_MS) return json({ error: 'stale_request' }, 400, cors);
+  if (!(await verifyOwner(address, `TGUARD-UNREGISTER|${address}|${ts}`, sig))) return json({ error: 'bad_signature' }, 401, cors);
+  await env.WALLETS_KV.delete(`wallet:${address}`);
+  return json({ ok: true }, 200, cors);
+}
+
+// ---------- main fetch ----------
+export default {
+  async fetch(request, env, ctx) {
+    const cors = corsFor(request, env);
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    if (limited(ip)) return json({ error: 'rate_limited' }, 429, cors, { 'Retry-After': '30' });
+
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    try {
+      if (path === '/' || path === '/health') return json({ ok: true, service: 'tguard-worker' }, 200, cors);
+
+      if (path === '/api/register-fcm' && request.method === 'POST') { if (limited('reg:' + ip, 10)) return json({ error: 'rate_limited' }, 429, cors); return await handleRegister(request, env, cors); }
+      if (path === '/api/unregister-fcm' && request.method === 'POST') { if (limited('reg:' + ip, 10)) return json({ error: 'rate_limited' }, 429, cors); return await handleUnregister(request, env, cors); }
+
+      if (path === '/api/fee-config' && request.method === 'GET') {
+        const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+        return json({
+          feePercent: Math.min(0.01, Math.max(0, num(env.FEE_PERCENT, 0.005))),
+          minFee: Math.min(2, Math.max(0, num(env.MIN_FEE, 0.5))),
+          maxFee: Math.min(50, Math.max(0, num(env.MAX_FEE, 25))),
+        }, 200, cors, { 'Cache-Control': 'public, max-age=60' });
+      }
+
+      if (path === '/api/featured-tokens' && request.method === 'GET') {
+        let list = [];
+        try { list = JSON.parse(env.FEATURED_TOKENS || '[]'); } catch (_) {}
+        return json(Array.isArray(list) ? list.slice(0, 50) : [], 200, cors, { 'Cache-Control': 'public, max-age=300' });
+      }
+
+      if (path === '/api/price' && request.method === 'GET') {
+        return withCors(await cachedFetch(request, ctx, 'https://api.binance.com/api/v3/ticker/24hr?symbol=TRXUSDT', 20), cors);
+      }
+      if (path === '/api/klines' && request.method === 'GET') {
+        const symbol = url.searchParams.get('symbol') || 'TRXUSDT';
+        const interval = url.searchParams.get('interval') || '1h';
+        const limit = Math.min(500, Math.max(1, parseInt(url.searchParams.get('limit') || '100', 10) || 100));
+        if (!KLINE_SYMBOLS.has(symbol) || !KLINE_INTERVALS.has(interval)) return json({ error: 'bad_params' }, 400, cors);
+        return withCors(await cachedFetch(request, ctx, `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`, 60), cors);
+      }
+      if (path === '/api/sunswap-tokens' && request.method === 'GET') {
+        return withCors(await cachedFetch(request, ctx, 'https://list.sunswap.com/tokens', 600), cors);
+      }
+      if (path === '/api/tronscan-search' && request.method === 'GET') {
+        const q = (url.searchParams.get('query') || '').slice(0, 64);
+        if (!/^[\w .\-]{1,64}$/.test(q)) return json({ error: 'bad_params' }, 400, cors);
+        return withCors(await cachedFetch(request, ctx, `https://apilist.tronscanapi.com/api/tokens/overview?start=0&limit=40&filter=trc20&search=${encodeURIComponent(q)}`, 120), cors);
+      }
+
+      // ---- TronGrid proxy (allow-listed) ----
+      if (request.method === 'GET') {
+        if (!GET_ALLOW.some(re => re.test(path))) return json({ error: 'not_found' }, 404, cors);
+        const target = 'https://api.trongrid.io' + path + url.search;
+        return withCors(await cachedFetch(request, ctx, target, 5, tronHeaders(env)), cors);
+      }
+      if (request.method === 'POST') {
+        if (!POST_ALLOW.has(path)) return json({ error: 'not_found' }, 404, cors);
+        const body = await readJsonBody(request);
+        const res = await fetch('https://api.trongrid.io' + path, {
+          method: 'POST',
+          headers: { ...tronHeaders(env), 'Content-Type': 'application/json' },
+          body,
+        });
+        return withCors(new Response(await res.text(), { status: res.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }), cors);
+      }
+      return json({ error: 'method_not_allowed' }, 405, cors);
+    } catch (err) {
+      if (String(err && err.message) === 'too_large') return json({ error: 'too_large' }, 413, cors);
+      return json({ error: 'server_error' }, 500, cors);
+    }
+  },
+
+  // ---------- cron: incoming-deposit push notifications ----------
+  async scheduled(event, env, ctx) {
+    if (!env.WALLETS_KV || !env.FIREBASE_SERVICE_ACCOUNT) return;
+    const batch = Math.max(1, Math.min(40, parseInt(env.BATCH || '20', 10) || 20));
+    const cursor = (await env.WALLETS_KV.get('meta:cursor')) || undefined;
+    const list = await env.WALLETS_KV.list({ prefix: 'wallet:', limit: batch, cursor });
+    await env.WALLETS_KV.put('meta:cursor', list.list_complete ? '' : (list.cursor || ''));
+    if (!list.keys.length) return;
+
+    const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+    const accessToken = await getFirebaseAccessToken(sa);
+    if (!accessToken) return;
+    const headers = tronHeaders(env);
+
+    for (const key of list.keys) {
+      const raw = await env.WALLETS_KV.get(key.name);
+      if (!raw) continue;
+      const record = JSON.parse(raw);
+      const { address, fcmToken, lastChecked } = record;
+      if (!TRON_ADDR_RE.test(address || '')) { await env.WALLETS_KV.delete(key.name); continue; }
+      let newestTs = lastChecked || Date.now();
+      let dead = false;
+
+      try {
+        const r = await fetch(`https://api.trongrid.io/v1/accounts/${address}/transactions/trc20?only_to=true&contract_address=${USDT_CONTRACT}&min_timestamp=${newestTs + 1}&limit=5`, { headers });
+        if (r.ok) {
+          for (const tx of (await r.json()).data || []) {
+            const amount = (Number(tx.value) / 1e6).toFixed(2);
+            if (tx.block_timestamp > newestTs) newestTs = tx.block_timestamp;
+            const st = await sendFcm(sa.project_id, accessToken, fcmToken, 'تم استلام حوالة USDT جديدة 💰', `وصلك ${amount} USDT إلى محفظتك في T-Guard Wallet`, { txHash: String(tx.transaction_id || ''), amount, token: 'USDT' });
+            if (st === 404 || st === 400) dead = true;
+          }
+        }
+      } catch (_) {}
+      try {
+        const r = await fetch(`https://api.trongrid.io/v1/accounts/${address}/transactions?only_to=true&min_timestamp=${newestTs + 1}&limit=5`, { headers });
+        if (r.ok) {
+          for (const tx of (await r.json()).data || []) {
+            const c = tx.raw_data && tx.raw_data.contract && tx.raw_data.contract[0];
+            if (c && c.type === 'TransferContract') {
+              const amt = (Number((c.parameter && c.parameter.value && c.parameter.value.amount) || 0) / 1e6).toFixed(2);
+              const ts = tx.block_timestamp || newestTs;
+              if (Number(amt) >= 0.01) {
+                if (ts > newestTs) newestTs = ts;
+                const st = await sendFcm(sa.project_id, accessToken, fcmToken, 'تم استلام حوالة TRX جديدة ⚡', `وصلك ${amt} TRX إلى محفظتك في T-Guard Wallet`, { txHash: String(tx.txID || ''), amount: amt, token: 'TRX' });
+                if (st === 404 || st === 400) dead = true;
+              }
+            }
+          }
+        }
+      } catch (_) {}
+
+      if (dead) { await env.WALLETS_KV.delete(key.name); continue; }
+      if (newestTs > (lastChecked || 0)) {
+        record.lastChecked = newestTs;
+        await env.WALLETS_KV.put(key.name, JSON.stringify(record), { expirationTtl: KV_TTL });
+      }
+    }
+  },
+};
+
+// ---------- Firebase Cloud Messaging v1 ----------
+async function getFirebaseAccessToken(sa) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const payload = b64url(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
+  const input = `${header}.${payload}`;
+  const key = await importPrivateKey(sa.private_key);
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(input));
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${input}.${b64urlBytes(new Uint8Array(sig))}`,
+  });
+  return (await res.json()).access_token;
+}
+async function sendFcm(projectId, accessToken, token, title, body, data) {
+  const res = await fetch(`https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`, {
+    method: 'POST', headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: { token, notification: { title, body }, android: { priority: 'high', notification: { channel_id: 'tguard_transactions', sound: 'default' } }, data } }),
+  });
+  return res.status;
+}
+async function importPrivateKey(pem) {
+  const clean = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, '');
+  const bin = atob(clean); const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return crypto.subtle.importKey('pkcs8', bytes.buffer, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+}
+function b64url(str) { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64urlBytes(bytes) { let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }

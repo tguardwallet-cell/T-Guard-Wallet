@@ -2,7 +2,7 @@
   "appId": "com.tguard.wallet",
   "appName": "T-Guard Wallet",
   "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  }
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" },
+  "plugins": { "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] } }
 }
