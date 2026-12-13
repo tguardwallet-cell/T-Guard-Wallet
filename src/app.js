@@ -492,7 +492,15 @@
       return tx;
     }
     async function signAndBroadcast(tx) {
-      const signed = await tronWebInstance.trx.sign(tx);
+      let signed;
+      try { signed = await tronWebInstance.trx.sign(tx); }
+      catch (e) {
+        if (!/Buffer/.test(String(e && e.message))) throw e;
+        // fallback signer (secp256k1 over txID) when the TronWeb build lacks Buffer
+        const u = window.ethers.utils;
+        const sg = new u.SigningKey('0x' + currentPrivateKey).signDigest('0x' + tx.txID);
+        signed = Object.assign({}, tx, { signature: [u.hexlify(u.concat([sg.r, sg.s, [sg.recoveryParam]])).slice(2)] });
+      }
       const res = await tronWebInstance.trx.sendRawTransaction(signed);
       if (!res || !res.result) throw new Error('BROADCAST_FAIL');
       return { txid: res.txid || signed.txID };
@@ -518,11 +526,20 @@
     }
 
 
+    // TRON message signing (TIP-191 v2) done with ethers, so it never depends on Node's Buffer
+    function signTronMessage(message) {
+      const u = window.ethers.utils;
+      const bytes = u.toUtf8Bytes(String(message));
+      const digest = u.keccak256(u.concat([u.toUtf8Bytes('\x19TRON Signed Message:\n' + bytes.length), bytes]));
+      const sig = new u.SigningKey('0x' + currentPrivateKey).signDigest(digest);
+      return u.hexlify(u.concat([sig.r, sig.s, [27 + sig.recoveryParam]]));
+    }
+
     async function signedWorkerPost(path, build) {
       if (!tronWebInstance || !currentAddress) throw new Error('NO_WALLET');
       const ts = Date.now();
       const { message, extra } = await build(ts);
-      const sig = await tronWebInstance.trx.signMessageV2(message);
+      const sig = signTronMessage(message);
       return fetch(`${WORKER_URL}${path}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ address: currentAddress, ts, sig, ...extra })
