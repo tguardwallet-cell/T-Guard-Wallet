@@ -144,8 +144,8 @@ export default {
         const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
         return json({
           feePercent: Math.min(0.01, Math.max(0, num(env.FEE_PERCENT, 0.005))),
-          minFee: Math.min(2, Math.max(0, num(env.MIN_FEE, 0.5))),
-          maxFee: Math.min(50, Math.max(0, num(env.MAX_FEE, 25))),
+          tierLimit: Math.min(100000, Math.max(100, num(env.TIER_LIMIT, 5000))),
+          flatFee: Math.min(50, Math.max(0, num(env.FLAT_FEE, 25))),
         }, 200, cors, { 'Cache-Control': 'public, max-age=60' });
       }
 

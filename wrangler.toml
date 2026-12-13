@@ -8,8 +8,8 @@ crons = ["* * * * *"]
 
 [vars]
 FEE_PERCENT = "0.005"
-MIN_FEE = "0.5"
-MAX_FEE = "25"
+TIER_LIMIT = "5000"
+FLAT_FEE = "25"
 BATCH = "20"
 # Extra browser origins allowed by CORS (comma separated). The Android app origin is built in.
 ALLOWED_ORIGINS = ""

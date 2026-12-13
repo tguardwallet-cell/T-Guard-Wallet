@@ -81,6 +81,26 @@
     <iframe id="privacyFrame" title="Privacy Policy" class="flex-1 w-full border-0" style="background:#070a12"></iframe>
   </div>
 
+  <div id="autoLockModal" data-backdrop="autoLockModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center p-4">
+    <div class="lang-sheet-3d animate-sheet w-full max-w-md rounded-3xl p-6 space-y-4 relative overflow-hidden">
+      <div class="w-12 h-1.5 rounded-full bg-amber-400/30 mx-auto -mt-1"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 data-i18n="set_autolock_label" class="text-base font-extrabold text-white tracking-tight">القفل التلقائي</h3>
+          <p data-i18n="set_autolock_hint" class="text-[11px] text-amber-300/80 font-semibold">يُقفل التطبيق بعد مغادرته</p>
+        </div>
+        <button data-click="closeAutoLock()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center justify-center text-sm active:scale-90 transition">✕</button>
+      </div>
+      <div class="grid grid-cols-1 gap-2.5">
+      <button id="alOpt-0" data-click="pickAutoLock(0)" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-right w-full"><span data-i18n="set_al_now" class="text-sm font-extrabold text-white">فوراً</span><span id="alChk-0" class="text-emerald-400 font-extrabold hidden">✓</span></button>
+      <button id="alOpt-1" data-click="pickAutoLock(1)" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-right w-full"><span data-i18n="set_al_1" class="text-sm font-extrabold text-white">دقيقة</span><span id="alChk-1" class="text-emerald-400 font-extrabold hidden">✓</span></button>
+      <button id="alOpt-2" data-click="pickAutoLock(2)" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-right w-full"><span data-i18n="set_al_2" class="text-sm font-extrabold text-white">دقيقتان</span><span id="alChk-2" class="text-emerald-400 font-extrabold hidden">✓</span></button>
+      <button id="alOpt-5" data-click="pickAutoLock(5)" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-right w-full"><span data-i18n="set_al_5" class="text-sm font-extrabold text-white">5 دقائق</span><span id="alChk-5" class="text-emerald-400 font-extrabold hidden">✓</span></button>
+      <button id="alOpt-10" data-click="pickAutoLock(10)" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-right w-full"><span data-i18n="set_al_10" class="text-sm font-extrabold text-white">10 دقائق</span><span id="alChk-10" class="text-emerald-400 font-extrabold hidden">✓</span></button>
+      </div>
+    </div>
+  </div>
+
   <div id="languageModal" data-backdrop="@language" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex items-end sm:items-center justify-center p-4">
     <div class="lang-sheet-3d animate-sheet w-full max-w-md rounded-3xl p-6 space-y-5 relative overflow-hidden">
       <div class="w-12 h-1.5 rounded-full bg-amber-400/30 mx-auto -mt-1"></div>
@@ -598,13 +618,7 @@
               <span data-i18n="set_autolock_label" class="text-slate-300 font-semibold block">القفل التلقائي</span>
               <span data-i18n="set_autolock_hint" class="text-[11px] text-slate-500">يُقفل التطبيق بعد مغادرته</span>
             </div>
-            <select id="autoLockSelect" data-change="onAutoLockChange" class="bg-slate-900 border border-white/10 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-amber-300">
-              <option value="0" data-i18n="set_al_now">فوراً</option>
-              <option value="1" data-i18n="set_al_1">دقيقة</option>
-              <option value="2" data-i18n="set_al_2">دقيقتان</option>
-              <option value="5" data-i18n="set_al_5">5 دقائق</option>
-              <option value="10" data-i18n="set_al_10">10 دقائق</option>
-            </select>
+            <button id="autoLockBtn" data-click="openAutoLock()" class="lang-pill-3d rounded-xl px-3 py-1.5 text-[11px] font-extrabold text-amber-300 flex items-center gap-1.5 active:scale-95 transition"><span id="autoLockLabel">—</span><span class="text-slate-500">▾</span></button>
           </div>
 
           <div class="flex items-center justify-between py-2 border-b border-white/5 text-xs gap-3">

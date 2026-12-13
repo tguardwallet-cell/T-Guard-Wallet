@@ -115,8 +115,12 @@
   }
 
   window.applySettingsUI = function () {
-    var sel = document.getElementById('autoLockSelect');
-    if (sel) sel.value = String(appSettings.autoLockMs / 60000);
+    var cur = Math.round(appSettings.autoLockMs / 60000);
+    [0, 1, 2, 5, 10].forEach(function (m) {
+      var c = document.getElementById('alChk-' + m); if (c) c.classList.toggle('hidden', m !== cur);
+      var o = document.getElementById('alOpt-' + m);
+      if (o && m === cur) { var lb = o.querySelector('[data-i18n]'); var l = document.getElementById('autoLockLabel'); if (l && lb) l.textContent = lb.textContent; }
+    });
     paintToggle('hideOnStartToggle', !!appSettings.hideOnStart);
     paintToggle('pushToggle', !!appSettings.pushEnabled);
     var v = document.getElementById('appVersionText'); if (v) v.textContent = 'T-Guard v' + APP_VERSION;
@@ -125,6 +129,9 @@
     try { renderSecurityCheckup(); renderBackupReminder(); } catch (_) {}
   };
 
+  window.openAutoLock = function () { applySettingsUI(); document.getElementById('autoLockModal').classList.remove('hidden'); };
+  window.closeAutoLock = function () { document.getElementById('autoLockModal').classList.add('hidden'); };
+  window.pickAutoLock = function (m) { window.onAutoLockChange({ value: m }); applySettingsUI(); closeAutoLock(); };
   window.onAutoLockChange = function (el) {
     var m = Number(el.value);
     if ([0, 1, 2, 5, 10].indexOf(m) === -1) return;

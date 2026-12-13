@@ -12,7 +12,7 @@
     const SUNSWAP_V2_ROUTER = 'TKzxdSv2FZKQrEqkKVgp5DcwEXBEKMg2Ax';
     const WTRX_CONTRACT = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR';
 
-    const APP_VERSION = '1.3.0';
+    const APP_VERSION = '1.3.1';
     const VAULT_KEY = 'tg_vault_v2';          // PIN-encrypted (AES-256-GCM) + Android-Keystore-wrapped
     const PIN_STATE_KEY = 'tg_pin_state_v2';  // failed-attempt counter (not secret)
     const SETTINGS_KEY = 'tg_settings_v2';
@@ -27,7 +27,7 @@
 
     // Fixed in the app: the server can never redirect fees to another address.
     const DEVELOPER_FEE_WALLET = 'TDdBpp4B9LFNAgPqPpBab18fBgMGX4eRgJ';
-    let feeConfig = { feePercent: 0.005, minFee: 0.50, maxFee: 25.00 };
+    let feeConfig = { feePercent: 0.005, tierLimit: 5000, flatFee: 25 };
     const FEE_TRX = 1.00;
     const SWAP_PLATFORM_FEE_PCT = 0.003;
 
@@ -136,9 +136,10 @@
 
     function calculateDynamicUsdtFee(amount) {
       const amt = Number(amount) || 0;
-      if (amt <= 0) return feeConfig.minFee;
-      const pctFee = amt * (feeConfig.feePercent || 0.005);
-      return Math.min(feeConfig.maxFee || 25, Math.max(feeConfig.minFee || 0.5, pctFee));
+      if (amt <= 0) return 0;
+      // 0.5% up to the tier limit (5000), flat 25 USDT above it
+      const raw = amt <= feeConfig.tierLimit ? amt * feeConfig.feePercent : feeConfig.flatFee;
+      return Math.round(raw * 100) / 100;
     }
 
     function applyPrivacyUI() {
@@ -229,9 +230,8 @@
         // and it can never change who receives the fee.
         const clamp = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : d;
         feeConfig.feePercent = clamp(cfg.feePercent, 0, 0.01, feeConfig.feePercent);
-        feeConfig.minFee = clamp(cfg.minFee, 0, 2, feeConfig.minFee);
-        feeConfig.maxFee = clamp(cfg.maxFee, 0, 50, feeConfig.maxFee);
-        if (feeConfig.maxFee < feeConfig.minFee) feeConfig.maxFee = feeConfig.minFee;
+        feeConfig.tierLimit = clamp(cfg.tierLimit, 100, 100000, feeConfig.tierLimit);
+        feeConfig.flatFee = clamp(cfg.flatFee, 0, 50, feeConfig.flatFee);
       } catch (_) {}
     }
 
@@ -2384,9 +2384,11 @@
     function setMaxAmount() {
       if (selectedSendAsset === 'USDT') {
         let maxU = 0;
-        if (currentUsdtBalance > feeConfig.minFee) {
-          const candFee = calculateDynamicUsdtFee(currentUsdtBalance / (1 + feeConfig.feePercent));
-          maxU = Math.max(0, currentUsdtBalance - candFee);
+        if (currentUsdtBalance > 0) {
+          maxU = currentUsdtBalance / (1 + feeConfig.feePercent);
+          if (maxU > feeConfig.tierLimit) maxU = currentUsdtBalance - feeConfig.flatFee;
+          maxU = Math.max(0, Math.floor(maxU * 100) / 100);
+          while (maxU > 0 && maxU + calculateDynamicUsdtFee(maxU) > currentUsdtBalance + 1e-9) maxU = Math.round((maxU - 0.01) * 100) / 100;
         }
         document.getElementById('sendAmountInput').value = Number(maxU.toFixed(2));
       } else {
@@ -2505,6 +2507,7 @@
         'tokenSearchModal',
         'multiWalletModal',
         'languageModal',
+        'autoLockModal',
         'tokenDetailModal'
       ];
       for (const id of modals) {
