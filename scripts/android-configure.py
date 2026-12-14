@@ -57,6 +57,14 @@ jd = f'{A}/app/src/main/java/' + PKG.replace('.', '/')
 os.makedirs(jd, exist_ok=True)
 for f in ('MainActivity.java', 'TGKeystore.java'):
     shutil.copy(f'android-src/{f}', f'{jd}/{f}')
+# TEST BUILD ONLY (manual workflow sets this): allow screenshots. Never set for release/Play builds.
+if os.environ.get('ALLOW_SCREENSHOTS') == '1':
+    mj = f'{jd}/MainActivity.java'
+    src = rd(mj)
+    src, n = re.subn(r'^.*FLAG_SECURE.*\n', '', src, flags=re.M)
+    if n < 1: sys.exit('MainActivity: FLAG_SECURE line not found')
+    wr(mj, src)
+    print('TEST BUILD: screenshots allowed')
 xd = f'{A}/app/src/main/res/xml'
 os.makedirs(xd, exist_ok=True)
 for f in ('data_extraction_rules.xml', 'backup_rules.xml'):
