@@ -109,7 +109,7 @@ async function handleRegister(request, env, cors) {
   if (!(await verifyOwner(address, msg, sig))) return json({ error: 'bad_signature' }, 401, cors);
   const prev = await env.WALLETS_KV.get(`wallet:${address}`);
   const old = prev ? JSON.parse(prev) : {};
-  await env.WALLETS_KV.put(`wallet:${address}`, JSON.stringify({ address, fcmToken, lastChecked: old.lastChecked || Date.now() }), { expirationTtl: KV_TTL });
+  await env.WALLETS_KV.put(`wallet:${address}`, JSON.stringify({ address, fcmToken, lastChecked: old.lastChecked || Date.now(), sent: old.sent || [] }), { expirationTtl: KV_TTL });
   return json({ ok: true }, 200, cors);
 }
 async function handleUnregister(request, env, cors) {
@@ -203,7 +203,8 @@ export default {
     const batch = Math.max(1, Math.min(40, parseInt(env.BATCH || '20', 10) || 20));
     const cursor = (await env.WALLETS_KV.get('meta:cursor')) || undefined;
     const list = await env.WALLETS_KV.list({ prefix: 'wallet:', limit: batch, cursor });
-    await env.WALLETS_KV.put('meta:cursor', list.list_complete ? '' : (list.cursor || ''));
+    const nextCursor = list.list_complete ? '' : (list.cursor || '');
+    if (nextCursor !== (cursor || '')) { try { await env.WALLETS_KV.put('meta:cursor', nextCursor); } catch (_) {} }
     if (!list.keys.length) return;
 
     const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
@@ -219,6 +220,9 @@ export default {
       if (!TRON_ADDR_RE.test(address || '')) { await env.WALLETS_KV.delete(key.name); continue; }
       let newestTs = lastChecked || Date.now();
       let dead = false;
+      const sent = Array.isArray(record.sent) ? record.sent : [];
+      const toSend = [];
+      const queue = (id, title, body, data) => { if (id && sent.includes(id)) return; if (id) sent.unshift(id); toSend.push({ title, body, data }); };
 
       try {
         const r = await fetch(`https://api.trongrid.io/v1/accounts/${address}/transactions/trc20?only_to=true&contract_address=${USDT_CONTRACT}&min_timestamp=${newestTs + 1}&limit=5`, { headers });
@@ -226,8 +230,7 @@ export default {
           for (const tx of (await r.json()).data || []) {
             const amount = (Number(tx.value) / 1e6).toFixed(2);
             if (tx.block_timestamp > newestTs) newestTs = tx.block_timestamp;
-            const st = await sendFcm(sa.project_id, accessToken, fcmToken, 'تم استلام حوالة USDT جديدة 💰', `وصلك ${amount} USDT إلى محفظتك في T-Guard Wallet`, { txHash: String(tx.transaction_id || ''), amount, token: 'USDT' });
-            if (st === 404 || st === 400) dead = true;
+            queue(String(tx.transaction_id || ''), 'تم استلام حوالة USDT جديدة 💰', `وصلك ${amount} USDT إلى محفظتك في T-Guard Wallet`, { txHash: String(tx.transaction_id || ''), amount, token: 'USDT' });
           }
         }
       } catch (_) {}
@@ -241,19 +244,24 @@ export default {
               const ts = tx.block_timestamp || newestTs;
               if (Number(amt) >= 0.01) {
                 if (ts > newestTs) newestTs = ts;
-                const st = await sendFcm(sa.project_id, accessToken, fcmToken, 'تم استلام حوالة TRX جديدة ⚡', `وصلك ${amt} TRX إلى محفظتك في T-Guard Wallet`, { txHash: String(tx.txID || ''), amount: amt, token: 'TRX' });
-                if (st === 404 || st === 400) dead = true;
+                queue(String(tx.txID || ''), 'تم استلام حوالة TRX جديدة ⚡', `وصلك ${amt} TRX إلى محفظتك في T-Guard Wallet`, { txHash: String(tx.txID || ''), amount: amt, token: 'TRX' });
               }
             }
           }
         }
       } catch (_) {}
 
-      if (dead) { await env.WALLETS_KV.delete(key.name); continue; }
-      if (newestTs > (lastChecked || 0)) {
+      // persist progress BEFORE sending, so a failed save can never cause repeated notifications
+      if (newestTs > (lastChecked || 0) || toSend.length) {
         record.lastChecked = newestTs;
-        await env.WALLETS_KV.put(key.name, JSON.stringify(record), { expirationTtl: KV_TTL });
+        record.sent = sent.slice(0, 30);
+        try { await env.WALLETS_KV.put(key.name, JSON.stringify(record), { expirationTtl: KV_TTL }); } catch (_) { continue; }
       }
+      for (const m of toSend) {
+        const st = await sendFcm(sa.project_id, accessToken, fcmToken, m.title, m.body, m.data);
+        if (st === 404 || st === 400) dead = true;
+      }
+      if (dead) await env.WALLETS_KV.delete(key.name);
     }
   },
 };
