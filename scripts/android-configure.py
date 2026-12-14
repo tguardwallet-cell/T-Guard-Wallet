@@ -65,7 +65,7 @@ for f in ('data_extraction_rules.xml', 'backup_rules.xml'):
 
 # --- launcher icon (T-Guard identity) ---
 res = f'{A}/app/src/main/res'
-for d in os.listdir('android-src/icons'):
+for d in [x for x in os.listdir('android-src/icons') if os.path.isdir('android-src/icons/'+x)]:
     os.makedirs(f'{res}/{d}', exist_ok=True)
     for f in os.listdir(f'android-src/icons/{d}'):
         shutil.copy(f'android-src/icons/{d}/{f}', f'{res}/{d}/{f}')
