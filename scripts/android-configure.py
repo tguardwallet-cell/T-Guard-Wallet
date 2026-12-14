@@ -62,6 +62,24 @@ os.makedirs(xd, exist_ok=True)
 for f in ('data_extraction_rules.xml', 'backup_rules.xml'):
     shutil.copy(f'android-src/{f}', f'{xd}/{f}')
 
+
+# --- launcher icon (T-Guard identity) ---
+res = f'{A}/app/src/main/res'
+for d in os.listdir('android-src/icons'):
+    os.makedirs(f'{res}/{d}', exist_ok=True)
+    for f in os.listdir(f'android-src/icons/{d}'):
+        shutil.copy(f'android-src/icons/{d}/{f}', f'{res}/{d}/{f}')
+fg_xml = f'{res}/drawable-v24/ic_launcher_foreground.xml'
+if os.path.exists(fg_xml): os.remove(fg_xml)
+os.makedirs(f'{res}/mipmap-anydpi-v26', exist_ok=True)
+for n in ('ic_launcher', 'ic_launcher_round'):
+    wr(f'{res}/mipmap-anydpi-v26/{n}.xml', '''<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+''')
+
 # --- google-services.json ---
 gs = os.environ.get('GOOGLE_SERVICES_JSON', '').strip()
 if os.path.exists('google-services.json'):
