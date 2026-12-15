@@ -50,26 +50,27 @@
   /* ---------------- paste button ---------------- */
   window.pasteRecipient = function () {
     var input = $('sendToInput'); if (!input) return;
+    function fail(reason) { input.focus(); showToast(t('toast_paste_fail') + ' (' + reason + ')'); }
     function apply(text) {
       var m = String(text || '').match(TRON_ADDR);
-      if (!m || !validAddr(m[0])) { showToast(t('toast_paste_invalid')); return; }
+      if (!m) return showToast(t('toast_paste_invalid') + (text ? '' : ' (empty)'));
+      if (!validAddr(m[0])) return showToast(t('toast_paste_invalid'));
       input.value = m[0];
       handleRecipientAddressChange();
     }
-    try {
-      var nat = (typeof getCapacitorPlugin === 'function') ? getCapacitorPlugin('TGClipboard') : null;
-      if (nat && typeof nat.read === 'function') {
-        nat.read().then(function (r) { apply(r && r.value); }, function () { input.focus(); showToast(t('toast_paste_fail')); });
-        return;
-      }
-    } catch (_) {}
+    var nat = null;
+    try { nat = (typeof getCapacitorPlugin === 'function') ? getCapacitorPlugin('TGClipboard') : null; } catch (_) {}
+    if (nat && typeof nat.read === 'function') {
+      nat.read().then(function (r) { apply(r && r.value); }, function (e) { fail('native:' + String((e && (e.message || e.code)) || 'err').slice(0, 24)); });
+      return;
+    }
     try {
       if (navigator.clipboard && navigator.clipboard.readText) {
-        navigator.clipboard.readText().then(apply, function () { input.focus(); showToast(t('toast_paste_fail')); });
+        navigator.clipboard.readText().then(apply, function () { fail('web-denied, no-native'); });
         return;
       }
     } catch (_) {}
-    input.focus(); showToast(t('toast_paste_fail'));
+    fail('no-api');
   };
 
   /* ---------------- sheet helper ---------------- */

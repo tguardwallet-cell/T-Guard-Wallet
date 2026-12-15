@@ -12,7 +12,7 @@
     const SUNSWAP_V2_ROUTER = 'TKzxdSv2FZKQrEqkKVgp5DcwEXBEKMg2Ax';
     const WTRX_CONTRACT = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR';
 
-    const APP_VERSION = '1.3.1';
+    const APP_VERSION = '1.3.2';
     const VAULT_KEY = 'tg_vault_v2';          // PIN-encrypted (AES-256-GCM) + Android-Keystore-wrapped
     const PIN_STATE_KEY = 'tg_pin_state_v2';  // failed-attempt counter (not secret)
     const SETTINGS_KEY = 'tg_settings_v2';
@@ -2242,16 +2242,19 @@
     }
 
     async function fetchTrxPrice() {
+      const diag = document.getElementById('priceDiag');
+      const showDiag = (txt) => { if (!diag) return; diag.textContent = txt || ''; diag.classList.toggle('hidden', !txt); };
       try {
         const res = await fetch(`${WORKER_URL}/api/price`);
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         const price = parseFloat(data.lastPrice);
         const changePct = parseFloat(data.priceChangePercent);
         const high = parseFloat(data.highPrice);
         const low = parseFloat(data.lowPrice);
         const vol = parseFloat(data.quoteVolume);
 
-        if (!isNaN(price)) {
+        if (!isNaN(price) && price > 0) {
+          showDiag('');
           currentTrxMarketPrice = price;
           currentTrx24hChange = changePct || 0;
           document.getElementById('trxPriceDisplay').textContent = '$' + price.toFixed(4);
@@ -2266,8 +2269,10 @@
             rowChgEl.className = changePct >= 0 ? 'text-[11px] font-bold text-emerald-400' : 'text-[11px] font-bold text-red-400';
           }
           renderBalanceDisplays();
+        } else {
+          showDiag('price: HTTP ' + res.status + (data && data.tried ? ' [' + data.tried.join(', ') + ']' : (data && data.error ? ' ' + data.error : '')));
         }
-      } catch (e) {}
+      } catch (e) { showDiag('price: ' + String((e && e.message) || e).slice(0, 60)); }
     }
 
     async function fetchRetry(url, opts) {
