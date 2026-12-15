@@ -45,3 +45,18 @@ const [, rs3] = execFileSync('python3', [new URL('./sign.py', import.meta.url).p
 let del = 0; for (const rec of ['1b','1c']) { const x = await call('/api/unregister-fcm', { method: 'POST', body: JSON.stringify({ address: addr, ts: ts3, sig: '0x' + rs3 + rec }) }); if (x.status === 200) del++; }
 assert.strictEqual(del, 1); assert(!store.has('wallet:' + addr));
 console.log('worker tests OK');
+
+// price: falls through blocked providers and normalises
+{
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u) => {
+    u = String(u);
+    if (u.includes('okx.com')) return new Response('blocked', { status: 403 });
+    if (u.includes('coingecko')) return new Response(JSON.stringify([{ current_price: 0.28, high_24h: 0.29, low_24h: 0.27, total_volume: 123456789, price_change_percentage_24h: 1.5 }]), { status: 200 });
+    return new Response('x', { status: 500 });
+  };
+  const pr = await call('/api/price'); const pj = await pr.json();
+  globalThis.fetch = realFetch;
+  assert.strictEqual(pr.status, 200); assert.strictEqual(pj.lastPrice, 0.28); assert.strictEqual(pj.highPrice, 0.29); assert.strictEqual(pj.quoteVolume, 123456789);
+}
+console.log('price fallback OK');

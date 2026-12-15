@@ -28,7 +28,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 data-i18n="token_mgr_title" class="text-base font-extrabold text-white">إدارة والبحث عن العملات</h3>
-          <p data-i18n="token_mgr_sub" class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+          <p class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
             <span>🛡️</span>
             <span data-i18n="scam_shield_sub">محمي بفلتر مكافحة الاحتيال وانتحال الأسماء</span>
           </p>
@@ -98,6 +98,42 @@
       <button id="alOpt-5" data-click="pickAutoLock(5)" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-right w-full"><span data-i18n="set_al_5" class="text-sm font-extrabold text-white">5 دقائق</span><span id="alChk-5" class="text-emerald-400 font-extrabold hidden">✓</span></button>
       <button id="alOpt-10" data-click="pickAutoLock(10)" class="lang-card-3d rounded-2xl p-3.5 flex items-center justify-between text-right w-full"><span data-i18n="set_al_10" class="text-sm font-extrabold text-white">10 دقائق</span><span id="alChk-10" class="text-emerald-400 font-extrabold hidden">✓</span></button>
       </div>
+    </div>
+  </div>
+
+  <div id="backupModal" class="hidden fixed inset-0 z-[66] bg-slate-950 overflow-y-auto">
+    <div class="max-w-md mx-auto p-4 space-y-4">
+      <div class="flex items-center gap-3 pt-2">
+        <button data-click="closeBackup()" class="w-9 h-9 rounded-xl bg-white/5 border border-white/10 text-slate-200 flex items-center justify-center active:scale-90 transition" aria-label="back">
+          <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div>
+          <h3 data-i18n="backup_title" class="text-sm font-extrabold text-white">النسخ الاحتياطي (12 كلمة والمفتاح)</h3>
+          <p data-i18n="backup_desc" class="text-[11px] text-slate-400">احفظ عبارة الاسترداد أو المفتاح الخاص بأمان</p>
+        </div>
+      </div>
+      <div class="glass-card rounded-3xl p-5 space-y-4">
+          <div id="mnemonicBackupBox" class="hidden bg-black/50 p-3.5 rounded-2xl border border-amber-500/20 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-amber-300 font-bold">12-Word Seed Phrase:</span>
+              <button data-click="requestCopyMnemonic()" data-i18n="btn_copy" class="text-[10px] text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10">نسخ</button>
+            </div>
+            <p id="mnemonicDisplay" class="text-xs font-mono break-words text-slate-400 ltr select-all">•••• •••• •••• •••• •••• ••••</p>
+          </div>
+
+          <div class="bg-black/50 p-3.5 rounded-2xl border border-white/10 space-y-2">
+            <div class="flex items-center justify-between">
+              <span data-i18n="pk_label" class="text-[11px] text-slate-400">المفتاح الخاص (Private Key):</span>
+              <button data-click="requestRevealPrivateKey()" id="togglePkBtn" data-i18n="btn_show" class="text-[11px] text-amber-400 font-bold px-2 py-0.5 rounded bg-amber-500/10">إظهار</button>
+            </div>
+            <p id="privateKeyDisplay" class="text-xs font-mono break-all text-slate-500 ltr select-all">••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••</p>
+          </div>
+
+          <button data-click="requestCopyPrivateKey()" data-i18n="btn_copy_pk" class="w-full py-3 rounded-2xl gold-gradient text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">
+            نسخ المفتاح الخاص للحفظ
+          </button>
+      </div>
+      <p data-i18n="backup_warn" class="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3 leading-relaxed">لا تشارك هذه البيانات مع أحد ولا تصوّرها. من يملكها يملك أموالك.</p>
     </div>
   </div>
 
@@ -471,11 +507,14 @@
           </div>
 
           <div data-click="openTokenSearchModal()" class="relative cursor-pointer">
-            <div class="w-full px-9 py-2.5 rounded-2xl bg-slate-900/90 border border-white/10 text-xs font-semibold text-slate-400 flex items-center justify-between">
-              <span data-i18n="home_search_ph">ابحث في العملات الموثّقة أو الصق عقداً...</span>
-              <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-[10px] font-extrabold text-emerald-400" data-i18n="btn_explore_all">بحث آمن</span>
+            <div class="w-full ps-9 pe-2 py-2 rounded-2xl bg-slate-900/90 border border-white/10 text-xs font-semibold text-slate-400 flex items-center justify-between gap-2">
+              <span data-i18n="home_search_ph" class="truncate min-w-0">ابحث في العملات الموثّقة أو الصق عقداً...</span>
+              <span class="shrink-0 inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1 rounded-full bg-gradient-to-b from-emerald-500/25 to-emerald-700/10 border border-emerald-400/30 text-[10px] font-extrabold text-emerald-300 leading-none">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M9 12l2 2 4-4m5.6-4A12 12 0 0112 2.9 12 12 0 013.4 6 12 12 0 003 9c0 5.6 3.8 10.3 9 11.6 5.2-1.3 9-6 9-11.6 0-1-.1-2-.4-3z"/></svg>
+                <span data-i18n="btn_explore_all">بحث آمن</span>
+              </span>
             </div>
-            <svg class="w-4 h-4 text-amber-400 absolute top-2.5 rtl:right-3 ltr:left-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <svg class="w-4 h-4 text-amber-400 absolute top-[11px] rtl:right-3 ltr:left-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
           </div>
 
           <div id="assetCard-USDT" data-click="openTokenDetailView('USDT')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
@@ -564,6 +603,8 @@
           </div>
         </div>
 
+        <div id="contactsSection"></div>
+
         <div class="flex items-center justify-between">
           <h3 data-i18n="full_tx_title" class="text-sm font-extrabold text-slate-200">سجل المعاملات الكامل</h3>
           <div class="flex items-center gap-2">
@@ -640,37 +681,18 @@
           </div>
         </div>
 
-        <div class="glass-card rounded-3xl p-5 space-y-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+        <button type="button" data-click="openBackup()" class="glass-card rounded-3xl p-5 w-full flex items-center justify-between gap-3 text-start active:scale-[0.99] transition">
+          <span class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-            </div>
-            <div>
-              <h3 data-i18n="backup_title" class="text-sm font-extrabold">النسخ الاحتياطي (12 كلمة والمفتاح)</h3>
-              <p data-i18n="backup_desc" class="text-[11px] text-slate-400">احفظ عبارة الاسترداد أو المفتاح الخاص بأمان</p>
-            </div>
-          </div>
-
-          <div id="mnemonicBackupBox" class="hidden bg-black/50 p-3.5 rounded-2xl border border-amber-500/20 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] text-amber-300 font-bold">12-Word Seed Phrase:</span>
-              <button data-click="requestCopyMnemonic()" data-i18n="btn_copy" class="text-[10px] text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10">نسخ</button>
-            </div>
-            <p id="mnemonicDisplay" class="text-xs font-mono break-words text-slate-400 ltr select-all">•••• •••• •••• •••• •••• ••••</p>
-          </div>
-
-          <div class="bg-black/50 p-3.5 rounded-2xl border border-white/10 space-y-2">
-            <div class="flex items-center justify-between">
-              <span data-i18n="pk_label" class="text-[11px] text-slate-400">المفتاح الخاص (Private Key):</span>
-              <button data-click="requestRevealPrivateKey()" id="togglePkBtn" data-i18n="btn_show" class="text-[11px] text-amber-400 font-bold px-2 py-0.5 rounded bg-amber-500/10">إظهار</button>
-            </div>
-            <p id="privateKeyDisplay" class="text-xs font-mono break-all text-slate-500 ltr select-all">••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••</p>
-          </div>
-
-          <button data-click="requestCopyPrivateKey()" data-i18n="btn_copy_pk" class="w-full py-3 rounded-2xl gold-gradient text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 active:scale-[0.98] transition">
-            نسخ المفتاح الخاص للحفظ
-          </button>
-        </div>
+            </span>
+            <span>
+              <span data-i18n="backup_title" class="block text-sm font-extrabold">النسخ الاحتياطي (12 كلمة والمفتاح)</span>
+              <span data-i18n="backup_desc" class="block text-[11px] text-slate-400">احفظ عبارة الاسترداد أو المفتاح الخاص بأمان</span>
+            </span>
+          </span>
+          <svg class="w-4 h-4 text-amber-400 shrink-0 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M9 5l7 7-7 7"/></svg>
+        </button>
 
         <div class="glass-card rounded-3xl p-5 space-y-3 text-xs">
           <h4 data-i18n="info_title" class="font-extrabold text-slate-200 mb-1">معلومات المحفظة والشبكة</h4>
@@ -837,7 +859,10 @@
       <div class="space-y-3">
         <div class="space-y-2">
           <label data-i18n="recipient_label" class="text-xs text-slate-300 font-bold block">عنوان المستلم (يبدأ بحرف T):</label>
-          <input id="sendToInput" data-input="handleRecipientAddressChange()" type="text" placeholder="T..." class="w-full px-3.5 py-3 rounded-2xl bg-slate-900/95 border border-slate-700/80 text-xs font-mono ltr focus:outline-none focus:border-emerald-500 shadow-inner" />
+          <div class="relative">
+            <input id="sendToInput" data-input="handleRecipientAddressChange()" type="text" placeholder="T..." autocomplete="off" autocapitalize="off" spellcheck="false" class="w-full ps-3.5 pe-20 py-3 rounded-2xl bg-slate-900/95 border border-slate-700/80 text-xs font-mono ltr focus:outline-none focus:border-emerald-500 shadow-inner" />
+            <button type="button" id="pasteAddrBtn" data-click="pasteRecipient()" class="absolute top-1/2 -translate-y-1/2 right-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-extrabold text-emerald-300 active:scale-95 transition" data-i18n="btn_paste">لصق</button>
+          </div>
 
           <div class="grid grid-cols-2 gap-2.5 pt-0.5">
             <button type="button" data-click="toggleAddressBookDrawer()" class="lang-pill-3d py-2 px-3 rounded-xl flex items-center justify-center gap-2 text-[11px] font-extrabold text-amber-300 whitespace-nowrap">
@@ -955,5 +980,6 @@
   <script src="vault.js"></script>
   <script src="app.js"></script>
   <script src="extras.js"></script>
+  <script src="features.js"></script>
 </body>
 </html>

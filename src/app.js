@@ -291,6 +291,9 @@
         info_title: 'معلومات المحفظة والشبكة', supported_assets: 'العملات المدعومة', proxy_status: 'حالة الخادم الوسيط', privacy_policy_link: 'سياسة الخصوصية', btn_view_policy: 'عرض', app_version: 'إصدار التطبيق',
         btn_logout: 'تسجيل الخروج وحذف المحافظ من هذا الجهاز', nav_wallet: 'المحفظة', nav_activity: 'السجل والأسعار', nav_settings: 'الإعدادات',
         send_modal_title: 'إرسال أموال (شبكة TRON)', recipient_label: 'عنوان المستلم (يبدأ بحرف T):', btn_contacts: 'جهات الاتصال', btn_scan_qr: 'مسح QR', saved_contacts_title: 'دفتر العناوين المحفوظة', btn_new_contact: '+ حفظ الحالي', contact_name_ph: 'اسم المستلم', btn_save: 'حفظ', no_contacts: 'لا توجد عناوين محفوظة بعد.', toast_contact_saved: 'تم حفظ العنوان!',
+        btn_paste: 'لصق', toast_paste_fail: 'اضغط مطولاً داخل الحقل ثم اختر لصق', toast_paste_invalid: 'لا يوجد عنوان TRON صالح في الحافظة', backup_warn: 'لا تشارك هذه البيانات مع أحد ولا تصوّرها. من يملكها يملك أموالك.',
+        ct_title: 'جهات الاتصال', ct_add: '+ إضافة', ct_empty: 'لا توجد جهات اتصال بعد. أضف جهة لتسهيل الإرسال لاحقاً.', ct_name: 'الاسم', ct_addr: 'عنوان TRON', ct_edit: 'تعديل جهة اتصال', ct_new: 'جهة اتصال جديدة', ct_send: 'إرسال', ct_copy: 'نسخ', ct_delete: 'حذف', ct_confirm_del: 'حذف هذه الجهة؟', ct_saved: 'تم حفظ جهة الاتصال', ct_deleted: 'تم الحذف', ct_dup: 'هذا العنوان محفوظ مسبقاً', ct_name_req: 'اكتب اسماً للجهة', ct_save_as: 'حفظ كجهة اتصال', ct_cancel: 'إلغاء',
+        td_title_in: 'استلام', td_title_out: 'إرسال', td_date: 'التاريخ', td_from: 'المرسل', td_to: 'المستلم', td_txid: 'رقم العملية', td_network: 'الشبكة', td_fee: 'رسوم الشبكة', td_status: 'الحالة', td_confirmed: 'مؤكدة', td_explorer: 'عرض على Tronscan', td_copied: 'تم النسخ', td_contact: 'جهة الاتصال',
         network_gas_label: 'طاقة الشبكة المقدّرة:', gas_checking: 'جاري الفحص...', gas_existing: '~14 TRX (عنوان مفعّل)', gas_new_wallet: '~28 TRX (عنوان جديد)', gas_trx_transfer: '~1.1 TRX',
         scan_modal_title: 'مسح رمز الاستجابة (QR)', scan_modal_hint: 'وجّه الكاميرا نحو رمز QR الخاص بعنوان محفظة TRON', toast_camera_err: 'تعذّر فتح الكاميرا', toast_qr_detected: 'تم التقاط العنوان!',
         receipt_title: 'تم التحويل بنجاح', receipt_to: 'إلى العنوان:', receipt_fee: 'رسوم الخدمة:', receipt_date: 'التاريخ والوقت:', receipt_txid: 'رقم العملية (TXID):', btn_share_receipt_img: 'مشاركة كصورة', btn_copy_receipt: 'نسخ النص', toast_receipt_copied: 'تم نسخ الإيصال!', toast_receipt_saved: 'تم حفظ صورة الإيصال!',
@@ -322,6 +325,9 @@
         info_title: 'Wallet & Network Info', supported_assets: 'Supported Assets', proxy_status: 'Gateway Status', privacy_policy_link: 'Privacy Policy', btn_view_policy: 'View', app_version: 'App Version',
         btn_logout: 'Log Out & Remove All Wallets', nav_wallet: 'Wallet', nav_activity: 'Activity & Market', nav_settings: 'Settings',
         send_modal_title: 'Send Crypto (TRON)', recipient_label: 'Recipient Address (starts with T):', btn_contacts: 'Contacts', btn_scan_qr: 'Scan QR', saved_contacts_title: 'Address Book', btn_new_contact: '+ Save Current', contact_name_ph: 'Contact Name', btn_save: 'Save', no_contacts: 'No saved contacts yet.', toast_contact_saved: 'Contact saved!',
+        btn_paste: 'Paste', toast_paste_fail: 'Long-press inside the field and choose Paste', toast_paste_invalid: 'No valid TRON address in clipboard', backup_warn: 'Never share this data and never screenshot it. Whoever has it owns your funds.',
+        ct_title: 'Contacts', ct_add: '+ Add', ct_empty: 'No contacts yet. Add one to send faster next time.', ct_name: 'Name', ct_addr: 'TRON address', ct_edit: 'Edit contact', ct_new: 'New contact', ct_send: 'Send', ct_copy: 'Copy', ct_delete: 'Delete', ct_confirm_del: 'Delete this contact?', ct_saved: 'Contact saved', ct_deleted: 'Deleted', ct_dup: 'This address is already saved', ct_name_req: 'Enter a name', ct_save_as: 'Save as contact', ct_cancel: 'Cancel',
+        td_title_in: 'Receive', td_title_out: 'Send', td_date: 'Date', td_from: 'Sender', td_to: 'Recipient', td_txid: 'Transaction', td_network: 'Network', td_fee: 'Network fee', td_status: 'Status', td_confirmed: 'Confirmed', td_explorer: 'View on Tronscan', td_copied: 'Copied', td_contact: 'Contact',
         network_gas_label: 'Estimated Gas:', gas_checking: 'Checking...', gas_existing: '~14 TRX (Active USDT)', gas_new_wallet: '~28 TRX (New Wallet)', gas_trx_transfer: '~1.1 TRX',
         scan_modal_title: 'Scan QR Code', scan_modal_hint: 'Point camera at TRON QR code', toast_camera_err: 'Camera access denied', toast_qr_detected: 'Address scanned!',
         receipt_title: 'Transfer Successful', receipt_to: 'Recipient:', receipt_fee: 'Service Fee:', receipt_date: 'Date & Time:', receipt_txid: 'TXID:', btn_share_receipt_img: 'Share Image', btn_copy_receipt: 'Copy Text', toast_receipt_copied: 'Receipt copied!', toast_receipt_saved: 'Receipt saved!',
@@ -1354,10 +1360,7 @@
         const safeContract = escapeHtml(tok.contract);
         const safeColor = escapeHtml(tok.color || 'indigo-token-gradient');
         const shortC = escapeHtml(tok.contract.slice(0, 6) + '...' + tok.contract.slice(-5));
-        const safeLogo = '';
-        const avatarHtml = safeLogo
-          ? `<img src="${safeLogo}" onerror="this.style.display='none'" class="w-10 h-10 rounded-full object-cover shrink-0 border border-white/15 bg-slate-900" />`
-          : `<div class="w-10 h-10 rounded-full ${safeColor} flex items-center justify-center font-extrabold text-xs text-white shrink-0 border border-white/15">${escapeHtml(tok.symbol.slice(0, 4))}</div>`;
+        const avatarHtml = tokenAvatarHtml(tok, 40);
 
         const verifiedBadge = tok.verified
           ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400" title="Verified Official Contract">✓</span>`
@@ -1399,10 +1402,7 @@
         const safeSymbol = escapeHtml(tok.symbol);
         const safeContract = escapeHtml(tok.contract);
         const safeColor = escapeHtml(tok.color || 'indigo-token-gradient');
-        const safeLogo = '';
-        const avatarHtml = safeLogo
-          ? `<img src="${safeLogo}" onerror="this.style.display='none'" class="w-11 h-11 rounded-full object-cover shadow-lg border border-white/20 shrink-0 bg-slate-900" />`
-          : `<div class="w-11 h-11 rounded-full ${safeColor} flex items-center justify-center font-extrabold text-xs text-white shadow-lg border border-white/20 shrink-0">${escapeHtml(tok.symbol.slice(0, 4))}</div>`;
+        const avatarHtml = tokenAvatarHtml(tok, 44);
 
         return `
           <div data-click="openCustomTokenDetail('${safeContract}')" class="asset-row-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer">
@@ -2083,6 +2083,7 @@
       clearTimeout(autoLockTimer);
       if (depositWatcherInterval) { clearInterval(depositWatcherInterval); depositWatcherInterval = null; }
       closeQrScannerModal();
+      try { closeBackup(); } catch (_) {}
       hideSecretsNow();
       // wipe every secret from memory
       walletsList = []; activeWalletObj = null; currentPrivateKey = ''; currentMnemonic = '';
@@ -2317,7 +2318,7 @@
           fetch(`${WORKER_URL}/v1/accounts/${currentAddress}/transactions?limit=25`)
         ]);
         const trc20Json = await trc20Res.json(), trxJson = await trxRes.json();
-        const usdtTxs = (trc20Json.data || []).map(tx => ({ symbol: 'USDT', isIncoming: tx.to === currentAddress, amount: Number(tx.value) / 1e6, peer: tx.to === currentAddress ? tx.from : tx.to, timestamp: tx.block_timestamp }));
+        const usdtTxs = (trc20Json.data || []).map(tx => ({ symbol: 'USDT', isIncoming: tx.to === currentAddress, amount: Number(tx.value) / 1e6, peer: tx.to === currentAddress ? tx.from : tx.to, timestamp: tx.block_timestamp, id: String(tx.transaction_id || ''), fee: 0 }));
         const myHexAddr = tronWebInstance ? tronWebInstance.address.toHex(currentAddress).toLowerCase() : '';
         const nativeTxs = [];
         (trxJson.data || []).forEach(tx => {
@@ -2327,7 +2328,7 @@
             const amountTrx = (val.amount || 0) / 1e6;
             if (amountTrx >= 0.01 && tronWebInstance) {
               const isIncoming = (val.to_address || '').toLowerCase() === myHexAddr;
-              nativeTxs.push({ symbol: 'TRX', isIncoming, amount: amountTrx, peer: tronWebInstance.address.fromHex(isIncoming ? val.owner_address : val.to_address), timestamp: tx.block_timestamp });
+              nativeTxs.push({ symbol: 'TRX', isIncoming, amount: amountTrx, peer: tronWebInstance.address.fromHex(isIncoming ? val.owner_address : val.to_address), timestamp: tx.block_timestamp, id: String(tx.txID || ''), fee: Number((tx.ret && tx.ret[0] && tx.ret[0].fee) || 0) / 1e6 });
             }
           }
         });
@@ -2345,8 +2346,9 @@
           const safeSym = escapeHtml(tx.symbol);
           const dirLabel = escapeHtml(tx.isIncoming ? t('tx_in') : t('tx_out'));
           const isUsdt = tx.symbol === 'USDT';
+          const txIdx = allTxs.indexOf(tx);
           return `
-            <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
+            <div data-click="openTxDetail(${txIdx})" class="glass-card rounded-2xl p-3.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
               <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${tx.isIncoming ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}">${tx.isIncoming ? '↓' : '↑'}</div>
                 <div>
@@ -2506,6 +2508,9 @@
         'swapModal',
         'tokenSearchModal',
         'multiWalletModal',
+        'txDetailModal',
+        'contactEditModal',
+        'backupModal',
         'languageModal',
         'autoLockModal',
         'tokenDetailModal'
@@ -2515,6 +2520,8 @@
         if (el && !el.classList.contains('hidden')) {
           if (id === 'qrScannerModal' && typeof closeQrScannerModal === 'function') {
             closeQrScannerModal();
+          } else if (id === 'backupModal') {
+            closeBackup();
           } else {
             el.classList.add('hidden');
           }

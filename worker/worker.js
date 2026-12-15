@@ -80,6 +80,45 @@ async function cachedFetch(request, ctx, url, ttl, headers = {}) {
   if (res.ok) ctx.waitUntil(cache.put(key, out.clone()));
   return out;
 }
+// ---------- TRX price: several providers (Binance often blocks Cloudflare IPs), same output shape ----------
+const num0 = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : NaN; };
+async function fetchJson(url) {
+  const r = await fetch(url, { headers: { Accept: 'application/json' } });
+  if (!r.ok) throw new Error('http_' + r.status);
+  return r.json();
+}
+const PROVIDERS = [
+  async () => {
+    const t = ((await fetchJson('https://www.okx.com/api/v5/market/ticker?instId=TRX-USDT')).data || [])[0];
+    const last = num0(t && t.last), open = num0(t && t.open24h);
+    return { lastPrice: last, priceChangePercent: open > 0 ? ((last - open) / open) * 100 : 0, highPrice: num0(t && t.high24h), lowPrice: num0(t && t.low24h), quoteVolume: num0(t && t.volCcy24h) };
+  },
+  async () => {
+    const t = (await fetchJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=tron'))[0];
+    return { lastPrice: num0(t && t.current_price), priceChangePercent: num0(t && t.price_change_percentage_24h) || 0, highPrice: num0(t && t.high_24h), lowPrice: num0(t && t.low_24h), quoteVolume: num0(t && t.total_volume) };
+  },
+  async () => {
+    const t = await fetchJson('https://api.binance.com/api/v3/ticker/24hr?symbol=TRXUSDT');
+    return { lastPrice: num0(t.lastPrice), priceChangePercent: num0(t.priceChangePercent) || 0, highPrice: num0(t.highPrice), lowPrice: num0(t.lowPrice), quoteVolume: num0(t.quoteVolume) };
+  },
+];
+async function priceResponse(ctx) {
+  const cache = caches.default;
+  const key = new Request('https://price.internal/trx', { method: 'GET' });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  for (const get of PROVIDERS) {
+    try {
+      const p = await get();
+      if (p && p.lastPrice > 0) {
+        const out = new Response(JSON.stringify(p), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=30' } });
+        ctx.waitUntil(cache.put(key, out.clone()));
+        return out;
+      }
+    } catch (_) {}
+  }
+  return new Response(JSON.stringify({ error: 'price_unavailable' }), { status: 502, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+}
 function withCors(res, cors) {
   const h = new Headers(res.headers);
   for (const [k, v] of Object.entries(cors)) h.set(k, v);
@@ -156,7 +195,7 @@ export default {
       }
 
       if (path === '/api/price' && request.method === 'GET') {
-        return withCors(await cachedFetch(request, ctx, 'https://api.binance.com/api/v3/ticker/24hr?symbol=TRXUSDT', 20), cors);
+        return withCors(await priceResponse(ctx), cors);
       }
       if (path === '/api/klines' && request.method === 'GET') {
         const symbol = url.searchParams.get('symbol') || 'TRXUSDT';
