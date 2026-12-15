@@ -83,41 +83,64 @@ async function cachedFetch(request, ctx, url, ttl, headers = {}) {
 // ---------- TRX price: several providers (Binance often blocks Cloudflare IPs), same output shape ----------
 const num0 = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : NaN; };
 async function fetchJson(url) {
-  const r = await fetch(url, { headers: { Accept: 'application/json' } });
+  const r = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; TGuardWallet/1.0)' } });
   if (!r.ok) throw new Error('http_' + r.status);
   return r.json();
 }
+// each provider returns Binance-shaped numbers; first valid one wins (some exchanges block Cloudflare IP ranges)
 const PROVIDERS = [
-  async () => {
+  ['okx', async () => {
     const t = ((await fetchJson('https://www.okx.com/api/v5/market/ticker?instId=TRX-USDT')).data || [])[0];
     const last = num0(t && t.last), open = num0(t && t.open24h);
     return { lastPrice: last, priceChangePercent: open > 0 ? ((last - open) / open) * 100 : 0, highPrice: num0(t && t.high24h), lowPrice: num0(t && t.low24h), quoteVolume: num0(t && t.volCcy24h) };
-  },
-  async () => {
+  }],
+  ['kucoin', async () => {
+    const t = (await fetchJson('https://api.kucoin.com/api/v1/market/stats?symbol=TRX-USDT')).data || {};
+    return { lastPrice: num0(t.last), priceChangePercent: (num0(t.changeRate) || 0) * 100, highPrice: num0(t.high), lowPrice: num0(t.low), quoteVolume: num0(t.volValue) };
+  }],
+  ['gate', async () => {
+    const t = (await fetchJson('https://api.gateio.ws/api/v4/spot/tickers?currency_pair=TRX_USDT'))[0] || {};
+    return { lastPrice: num0(t.last), priceChangePercent: num0(t.change_percentage) || 0, highPrice: num0(t.high_24h), lowPrice: num0(t.low_24h), quoteVolume: num0(t.quote_volume) };
+  }],
+  ['bybit', async () => {
+    const t = (((await fetchJson('https://api.bybit.com/v5/market/tickers?category=spot&symbol=TRXUSDT')).result || {}).list || [])[0] || {};
+    return { lastPrice: num0(t.lastPrice), priceChangePercent: (num0(t.price24hPcnt) || 0) * 100, highPrice: num0(t.highPrice24h), lowPrice: num0(t.lowPrice24h), quoteVolume: num0(t.turnover24h) };
+  }],
+  ['kraken', async () => {
+    const r = (await fetchJson('https://api.kraken.com/0/public/Ticker?pair=TRXUSD')).result || {};
+    const t = r[Object.keys(r)[0]] || {};
+    const last = num0(t.c && t.c[0]), open = num0(t.o);
+    return { lastPrice: last, priceChangePercent: open > 0 ? ((last - open) / open) * 100 : 0, highPrice: num0(t.h && t.h[1]), lowPrice: num0(t.l && t.l[1]), quoteVolume: num0(t.v && t.v[1]) * last };
+  }],
+  ['coingecko', async () => {
     const t = (await fetchJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=tron'))[0];
     return { lastPrice: num0(t && t.current_price), priceChangePercent: num0(t && t.price_change_percentage_24h) || 0, highPrice: num0(t && t.high_24h), lowPrice: num0(t && t.low_24h), quoteVolume: num0(t && t.total_volume) };
-  },
-  async () => {
+  }],
+  ['binance', async () => {
     const t = await fetchJson('https://api.binance.com/api/v3/ticker/24hr?symbol=TRXUSDT');
     return { lastPrice: num0(t.lastPrice), priceChangePercent: num0(t.priceChangePercent) || 0, highPrice: num0(t.highPrice), lowPrice: num0(t.lowPrice), quoteVolume: num0(t.quoteVolume) };
-  },
+  }],
 ];
-async function priceResponse(ctx) {
+async function priceResponse(ctx, debug = false) {
   const cache = caches.default;
   const key = new Request('https://price.internal/trx', { method: 'GET' });
-  const hit = await cache.match(key);
-  if (hit) return hit;
-  for (const get of PROVIDERS) {
+  if (!debug) { const hit = await cache.match(key); if (hit) return hit; }
+  const tried = [];
+  for (const [name, get] of PROVIDERS) {
     try {
       const p = await get();
       if (p && p.lastPrice > 0) {
-        const out = new Response(JSON.stringify(p), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=30' } });
-        ctx.waitUntil(cache.put(key, out.clone()));
+        for (const k of ['highPrice', 'lowPrice', 'quoteVolume']) if (!Number.isFinite(p[k])) p[k] = 0;
+        tried.push(name + ':ok');
+        const body = debug ? { ...p, provider: name, tried } : p;
+        const out = new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': debug ? 'no-store' : 'public, max-age=30' } });
+        if (!debug) ctx.waitUntil(cache.put(key, out.clone()));
         return out;
       }
-    } catch (_) {}
+      tried.push(name + ':empty');
+    } catch (e) { tried.push(name + ':' + String((e && e.message) || 'err').slice(0, 30)); }
   }
-  return new Response(JSON.stringify({ error: 'price_unavailable' }), { status: 502, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  return new Response(JSON.stringify({ error: 'price_unavailable', tried }), { status: 502, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
 function withCors(res, cors) {
   const h = new Headers(res.headers);
@@ -195,7 +218,7 @@ export default {
       }
 
       if (path === '/api/price' && request.method === 'GET') {
-        return withCors(await priceResponse(ctx), cors);
+        return withCors(await priceResponse(ctx, url.searchParams.get('debug') === '1'), cors);
       }
       if (path === '/api/klines' && request.method === 'GET') {
         const symbol = url.searchParams.get('symbol') || 'TRXUSDT';

@@ -51,7 +51,7 @@ console.log('worker tests OK');
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (u) => {
     u = String(u);
-    if (u.includes('okx.com')) return new Response('blocked', { status: 403 });
+    if (u.includes('okx.com') || u.includes('kucoin') || u.includes('gateio') || u.includes('bybit') || u.includes('kraken')) return new Response('blocked', { status: 403 });
     if (u.includes('coingecko')) return new Response(JSON.stringify([{ current_price: 0.28, high_24h: 0.29, low_24h: 0.27, total_volume: 123456789, price_change_percentage_24h: 1.5 }]), { status: 200 });
     return new Response('x', { status: 500 });
   };

@@ -57,6 +57,13 @@
       handleRecipientAddressChange();
     }
     try {
+      var nat = (typeof getCapacitorPlugin === 'function') ? getCapacitorPlugin('TGClipboard') : null;
+      if (nat && typeof nat.read === 'function') {
+        nat.read().then(function (r) { apply(r && r.value); }, function () { input.focus(); showToast(t('toast_paste_fail')); });
+        return;
+      }
+    } catch (_) {}
+    try {
       if (navigator.clipboard && navigator.clipboard.readText) {
         navigator.clipboard.readText().then(apply, function () { input.focus(); showToast(t('toast_paste_fail')); });
         return;
