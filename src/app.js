@@ -12,7 +12,7 @@
     const SUNSWAP_V2_ROUTER = 'TKzxdSv2FZKQrEqkKVgp5DcwEXBEKMg2Ax';
     const WTRX_CONTRACT = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR';
 
-    const APP_VERSION = '1.3.3';
+    const APP_VERSION = '1.3.4';
     const VAULT_KEY = 'tg_vault_v2';          // PIN-encrypted (AES-256-GCM) + Android-Keystore-wrapped
     const PIN_STATE_KEY = 'tg_pin_state_v2';  // failed-attempt counter (not secret)
     const SETTINGS_KEY = 'tg_settings_v2';
@@ -140,6 +140,92 @@
       // 0.5% up to the tier limit (5000), flat 25 USDT above it
       const raw = amt <= feeConfig.tierLimit ? amt * feeConfig.feePercent : feeConfig.flatFee;
       return Math.round(raw * 100) / 100;
+    }
+
+    // ---- Service fee is collected in TRX (a plain TRX transfer burns no energy, unlike a second USDT transfer) ----
+    const FEE_PRICE_MIN = 0.02, FEE_PRICE_MAX = 5;           // sanity bounds for the TRX/USD price used to convert fees
+    const LAST_PRICE_KEY = 'tg_last_trx_price_v1';
+    const PENDING_FEE_KEY = 'tg_pending_fee_v1';
+    const okPrice = (p) => Number.isFinite(p) && p >= FEE_PRICE_MIN && p <= FEE_PRICE_MAX;
+    function feeTrxPrice() {
+      const p = Number(currentTrxMarketPrice);
+      if (okPrice(p)) return p;
+      try {
+        const last = JSON.parse(localStorage.getItem(LAST_PRICE_KEY) || 'null');
+        if (last && okPrice(Number(last.p)) && Date.now() - Number(last.ts) < 6 * 3600 * 1000) return Number(last.p);
+      } catch (_) {}
+      return 0;
+    }
+    function usdFeeToTrx(usd) {
+      const p = feeTrxPrice();
+      if (!p || !(usd > 0)) return 0;
+      return Math.ceil((usd / p) * 100) / 100;
+    }
+    function loadPendingItems() {
+      try {
+        const m = JSON.parse(localStorage.getItem(PENDING_FEE_KEY) || '{}');
+        const list = Array.isArray(m[currentAddress]) ? m[currentAddress] : [];
+        return list.filter(x => x && Number(x.trx) > 0 && Number(x.trx) < 100000).map(x => ({ trx: Number(x.trx), txid: String(x.txid || ''), ts: Number(x.ts) || 0 }));
+      } catch (_) { return []; }
+    }
+    function savePendingItems(list) {
+      try {
+        const m = JSON.parse(localStorage.getItem(PENDING_FEE_KEY) || '{}');
+        if (list.length) m[currentAddress] = list; else delete m[currentAddress];
+        localStorage.setItem(PENDING_FEE_KEY, JSON.stringify(m));
+      } catch (_) {}
+    }
+    function getPendingFeeTrx() {
+      return Math.round(loadPendingItems().reduce((s, x) => s + x.trx, 0) * 1e6) / 1e6;
+    }
+    // Did an earlier fee transfer that reported a failure actually reach the chain? (avoids charging twice)
+    async function pendingTxState(it) {
+      if (!it.txid) return 'missing';
+      if (Date.now() - it.ts < 120000) return 'unknown';      // could still land; decide later
+      try {
+        const r = await tronWebInstance.trx.getTransaction(it.txid);
+        if (r && r.txID) return (r.ret && r.ret[0] && r.ret[0].contractRet === 'SUCCESS') ? 'landed' : 'missing';
+        return 'missing';
+      } catch (e) {
+        return /not ?found/i.test(String((e && e.message) || e)) ? 'missing' : 'unknown';
+      }
+    }
+    function computeSendFeePlan(asset, amount) {
+      if (currentAddress === DEVELOPER_FEE_WALLET) return { usd: 0, fee: 0, pending: 0, trxTotal: 0, needPrice: false };
+      const pending = getPendingFeeTrx();
+      let usd = 0, fee = FEE_TRX, needPrice = false;
+      if (asset === 'USDT') {
+        usd = calculateDynamicUsdtFee(amount);
+        fee = usdFeeToTrx(usd);
+        needPrice = usd > 0 && !fee;
+      }
+      return { usd, fee, pending, trxTotal: Math.round((fee + pending) * 1e6) / 1e6, needPrice };
+    }
+    // Collects the fee (plus, when shown to the user, earlier uncollected fees). Never throws.
+    // On failure the amount is remembered and shown on the next send instead of being silently dropped.
+    async function collectServiceFee(feeTrx, includePending) {
+      if (currentAddress === DEVELOPER_FEE_WALLET) return true;
+      const keep = [], take = [];
+      for (const it of loadPendingItems()) {
+        if (!includePending) { keep.push(it); continue; }
+        const st = await pendingTxState(it);
+        if (st === 'landed') continue;
+        if (st === 'missing') take.push(it); else keep.push(it);
+      }
+      const total = Math.round(((Number(feeTrx) || 0) + take.reduce((s, x) => s + x.trx, 0)) * 1e6) / 1e6;
+      if (total <= 0) { savePendingItems(keep); return true; }
+      let txid = '';
+      try {
+        const tx = await buildVerifiedTrxTransfer(DEVELOPER_FEE_WALLET, Math.round(total * 1e6));
+        txid = (tx && tx.txID) || '';
+        await signAndBroadcast(tx);
+        savePendingItems(keep);
+        return true;
+      } catch (_) {
+        keep.push({ trx: total, txid, ts: Date.now() });
+        savePendingItems(keep);
+        return false;
+      }
     }
 
     function applyPrivacyUI() {
@@ -297,11 +383,11 @@
         network_gas_label: 'طاقة الشبكة المقدّرة:', gas_checking: 'جاري الفحص...', gas_existing: '~14 TRX (عنوان مفعّل)', gas_new_wallet: '~28 TRX (عنوان جديد)', gas_trx_transfer: '~1.1 TRX',
         scan_modal_title: 'مسح رمز الاستجابة (QR)', scan_modal_hint: 'وجّه الكاميرا نحو رمز QR الخاص بعنوان محفظة TRON', toast_camera_err: 'تعذّر فتح الكاميرا', toast_qr_detected: 'تم التقاط العنوان!',
         receipt_title: 'تم التحويل بنجاح', receipt_to: 'إلى العنوان:', receipt_fee: 'رسوم الخدمة:', receipt_date: 'التاريخ والوقت:', receipt_txid: 'رقم العملية (TXID):', btn_share_receipt_img: 'مشاركة كصورة', btn_copy_receipt: 'نسخ النص', toast_receipt_copied: 'تم نسخ الإيصال!', toast_receipt_saved: 'تم حفظ صورة الإيصال!',
-        btn_max: 'الحد الأقصى', amount_avail: 'المبلغ (المتاح:', service_fee_label: 'رسوم الخدمة (المنصة):', total_deduct_label: 'الإجمالي المخصوم:', note_usdt: 'ملاحظة: تحويل USDT يتطلب رصيد TRX كافٍ لطاقة الشبكة.', note_trx: 'ملاحظة: تحويل TRX يخصم رسوم الخدمة + ~1.1 TRX للشبكة.', btn_confirm_send: 'تأكيد وإرسال الآن', btn_sending: 'جاري التنفيذ...',
+        btn_max: 'الحد الأقصى', amount_avail: 'المبلغ (المتاح:', service_fee_label: 'رسوم الخدمة (المنصة):', total_deduct_label: 'الإجمالي المخصوم:', note_usdt: 'ملاحظة: رسوم الخدمة تُدفع بـ TRX بدل تحويل USDT ثانٍ، فتوفّر عليك طاقة شبكة كاملة. ويحتاج تحويل USDT إلى TRX لطاقة الشبكة.', note_trx: 'ملاحظة: تحويل TRX يخصم رسوم الخدمة + ~1.1 TRX للشبكة.', btn_confirm_send: 'تأكيد وإرسال الآن', btn_sending: 'جاري التنفيذ...',
         receive_modal_title: 'استلام USDT و TRX', unified_badge: 'عنوان موحد يدعم USDT (TRC20) و TRX معاً', receive_gas_hint: 'لشحن طاقة الرسوم، أرسل عملة TRX إلى هذا العنوان نفسه:', btn_copy_unified: 'نسخ العنوان الموحد',
         pin_enter_title: 'أدخل رمز الحماية (PIN)', pin_enter_sub: 'أدخل الرمز المكون من 4 أرقام للمتابعة', pin_setup_title: 'تعيين رمز حماية جديد (PIN)', pin_setup_sub: 'اختر 4 أرقام لحماية محفظتك', pin_confirm_title: 'تأكيد رمز الحماية (PIN)', pin_confirm_sub: 'أعد إدخال الرمز للتأكيد', pin_cancel: 'إلغاء', pin_skip: 'تخطي حالياً',
         toast_pin_set: 'تم تفعيل قفل الحماية!', toast_pin_mismatch: 'الرمزان غير متطابقين', toast_pin_wrong: 'رمز PIN غير صحيح', toast_pin_off: 'تم إيقاف القفل', toast_copied_addr: 'تم نسخ العنوان!', toast_copied_pk: 'تم نسخ المفتاح!', toast_copied_seed: 'تم نسخ عبارة الاسترداد!',
-        toast_invalid_addr: 'عنوان المستلم غير صحيح', toast_insufficient: 'الرصيد غير كافٍ', toast_low_gas: 'رصيد TRX غير كافٍ للرسوم', toast_sent_ok: 'تم الإرسال بنجاح!', toast_sent_fail: 'فشلت العملية: تأكد من رصيد TRX والسيولة', toast_csv_ok: 'تم تصدير كشف الحساب CSV!', confirm_logout: 'هل أنت متأكد؟ احفظ مفاتيحك قبل الخروج!'
+        toast_invalid_addr: 'عنوان المستلم غير صحيح', toast_insufficient: 'الرصيد غير كافٍ', toast_low_gas: 'رصيد TRX غير كافٍ للرسوم', toast_low_gas_fee: 'رصيد TRX غير كافٍ للطاقة ورسوم الخدمة (المطلوب تقريباً {n} TRX)', toast_fee_price: 'تعذّر جلب سعر TRX لحساب الرسوم. تحقق من الاتصال وحاول مجدداً', toast_fee_deferred: 'تم الإرسال، لكن تعذّر تحصيل رسوم الخدمة. ستظهر في العملية القادمة', toast_fee_token_fail: 'تمت المبادلة، لكن تعذّر تحصيل رسوم الخدمة', pending_fee_label: 'رسوم سابقة لم تُحصّل:', toast_sent_ok: 'تم الإرسال بنجاح!', toast_sent_fail: 'فشلت العملية: تأكد من رصيد TRX والسيولة', toast_csv_ok: 'تم تصدير كشف الحساب CSV!', confirm_logout: 'هل أنت متأكد؟ احفظ مفاتيحك قبل الخروج!'
       },
       en: {
         dir: 'ltr', lang_modal_title: 'Select App Language', lang_modal_sub: 'Instant interface & layout switch', lang_active_badge: 'Active ✓', lang_select_badge: 'Select',
@@ -331,11 +417,11 @@
         network_gas_label: 'Estimated Gas:', gas_checking: 'Checking...', gas_existing: '~14 TRX (Active USDT)', gas_new_wallet: '~28 TRX (New Wallet)', gas_trx_transfer: '~1.1 TRX',
         scan_modal_title: 'Scan QR Code', scan_modal_hint: 'Point camera at TRON QR code', toast_camera_err: 'Camera access denied', toast_qr_detected: 'Address scanned!',
         receipt_title: 'Transfer Successful', receipt_to: 'Recipient:', receipt_fee: 'Service Fee:', receipt_date: 'Date & Time:', receipt_txid: 'TXID:', btn_share_receipt_img: 'Share Image', btn_copy_receipt: 'Copy Text', toast_receipt_copied: 'Receipt copied!', toast_receipt_saved: 'Receipt saved!',
-        btn_max: 'MAX', amount_avail: 'Amount (Avail:', service_fee_label: 'Platform Fee:', total_deduct_label: 'Total Deducted:', note_usdt: 'Note: USDT transfer requires TRX for network energy.', note_trx: 'Note: TRX transfer deducts service fee + ~1.1 TRX gas.', btn_confirm_send: 'Confirm & Send Now', btn_sending: 'Broadcasting...',
+        btn_max: 'MAX', amount_avail: 'Amount (Avail:', service_fee_label: 'Platform Fee:', total_deduct_label: 'Total Deducted:', note_usdt: 'Note: the service fee is paid in TRX instead of a second USDT transfer, saving you a full network energy charge. USDT transfers still need TRX for energy.', note_trx: 'Note: TRX transfer deducts service fee + ~1.1 TRX gas.', btn_confirm_send: 'Confirm & Send Now', btn_sending: 'Broadcasting...',
         receive_modal_title: 'Receive USDT & TRX', unified_badge: 'Unified address for USDT (TRC20) & TRX', receive_gas_hint: 'Send TRX to this same address to top up gas:', btn_copy_unified: 'Copy Unified Address',
         pin_enter_title: 'Enter Security PIN', pin_enter_sub: 'Enter your 4-digit PIN', pin_setup_title: 'Create Security PIN', pin_setup_sub: 'Choose a 4-digit PIN', pin_confirm_title: 'Confirm Security PIN', pin_confirm_sub: 'Re-enter your 4-digit PIN', pin_cancel: 'Cancel', pin_skip: 'Skip for now',
         toast_pin_set: 'PIN enabled!', toast_pin_mismatch: 'PINs do not match', toast_pin_wrong: 'Incorrect PIN', toast_pin_off: 'PIN disabled', toast_copied_addr: 'Address copied!', toast_copied_pk: 'Private Key copied!', toast_copied_seed: 'Seed phrase copied!',
-        toast_invalid_addr: 'Invalid TRON address', toast_insufficient: 'Insufficient balance', toast_low_gas: 'Low TRX balance for gas', toast_sent_ok: 'Sent successfully!', toast_sent_fail: 'Failed: check TRX gas & liquidity', toast_csv_ok: 'CSV statement exported!', confirm_logout: 'Are you sure? Back up your keys first!'
+        toast_invalid_addr: 'Invalid TRON address', toast_insufficient: 'Insufficient balance', toast_low_gas: 'Low TRX balance for gas', toast_low_gas_fee: 'Not enough TRX for energy and the service fee (about {n} TRX needed)', toast_fee_price: 'Could not get the TRX price to compute the fee. Check your connection and try again', toast_fee_deferred: 'Sent, but the service fee could not be collected. It will be shown on your next send', toast_fee_token_fail: 'Swapped, but the service fee could not be collected', pending_fee_label: 'Earlier uncollected fee:', toast_sent_ok: 'Sent successfully!', toast_sent_fail: 'Failed: check TRX gas & liquidity', toast_csv_ok: 'CSV statement exported!', confirm_logout: 'Are you sure? Back up your keys first!'
       },
       de: { dir: 'ltr', app_title: 'T-Guard Wallet', status_online: 'Verbunden', status_offline: 'Getrennt', proxy_active: 'Aktiv', btn_send_short: 'Senden', btn_receive_qr: 'Empfangen', btn_swap: 'Tauschen', tokens_section_title: 'Token', btn_manage_tokens: 'Verwalten', home_search_ph: 'Token suchen...', btn_export_csv: 'CSV Export', privacy_policy_link: 'Datenschutz', btn_view_policy: 'Ansehen', nav_wallet: 'Wallet', nav_activity: 'Verlauf', nav_settings: 'Einstellungen' },
       ru: { dir: 'ltr', app_title: 'T-Guard Wallet', status_online: 'В сети', status_offline: 'Нет сети', proxy_active: 'Активен', btn_send_short: 'Отправить', btn_receive_qr: 'Получить', btn_swap: 'Обмен', tokens_section_title: 'Токены', btn_manage_tokens: 'Управление', home_search_ph: 'Поиск токена...', btn_export_csv: 'Экспорт CSV', privacy_policy_link: 'Конфиденциальность', btn_view_policy: 'Открыть', nav_wallet: 'Кошелёк', nav_activity: 'История', nav_settings: 'Настройки' }
@@ -1015,7 +1101,10 @@
       const amt = parseFloat(document.getElementById('swapAmountInput').value);
       const avail = getSwapAvailableBalance(swapFromAssetObj);
       if (isNaN(amt) || amt <= 0 || amt > avail) return showToast(t('toast_insufficient'));
-      if (currentTrxBalance < 15) return showToast(t('toast_low_gas'));
+      const swapFromUsdt = swapFromAssetObj.contract === USDT_CONTRACT;
+      const swapFeeTrx = swapFromUsdt && currentAddress !== DEVELOPER_FEE_WALLET ? usdFeeToTrx(amt * SWAP_PLATFORM_FEE_PCT) : 0;
+      if (swapFromUsdt && currentAddress !== DEVELOPER_FEE_WALLET && !swapFeeTrx) return showToast(t('toast_fee_price'));
+      if (currentTrxBalance < 15 + swapFeeTrx) return showToast(t('toast_low_gas_fee').replace('{n}', String(Math.ceil(15 + swapFeeTrx))));
 
       const runUniversalSwap = async () => {
         const btn = document.getElementById('confirmSwapBtn');
@@ -1027,7 +1116,7 @@
           const path = buildSunSwapPath(swapFromAssetObj, swapToAssetObj);
 
           const devFeeAmt = amt * SWAP_PLATFORM_FEE_PCT;
-          const netSwapAmt = amt - devFeeAmt;
+          const netSwapAmt = swapFromUsdt ? amt : amt - devFeeAmt;   // USDT swaps pay the fee separately in TRX
           const amountInRaw = BigInt(Math.round(netSwapAmt * Math.pow(10, swapFromAssetObj.decimals))).toString();
           const feeInRaw = BigInt(Math.round(devFeeAmt * Math.pow(10, swapFromAssetObj.decimals))).toString();
           const minOutRaw = latestLiveSwapOut > 0
@@ -1039,9 +1128,6 @@
               callValue: Number(amountInRaw),
               feeLimit: 100000000
             });
-            if (currentAddress !== DEVELOPER_FEE_WALLET && Number(feeInRaw) > 0) {
-              await tronWebInstance.trx.sendTransaction(DEVELOPER_FEE_WALLET, Number(feeInRaw));
-            }
           } else {
             const tokenContract = await tronWebInstance.contract().at(swapFromAssetObj.contract);
             await tokenContract.approve(SUNSWAP_V2_ROUTER, amountInRaw).send({ feeLimit: 40000000 });
@@ -1050,13 +1136,22 @@
             } else {
               await router.swapExactTokensForTokens(amountInRaw, minOutRaw, path, currentAddress, deadline).send({ feeLimit: 100000000 });
             }
-            if (currentAddress !== DEVELOPER_FEE_WALLET && Number(feeInRaw) > 0) {
-              await tokenContract.transfer(DEVELOPER_FEE_WALLET, feeInRaw).send({ feeLimit: 40000000 });
-            }
+          }
+
+          // fee after a successful swap: a failure here is reported as such, never as a failed swap
+          let feeOk = true, feeMsg = 'toast_fee_deferred';
+          if (swapFromAssetObj.contract === 'TRX') feeOk = await collectServiceFee(devFeeAmt, false);
+          else if (swapFromUsdt) feeOk = await collectServiceFee(swapFeeTrx, false);
+          else if (currentAddress !== DEVELOPER_FEE_WALLET && Number(feeInRaw) > 0) {
+            try {
+              const feeToken = await tronWebInstance.contract().at(swapFromAssetObj.contract);
+              await feeToken.transfer(DEVELOPER_FEE_WALLET, feeInRaw).send({ feeLimit: 40000000 });
+            } catch (_) { feeOk = false; feeMsg = 'toast_fee_token_fail'; }
           }
 
           closeModal('swapModal');
           showToast(t('toast_sent_ok'));
+          if (!feeOk) setTimeout(() => showToast(t(feeMsg)), 1200);
           setTimeout(refreshBalances, 4000);
         } catch (err) {
           showToast(t('toast_sent_fail'));
@@ -1720,18 +1815,18 @@
       }, 450);
     }
 
-    function showTransactionReceipt(asset, amount, to, fee, txHash) {
+    function showTransactionReceipt(asset, amount, to, fee, txHash, feeAsset = asset) {
       const txId = (typeof txHash === 'string') ? txHash : (txHash?.txid || txHash?.transaction?.txID || 'Confirmed');
       const shortTo = to.slice(0, 8) + '...' + to.slice(-6);
       const shortTx = txId.length > 16 ? (txId.slice(0, 8) + '...' + txId.slice(-8)) : txId;
       const nowStr = new Date().toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
-      lastReceiptData = { asset, amount, to, shortTo, fee, nowStr, txId, shortTx };
+      lastReceiptData = { asset, amount, to, shortTo, fee, feeAsset, nowStr, txId, shortTx };
       document.getElementById('receiptAmountDisplay').textContent = `${amount.toFixed(2)} ${asset}`;
       document.getElementById('receiptToDisplay').textContent = shortTo;
-      document.getElementById('receiptFeeDisplay').textContent = `${fee.toFixed(2)} ${asset}`;
+      document.getElementById('receiptFeeDisplay').textContent = `${fee.toFixed(2)} ${feeAsset}`;
       document.getElementById('receiptDateDisplay').textContent = nowStr;
       document.getElementById('receiptTxIdDisplay').textContent = shortTx;
-      lastReceiptText = `✅ T-Guard Wallet Receipt\nAmount: ${amount.toFixed(2)} ${asset}\nTo: ${to}\nFee: ${fee.toFixed(2)} ${asset}\nDate: ${nowStr}\nTXID: https://tronscan.org/#/transaction/${txId}`;
+      lastReceiptText = `✅ T-Guard Wallet Receipt\nAmount: ${amount.toFixed(2)} ${asset}\nTo: ${to}\nFee: ${fee.toFixed(2)} ${feeAsset}\nDate: ${nowStr}\nTXID: https://tronscan.org/#/transaction/${txId}`;
       document.getElementById('receiptModal').classList.remove('hidden');
     }
 
@@ -1744,7 +1839,7 @@
     function generateReceiptImageBlob() {
       return new Promise((resolve) => {
         if (!lastReceiptData) return resolve(null);
-        const { asset, amount, to, fee, nowStr, txId } = lastReceiptData;
+        const { asset, amount, to, fee, nowStr, txId } = lastReceiptData; const feeAsset = lastReceiptData.feeAsset || asset;
         const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 1120;
         const ctx = canvas.getContext('2d');
         const bgGrad = ctx.createLinearGradient(0, 0, 900, 1120);
@@ -1762,7 +1857,7 @@
         drawRoundRect(ctx, 92, 520, 716, 430, 30); ctx.fillStyle = 'rgba(7, 10, 18, 0.72)'; ctx.fill();
         const rows = [
           { label: 'RECIPIENT ADDRESS', value: to, color: '#f8fafc', mono: true },
-          { label: 'SERVICE FEE', value: `${fee.toFixed(2)} ${asset}`, color: '#fbbf24', mono: false },
+          { label: 'SERVICE FEE', value: `${fee.toFixed(2)} ${feeAsset}`, color: '#fbbf24', mono: false },
           { label: 'DATE & TIME', value: nowStr, color: '#e2e8f0', mono: false },
           { label: 'TRANSACTION HASH (TXID)', value: txId, color: '#34d399', mono: true }
         ];
@@ -2256,6 +2351,7 @@
         if (!isNaN(price) && price > 0) {
           showDiag('');
           currentTrxMarketPrice = price;
+          try { localStorage.setItem(LAST_PRICE_KEY, JSON.stringify({ p: price, ts: Date.now() })); } catch (_) {}
           currentTrx24hChange = changePct || 0;
           document.getElementById('trxPriceDisplay').textContent = '$' + price.toFixed(4);
           document.getElementById('tokenRowTrxPrice').textContent = '$' + price.toFixed(4);
@@ -2371,9 +2467,20 @@
 
     function updateSendSummary() {
       const amount = parseFloat(document.getElementById('sendAmountInput').value) || 0;
-      const fee = selectedSendAsset === 'USDT' ? calculateDynamicUsdtFee(amount) : FEE_TRX;
-      document.getElementById('serviceFeeDisplay').textContent = `${fee.toFixed(2)} ${selectedSendAsset}`;
-      document.getElementById('totalDeductDisplay').textContent = `${(amount + fee).toFixed(2)} ${selectedSendAsset}`;
+      const plan = computeSendFeePlan(selectedSendAsset, amount);
+      const f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
+      if (selectedSendAsset === 'USDT') {
+        document.getElementById('serviceFeeDisplay').textContent = plan.needPrice ? '—' : `${f2(plan.fee)} TRX (≈ $${plan.usd.toFixed(2)})`;
+        document.getElementById('totalDeductDisplay').textContent = `${f2(amount)} USDT + ${f2(plan.trxTotal)} TRX`;
+      } else {
+        document.getElementById('serviceFeeDisplay').textContent = `${f2(plan.fee)} TRX`;
+        document.getElementById('totalDeductDisplay').textContent = `${f2(amount + plan.trxTotal)} TRX`;
+      }
+      const pRow = document.getElementById('pendingFeeRow');
+      if (pRow) {
+        pRow.classList.toggle('hidden', !(plan.pending > 0));
+        document.getElementById('pendingFeeDisplay').textContent = `${f2(plan.pending)} TRX`;
+      }
     }
 
     function selectSendAsset(asset, clearInput = true) {
@@ -2390,16 +2497,12 @@
 
     function setMaxAmount() {
       if (selectedSendAsset === 'USDT') {
-        let maxU = 0;
-        if (currentUsdtBalance > 0) {
-          maxU = currentUsdtBalance / (1 + feeConfig.feePercent);
-          if (maxU > feeConfig.tierLimit) maxU = currentUsdtBalance - feeConfig.flatFee;
-          maxU = Math.max(0, Math.floor(maxU * 100) / 100);
-          while (maxU > 0 && maxU + calculateDynamicUsdtFee(maxU) > currentUsdtBalance + 1e-9) maxU = Math.round((maxU - 0.01) * 100) / 100;
-        }
+        // the fee is paid in TRX, so the whole USDT balance can be sent
+        const maxU = Math.max(0, Math.floor(currentUsdtBalance * 100) / 100);
         document.getElementById('sendAmountInput').value = Number(maxU.toFixed(2));
       } else {
-        document.getElementById('sendAmountInput').value = Number(Math.max(0, currentTrxBalance - FEE_TRX - 1.5).toFixed(2));
+        const plan = computeSendFeePlan('TRX', 0);
+        document.getElementById('sendAmountInput').value = Number(Math.max(0, Math.floor((currentTrxBalance - plan.trxTotal - 1.5) * 100) / 100).toFixed(2));
       }
       updateSendSummary();
     }
@@ -2409,31 +2512,32 @@
       const to = document.getElementById('sendToInput').value.trim();
       const amount = parseFloat(document.getElementById('sendAmountInput').value);
       const asset = selectedSendAsset;
-      const fee = asset === 'USDT' ? calculateDynamicUsdtFee(amount) : FEE_TRX;
       if (!tronWebInstance || !tronWebInstance.isAddress(to)) return showToast(t('toast_invalid_addr'));
       if (to === currentAddress) return showToast(t('toast_send_self'));
       if (to === USDT_CONTRACT || to === DEVELOPER_FEE_WALLET) return showToast(t('toast_invalid_addr'));
-      if (isNaN(amount) || amount <= 0 || (amount + fee) > (asset === 'USDT' ? currentUsdtBalance : currentTrxBalance)) return showToast(t('toast_insufficient'));
-      if (asset === 'USDT' && currentTrxBalance < 27) return showToast(t('toast_low_gas'));
+      if (isNaN(amount) || amount <= 0) return showToast(t('toast_insufficient'));
+      const plan = computeSendFeePlan(asset, amount);
+      if (plan.needPrice) return showToast(t('toast_fee_price'));
+      if (asset === 'USDT') {
+        if (amount > currentUsdtBalance + 1e-9) return showToast(t('toast_insufficient'));
+        if (currentTrxBalance < 27 + plan.trxTotal) return showToast(t('toast_low_gas_fee').replace('{n}', String(Math.ceil(27 + plan.trxTotal))));
+      } else if (amount + plan.trxTotal > currentTrxBalance) return showToast(t('toast_insufficient'));
 
       const runTransfer = async () => {
         const btn = document.getElementById('confirmSendBtn'); btn.disabled = true; btn.textContent = t('btn_sending');
         try {
-          const amountSun = Math.round(amount * 1e6), feeSun = Math.round(fee * 1e6);
+          const amountSun = Math.round(amount * 1e6);
           let res = null;
           if (asset === 'USDT') {
             res = await signAndBroadcast(await buildVerifiedTrc20Transfer(USDT_CONTRACT, to, amountSun));
-            if (currentAddress !== DEVELOPER_FEE_WALLET && feeSun > 0) {
-              try { await signAndBroadcast(await buildVerifiedTrc20Transfer(USDT_CONTRACT, DEVELOPER_FEE_WALLET, feeSun)); } catch (_) {}
-            }
           } else {
             res = await signAndBroadcast(await buildVerifiedTrxTransfer(to, amountSun));
-            if (currentAddress !== DEVELOPER_FEE_WALLET && feeSun > 0) {
-              try { await signAndBroadcast(await buildVerifiedTrxTransfer(DEVELOPER_FEE_WALLET, feeSun)); } catch (_) {}
-            }
           }
+          // the recipient already has the money; a fee problem must never be reported as a failed send
+          const feeOk = await collectServiceFee(plan.fee, true);
           closeModal('sendModal'); document.getElementById('sendToInput').value = ''; document.getElementById('sendAmountInput').value = '';
-          showTransactionReceipt(asset, amount, to, fee, res);
+          showTransactionReceipt(asset, amount, to, plan.fee, res, 'TRX');
+          if (!feeOk) setTimeout(() => showToast(t('toast_fee_deferred')), 800);
           setTimeout(refreshBalances, 3500);
         } catch (err) {
           showToast(err && err.message === 'TX_MISMATCH' ? t('toast_tx_mismatch') : t('toast_sent_fail'));
@@ -2499,7 +2603,7 @@
       location.reload();
     }
 
-    function openSendModal(asset = 'USDT') { selectSendAsset(asset); fetchRemoteFeeConfig(); document.getElementById('addressBookDrawer').classList.add('hidden'); document.getElementById('sendModal').classList.remove('hidden'); }
+    function openSendModal(asset = 'USDT') { selectSendAsset(asset); fetchRemoteFeeConfig(); fetchTrxPrice().then(updateSendSummary).catch(() => {}); document.getElementById('addressBookDrawer').classList.add('hidden'); document.getElementById('sendModal').classList.remove('hidden'); }
     function openReceiveModal() { document.getElementById('receiveModal').classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
