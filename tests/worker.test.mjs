@@ -14,6 +14,10 @@ r = await call('/wallet/createaccount', { method: 'POST', body: '{}' }); assert.
 r = await call('/v1/blocks/x'); assert.strictEqual(r.status, 404);
 // fee config is clamped
 r = await call('/api/fee-config'); assert.strictEqual((await r.json()).feePercent, 0.01);
+// features flag: off unless explicitly "1"
+r = await call('/api/features'); assert.strictEqual((await r.json()).p2p, false);
+env.P2P_ENABLED = '1'; r = await call('/api/features'); assert.strictEqual((await r.json()).p2p, true);
+env.P2P_ENABLED = '0'; r = await call('/api/features'); assert.strictEqual((await r.json()).p2p, false); delete env.P2P_ENABLED;
 // klines param validation
 r = await call('/api/klines?symbol=EVIL&interval=1h'); assert.strictEqual(r.status, 400);
 // registration: real signature OK, wrong signer / stale rejected

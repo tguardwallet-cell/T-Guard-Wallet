@@ -15,7 +15,7 @@ fs.mkdirSync(path.join(www, 'fonts', 'files'), { recursive: true });
 // app files
 fs.copyFileSync(must(path.join(root, 'index.html')), path.join(www, 'index.html'));
 fs.copyFileSync(must(path.join(root, 'privacy.html')), path.join(www, 'privacy.html'));
-for (const f of ['app.js', 'vault.js', 'extras.js', 'features.js']) fs.copyFileSync(must(path.join(root, 'src', f)), path.join(www, f));
+for (const f of ['app.js', 'vault.js', 'extras.js', 'features.js', 'p2p.js']) fs.copyFileSync(must(path.join(root, 'src', f)), path.join(www, f));
 
 // vendored libraries (pinned by package.json / lockfile)
 const vend = {

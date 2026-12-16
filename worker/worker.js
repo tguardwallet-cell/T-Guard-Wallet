@@ -211,6 +211,9 @@ export default {
         }, 200, cors, { 'Cache-Control': 'public, max-age=60' });
       }
 
+      if (path === '/api/features' && request.method === 'GET') {
+        return json({ p2p: String(env.P2P_ENABLED == null ? '0' : env.P2P_ENABLED).trim() === '1' }, 200, cors, { 'Cache-Control': 'public, max-age=60' });
+      }
       if (path === '/api/featured-tokens' && request.method === 'GET') {
         let list = [];
         try { list = JSON.parse(env.FEATURED_TOKENS || '[]'); } catch (_) {}
