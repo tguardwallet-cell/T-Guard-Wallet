@@ -12,7 +12,7 @@
     const SUNSWAP_V2_ROUTER = 'TKzxdSv2FZKQrEqkKVgp5DcwEXBEKMg2Ax';
     const WTRX_CONTRACT = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR';
 
-    const APP_VERSION = '1.3.6';
+    const APP_VERSION = '1.3.7';
     const VAULT_KEY = 'tg_vault_v2';          // PIN-encrypted (AES-256-GCM) + Android-Keystore-wrapped
     const PIN_STATE_KEY = 'tg_pin_state_v2';  // failed-attempt counter (not secret)
     const SETTINGS_KEY = 'tg_settings_v2';
@@ -568,6 +568,7 @@
       if (!c || c.type !== 'TransferContract' || !v) throw new Error('TX_MISMATCH');
       if (String(v.to_address).toLowerCase() !== _hex41(to) || String(v.owner_address).toLowerCase() !== _hex41(currentAddress) || Number(v.amount) !== sun) throw new Error('TX_MISMATCH');
       await assertTxIntegrity(tx);
+      TX_INTENTS.set(tx, { kind: 'trx', to, amount: String(sun) });
       return tx;
     }
     async function buildVerifiedTrc20Transfer(contract, to, sun) {
@@ -581,9 +582,40 @@
       if (String(v.contract_address).toLowerCase() !== _hex41(contract) || String(v.owner_address).toLowerCase() !== _hex41(currentAddress)
           || String(v.data || '').toLowerCase() !== expected || Number(v.call_value || 0) !== 0) throw new Error('TX_MISMATCH');
       await assertTxIntegrity(tx);
+      TX_INTENTS.set(tx, { kind: 'trc20', to, contract, amount: String(sun) });
       return tx;
     }
+    // what the user approved for each built tx (never serialised into the tx itself)
+    const TX_INTENTS = new WeakMap();
+    const NATIVE_SIGN_KEY = 'tg_native_sign_v1';
+    function recordNativeSign(kind, detail) {
+      try {
+        const st = JSON.parse(localStorage.getItem(NATIVE_SIGN_KEY) || '{}');
+        st[kind] = (Number(st[kind]) || 0) + 1; st.last = kind; st.detail = String(detail || '').slice(0, 40); st.ts = Date.now();
+        localStorage.setItem(NATIVE_SIGN_KEY, JSON.stringify(st));
+      } catch (_) {}
+    }
+    // Wallet Core phase 2: the native engine re-reads the raw bytes and signs only what the user approved.
+    // Returns the native signature, or '' when the engine is unavailable. Throws TX_MISMATCH when the engine
+    // finds that the transaction does not say what the user approved.
+    async function nativeSignTron(tx) {
+      const intent = TX_INTENTS.get(tx), plug = getCapacitorPlugin('TGWalletCore');
+      if (!intent || !plug || !currentPrivateKey) return '';
+      try {
+        const r = await plug.signTron({ kind: intent.kind, rawDataHex: tx.raw_data_hex, txID: tx.txID, to: intent.to,
+          contract: intent.contract || '', amount: intent.amount, privateKey: currentPrivateKey });
+        return /^[0-9a-f]{130}$/i.test(String(r && r.signature)) ? String(r.signature).toLowerCase() : '';
+      } catch (e) {
+        const m = String((e && e.message) || e);
+        if (/^rejected:(txid_mismatch|owner_mismatch|to_mismatch|amount_mismatch|contract_mismatch|kind_mismatch|not_transfer|call_value|fee_limit|contract_count|data_len|data_pad)$/.test(m)) {
+          recordNativeSign('blocked', m); throw new Error('TX_MISMATCH');
+        }
+        recordNativeSign('fallback', m); return '';   // engine missing or an unknown tx layout: keep the proven path
+      }
+    }
+    const _rsv = h => { h = String(h || '').toLowerCase().replace(/^0x/, ''); let v = parseInt(h.slice(128, 130), 16); if (v >= 27) v -= 27; return h.slice(0, 128) + v; };
     async function signAndBroadcast(tx) {
+      const nativeSig = await nativeSignTron(tx);
       let signed;
       try { signed = await tronWebInstance.trx.sign(tx); }
       catch (e) {
@@ -592,6 +624,11 @@
         const u = window.ethers.utils;
         const sg = new u.SigningKey('0x' + currentPrivateKey).signDigest('0x' + tx.txID);
         signed = Object.assign({}, tx, { signature: [u.hexlify(u.concat([sg.r, sg.s, [sg.recoveryParam]])).slice(2)] });
+      }
+      if (nativeSig) {
+        const jsSig = signed && signed.signature && signed.signature[0];
+        if (jsSig && _rsv(jsSig) === _rsv(nativeSig)) { signed = Object.assign({}, signed, { signature: [nativeSig] }); recordNativeSign('match'); }
+        else recordNativeSign('diff', _rsv(jsSig).slice(-6) + '/' + _rsv(nativeSig).slice(-6));   // keep the proven JS signature
       }
       const res = await tronWebInstance.trx.sendRawTransaction(signed);
       if (!res || !res.result) throw new Error('BROADCAST_FAIL');

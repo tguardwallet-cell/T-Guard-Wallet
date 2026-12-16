@@ -56,6 +56,16 @@ if 'androidx.biometric:biometric' not in b:
     if n != 1: sys.exit('build.gradle: dependencies block not found')
 # --- Trust Wallet Core (native C++/Rust engine), from GitHub Packages (needs a read token: GPR_USER / GPR_TOKEN) ---
 WALLET_CORE_VERSION = '4.6.0'
+# real phones only (ARM): drops the x86 emulator copies of the native libraries, roughly halving the APK
+if 'abiFilters' not in b:
+    b += '''
+
+android {
+    defaultConfig {
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+    }
+}
+'''
 if 'com.trustwallet:wallet-core' not in b:
     b, n = re.subn(r'(\ndependencies\s*\{)', r'\1\n    implementation "com.trustwallet:wallet-core:%s"' % WALLET_CORE_VERSION, b, count=1)
     if n != 1: sys.exit('build.gradle: dependencies block not found (wallet-core)')
