@@ -20,7 +20,7 @@ import wallet.core.jni.PrivateKey;
 public class TGWalletCore extends Plugin {
     private static Boolean loaded = null;
 
-    private static synchronized boolean load() {
+    private static synchronized boolean loadEngine() {
         if (loaded == null) {
             try { System.loadLibrary("TrustWalletCore"); loaded = true; }
             catch (Throwable t) { loaded = false; }
@@ -31,14 +31,14 @@ public class TGWalletCore extends Plugin {
     @PluginMethod
     public void info(PluginCall call) {
         JSObject o = new JSObject();
-        o.put("loaded", load());
+        o.put("loaded", loadEngine());
         o.put("engine", "Trust Wallet Core");
         call.resolve(o);
     }
 
     @PluginMethod
     public void tronAddress(PluginCall call) {
-        if (!load()) { call.reject("not_loaded"); return; }
+        if (!loadEngine()) { call.reject("not_loaded"); return; }
         String mnemonic = call.getString("mnemonic");
         String key = call.getString("privateKey");
         try {
