@@ -50,12 +50,16 @@ android {
     }
 }
 '''
+# --- androidx.biometric (fingerprint unlock plugin) ---
+if 'androidx.biometric:biometric' not in b:
+    b, n = re.subn(r'(\ndependencies\s*\{)', r'\1\n    implementation "androidx.biometric:biometric:1.1.0"', b, count=1)
+    if n != 1: sys.exit('build.gradle: dependencies block not found')
 wr(bp, b)
 
 # --- Java sources ---
 jd = f'{A}/app/src/main/java/' + PKG.replace('.', '/')
 os.makedirs(jd, exist_ok=True)
-for f in ('MainActivity.java', 'TGKeystore.java', 'TGClipboard.java'):
+for f in ('MainActivity.java', 'TGKeystore.java', 'TGClipboard.java', 'TGBiometric.java'):
     shutil.copy(f'android-src/{f}', f'{jd}/{f}')
 # TEST BUILD ONLY (manual workflow sets this): allow screenshots. Never set for release/Play builds.
 if os.environ.get('ALLOW_SCREENSHOTS') == '1':

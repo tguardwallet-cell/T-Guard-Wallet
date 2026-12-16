@@ -350,7 +350,11 @@
       </div>
     </div>
 
-    <div class="pb-2">
+    <div class="pb-2 flex justify-center">
+      <button id="pinBioBtn" data-click="bioUnlockNow()" class="hidden flex items-center gap-2 px-5 py-3 rounded-2xl glass-card border border-emerald-500/30 text-emerald-300 text-xs font-extrabold active:scale-95 transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
+        <span data-i18n="pin_use_bio">استخدم البصمة</span>
+      </button>
     </div>
   </div>
 
@@ -672,6 +676,14 @@
             <button id="hideOnStartToggle" data-click="toggleHideOnStart()" class="w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 bg-slate-800 border border-white/10" aria-label="toggle"><span class="block w-5 h-5 rounded-full bg-white transition-transform"></span></button>
           </div>
 
+          <div id="bioRow" class="hidden flex items-center justify-between py-2 border-b border-white/5 text-xs gap-3">
+            <div>
+              <span data-i18n="set_bio_label" class="text-slate-300 font-semibold block">الفتح بالبصمة</span>
+              <span data-i18n="set_bio_hint" class="text-[11px] text-slate-500">استخدم بصمتك بدل إدخال الرمز</span>
+            </div>
+            <button id="bioToggle" data-click="toggleBiometric()" class="w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 bg-slate-800 border border-white/10" aria-label="toggle"><span class="block w-5 h-5 rounded-full bg-white transition-transform"></span></button>
+          </div>
+
         </div>
 
         <div class="glass-card rounded-3xl p-5 space-y-3">
@@ -987,6 +999,7 @@
   <script src="app.js"></script>
   <script src="extras.js"></script>
   <script src="features.js"></script>
+  <script src="bio.js"></script>
   <script src="p2p.js"></script>
 </body>
 </html>

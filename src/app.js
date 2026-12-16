@@ -12,7 +12,7 @@
     const SUNSWAP_V2_ROUTER = 'TKzxdSv2FZKQrEqkKVgp5DcwEXBEKMg2Ax';
     const WTRX_CONTRACT = 'TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR';
 
-    const APP_VERSION = '1.3.4';
+    const APP_VERSION = '1.3.5';
     const VAULT_KEY = 'tg_vault_v2';          // PIN-encrypted (AES-256-GCM) + Android-Keystore-wrapped
     const PIN_STATE_KEY = 'tg_pin_state_v2';  // failed-attempt counter (not secret)
     const SETTINGS_KEY = 'tg_settings_v2';
