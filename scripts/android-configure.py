@@ -54,12 +54,35 @@ android {
 if 'androidx.biometric:biometric' not in b:
     b, n = re.subn(r'(\ndependencies\s*\{)', r'\1\n    implementation "androidx.biometric:biometric:1.1.0"', b, count=1)
     if n != 1: sys.exit('build.gradle: dependencies block not found')
+# --- Trust Wallet Core (native C++/Rust engine), from GitHub Packages (needs a read token: GPR_USER / GPR_TOKEN) ---
+WALLET_CORE_VERSION = '4.6.0'
+if 'com.trustwallet:wallet-core' not in b:
+    b, n = re.subn(r'(\ndependencies\s*\{)', r'\1\n    implementation "com.trustwallet:wallet-core:%s"' % WALLET_CORE_VERSION, b, count=1)
+    if n != 1: sys.exit('build.gradle: dependencies block not found (wallet-core)')
 wr(bp, b)
+WC_REPO = '''
+        maven {
+            url = uri("https://maven.pkg.github.com/trustwallet/wallet-core")
+            credentials {
+                username = System.getenv("GPR_USER") ?: "token"
+                password = System.getenv("GPR_TOKEN")
+            }
+            content { includeGroup "com.trustwallet" }
+        }'''
+done = False
+for gp, pat in ((f'{A}/settings.gradle', r'(dependencyResolutionManagement\s*\{[^{}]*repositories\s*\{)'),
+                (f'{A}/build.gradle', r'(allprojects\s*\{\s*repositories\s*\{)')):
+    if not os.path.exists(gp): continue
+    g = rd(gp)
+    if 'maven.pkg.github.com/trustwallet' in g: done = True; break
+    g, n = re.subn(pat, lambda m: m.group(1) + WC_REPO, g, count=1)
+    if n == 1: wr(gp, g); done = True; print('wallet-core repo added to', gp); break
+if not done: sys.exit('could not add the wallet-core maven repository (no allprojects/dependencyResolutionManagement repositories block)')
 
 # --- Java sources ---
 jd = f'{A}/app/src/main/java/' + PKG.replace('.', '/')
 os.makedirs(jd, exist_ok=True)
-for f in ('MainActivity.java', 'TGKeystore.java', 'TGClipboard.java', 'TGBiometric.java'):
+for f in ('MainActivity.java', 'TGKeystore.java', 'TGClipboard.java', 'TGBiometric.java', 'TGWalletCore.java'):
     shutil.copy(f'android-src/{f}', f'{jd}/{f}')
 # TEST BUILD ONLY (manual workflow sets this): allow screenshots. Never set for release/Play builds.
 if os.environ.get('ALLOW_SCREENSHOTS') == '1':

@@ -10,7 +10,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(TGKeystore.class);
         registerPlugin(TGClipboard.class);
-        registerPlugin(TGBiometric.class);   // must run before super.onCreate
+        registerPlugin(TGBiometric.class);
+        registerPlugin(TGWalletCore.class);   // must run before super.onCreate
         super.onCreate(savedInstanceState);
         // Block screenshots / screen recording / recent-apps thumbnails of the wallet.
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);

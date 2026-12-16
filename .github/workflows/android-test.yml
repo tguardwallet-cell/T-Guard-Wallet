@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   build:
@@ -58,6 +59,9 @@ jobs:
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASS: ${{ secrets.KEY_PASS }}
+          GPR_USER: ${{ github.actor }}
+          # Trust Wallet Core is downloaded from GitHub Packages; a GPR_TOKEN secret (read:packages) overrides the default token
+          GPR_TOKEN: ${{ secrets.GPR_TOKEN || github.token }}
         run: cd android && ./gradlew bundleRelease assembleRelease --no-daemon
 
       - name: Show signing certificate fingerprint (public)
