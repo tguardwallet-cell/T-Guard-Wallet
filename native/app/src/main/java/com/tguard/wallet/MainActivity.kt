@@ -35,6 +35,11 @@ class MainActivity : FragmentActivity() {
                         Route.Unlock -> UnlockScreen(model)
                         Route.PinForBio -> PinForBioScreen(model)
                         Route.Home -> HomeScreen(model)
+                        Route.Receive -> ReceiveScreen(model)
+                        Route.Send -> SendScreen(model)
+                        Route.Review -> ReviewScreen(model)
+                        Route.AuthSend -> AuthSendScreen(model)
+                        Route.Result -> ResultScreen(model)
                     }
                 }
             }

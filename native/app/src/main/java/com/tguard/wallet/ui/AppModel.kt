@@ -6,11 +6,16 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.tguard.wallet.core.*
+import android.content.Context as Ctx
+import androidx.compose.runtime.mutableStateListOf
+import java.math.BigDecimal
+import java.math.BigInteger
 import java.util.UUID
 
-enum class Route { Welcome, ShowWords, VerifyWords, Import, SetPin, Unlock, Home, PinForBio }
+enum class Route { Welcome, ShowWords, VerifyWords, Import, SetPin, Unlock, Home, PinForBio, Receive, Send, Review, AuthSend, Result }
 
 class AppModel(ctx: Context) {
+    private val app: Ctx = ctx.applicationContext
     val vault = Vault(ctx.applicationContext)
     val bio = BioLock(ctx.applicationContext)
     val engineOk = Engine.load()
@@ -101,7 +106,152 @@ class AppModel(ctx: Context) {
         } finally { busy = false; pinReset++ }
     }
 
-    fun lock() { vault.lock(); data = null; message = null; offerBio = false; pinReset++; if (vault.exists()) route = Route.Unlock }
+    fun lock() { vault.lock(); data = null; account = null; review = null; result = null; message = null; offerBio = false; pinReset++; if (vault.exists()) route = Route.Unlock }
 
-    fun wipe() { bio.disable(); bioOn = false; vault.wipe(); data = null; message = null; route = Route.Welcome }
+    fun wipe() { bio.disable(); bioOn = false; account = null; vault.wipe(); data = null; message = null; route = Route.Welcome }
+
+    // ================================================================ phase 2: balances, receive, send
+    var account by mutableStateOf<Tron.Account?>(null)
+    var price by mutableStateOf<Tron.Price?>(null)
+    var refreshing by mutableStateOf(false)
+    var netError by mutableStateOf(false)
+
+    suspend fun refresh() {
+        val w = active ?: return
+        refreshing = true
+        try {
+            account = Tron.account(w.address); netError = false
+        } catch (_: Exception) { netError = true }
+        price = Tron.price() ?: price
+        Fees.loadConfig()
+        refreshing = false
+    }
+
+    fun trxBalance(): BigDecimal = Tron.sunToTrx(account?.trxSun ?: 0)
+    fun usdtBalance(): BigDecimal = Tron.rawToUsdt(account?.usdtRaw ?: BigInteger.ZERO)
+
+    // ---- send form
+    var sendUsdt by mutableStateOf(true)
+    var sendTo by mutableStateOf("")
+    var sendAmount by mutableStateOf("")
+    var sendError by mutableStateOf<String?>(null)
+
+    data class Review(
+        val usdt: Boolean, val to: String, val amount: BigDecimal, val raw: BigInteger,
+        val serviceTrx: Double, val serviceUsd: Double, val pendingTrx: Double,
+        val est: Tron.Estimate, val trxNeededSun: Long, val trxHaveSun: Long,
+        val newRecipient: Boolean, val firstSend: Boolean
+    ) { val enoughTrx get() = trxHaveSun >= trxNeededSun }
+    var review by mutableStateOf<Review?>(null)
+
+    data class SendResult(val ok: Boolean, val txid: String, val message: String, val feeDeferred: Boolean)
+    var result by mutableStateOf<SendResult?>(null)
+
+    private fun kprefs() = app.getSharedPreferences("tg_known_v1", Ctx.MODE_PRIVATE)
+    private fun known(addr: String) = kprefs().getStringSet(addr, emptySet()) ?: emptySet()
+
+    fun openSend(usdt: Boolean) { sendUsdt = usdt; sendError = null; sendAmount = ""; route = Route.Send }
+
+    fun setMax() {
+        sendAmount = if (sendUsdt) usdtBalance().stripTrailingZeros().toPlainString()
+        else (trxBalance() - BigDecimal.valueOf(Fees.TRX_SEND_FEE + Fees.pendingTotal(app, active?.address ?: "") + 1.5))
+            .max(BigDecimal.ZERO).setScale(2, java.math.RoundingMode.DOWN).toPlainString()
+    }
+
+    /** Validates the form, asks the network for the real cost and opens the review screen. */
+    suspend fun prepareReview() {
+        val w = active ?: return
+        sendError = null; busy = true
+        try {
+            val to = sendTo.trim()
+            if (!Tron.isValid(to)) { sendError = t("err_addr"); return }
+            if (to == w.address) { sendError = t("err_self"); return }
+            if (to == Tron.USDT || to == Tron.FEE_WALLET) { sendError = t("err_addr"); return }
+            val amt = sendAmount.trim().replace(',', '.').toBigDecimalOrNull()
+            if (amt == null || amt.signum() <= 0 || amt.scale() > 6) { sendError = t("err_amount"); return }
+            refresh()
+            val acct = account ?: run { sendError = t("err_network"); return }
+            val pending = Fees.pendingTotal(app, w.address)
+            val exempt = w.address == Tron.FEE_WALLET
+            val raw: BigInteger; val serviceUsd: Double; val serviceTrx: Double
+            if (sendUsdt) {
+                raw = Tron.usdtToRaw(amt)
+                if (raw > acct.usdtRaw) { sendError = t("err_balance"); return }
+                serviceUsd = if (exempt) 0.0 else Fees.usdtFeeUsd(amt.toDouble())
+                serviceTrx = Fees.usdToTrx(serviceUsd, price?.usd)
+                if (serviceUsd > 0 && serviceTrx <= 0) { sendError = t("err_price"); return }
+            } else {
+                raw = BigInteger.valueOf(Tron.trxToSun(amt))
+                serviceTrx = if (exempt) 0.0 else Fees.TRX_SEND_FEE
+                serviceUsd = serviceTrx * (price?.usd ?: 0.0)
+            }
+            val feeTransfers = if (serviceTrx + pending > 0) 1 else 0
+            val est = Tron.estimate(sendUsdt, w.address, to, raw, feeTransfers)
+            val feeSun = Tron.trxToSun(BigDecimal.valueOf(serviceTrx + pending))
+            val needed = est.totalSun + feeSun + (if (sendUsdt) 0L else raw.toLong())
+            review = Review(sendUsdt, to, amt, raw, serviceTrx, serviceUsd, pending, est, needed, acct.trxSun,
+                newRecipient = to !in known(w.address), firstSend = !kprefs().getBoolean("first_done", false))
+            route = Route.Review
+        } catch (_: Exception) {
+            sendError = t("err_network")
+        } finally { busy = false }
+    }
+
+    /** PIN re-check before a send (the vault is already open, this only proves the user is present). */
+    suspend fun verifyPin(pin: String): Boolean {
+        busy = true; message = null
+        try {
+            return when (val r = vault.open(pin)) {
+                is Vault.Result.Ok -> true
+                is Vault.Result.WrongPin -> { message = t("pin_wrong"); false }
+                is Vault.Result.Locked -> { message = t("pin_locked").replace("{s}", r.seconds.toString()); false }
+                is Vault.Result.Broken -> { message = t("vault_broken"); false }
+            }
+        } finally { busy = false; pinReset++ }
+    }
+
+    fun confirmReview() { message = null; pinReset++; route = Route.AuthSend }
+
+    /** Called after the PIN / fingerprint check on the AuthSend screen. */
+    suspend fun executeSend() {
+        val w = active ?: return; val r = review ?: return
+        busy = true
+        try {
+            val txid = try {
+                if (r.usdt) Tron.sendUsdt(w, r.to, r.raw) else Tron.sendTrx(w, r.to, r.raw.toLong())
+            } catch (e: Exception) {
+                result = SendResult(false, (e as? Tron.SendException)?.txid ?: "", e.message ?: "error", false)
+                route = Route.Result; return
+            }
+            // the recipient already has the money: a fee problem is never reported as a failed send
+            val feeOk = collectFee(w, r.serviceTrx)
+            kprefs().edit().putStringSet(w.address, known(w.address) + r.to).putBoolean("first_done", true).apply()
+            result = SendResult(true, txid, "", !feeOk)
+            sendTo = ""; sendAmount = ""; review = null
+            route = Route.Result
+        } finally { busy = false }
+    }
+
+    /** Collects the fee plus earlier uncollected fees; never throws; remembers what failed. */
+    private suspend fun collectFee(w: StoredWallet, feeTrx: Double): Boolean {
+        if (w.address == Tron.FEE_WALLET) return true
+        val keep = mutableListOf<Fees.Pending>(); var take = 0.0
+        for (p in Fees.pending(app, w.address)) {
+            if (System.currentTimeMillis() - p.ts < 120_000) { keep += p; continue }   // could still land: decide later
+            when (if (p.txid.isEmpty()) false else Tron.txLanded(p.txid)) {
+                true -> {}                       // it did reach the chain: do not charge twice
+                false -> take += p.trx
+                null -> keep += p
+            }
+        }
+        val total = Math.round((feeTrx + take) * 1e6) / 1e6
+        if (total <= 0) { Fees.savePending(app, w.address, keep); return true }
+        return try {
+            Tron.sendTrx(w, Tron.FEE_WALLET, Tron.trxToSun(BigDecimal.valueOf(total)))
+            Fees.savePending(app, w.address, keep); true
+        } catch (e: Exception) {
+            Fees.savePending(app, w.address, keep + Fees.Pending(total, (e as? Tron.SendException)?.txid ?: "", System.currentTimeMillis()))
+            false
+        }
+    }
 }

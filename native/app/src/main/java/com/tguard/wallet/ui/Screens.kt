@@ -179,7 +179,7 @@ fun SetPinScreen(m: AppModel) {
     }
 }
 
-private fun FragmentActivityOf(ctx: android.content.Context): FragmentActivity? {
+fun FragmentActivityOf(ctx: android.content.Context): FragmentActivity? {
     var c = ctx
     while (c is android.content.ContextWrapper) { if (c is FragmentActivity) return c; c = c.baseContext }
     return null
@@ -226,80 +226,8 @@ fun PinForBioScreen(m: AppModel) {
     }
 }
 
-// ---------------------------------------------------------------- Home (phase 1)
 @Composable
-fun HomeScreen(m: AppModel) {
-    val w = m.active ?: return
-    val clip = LocalClipboardManager.current
-    val act = FragmentActivityOf(LocalContext.current)
-    var copied by remember { mutableStateOf(false) }
-    var askWipe by remember { mutableStateOf(false) }
-    val backedUp = m.data?.backupConfirmed?.contains(w.id) == true
-
-    Screen {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Logo(44)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text("T-Guard Wallet", color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                Text(w.name, color = C.emeraldSoft, fontSize = 13.sp)
-            }
-            IconButton(onClick = { m.lock() }) { Icon(Icons.Filled.Lock, t("lock"), tint = C.muted) }
-        }
-        Spacer(Modifier.height(18.dp))
-        Card {
-            Text(t("home_address"), color = C.muted, fontSize = 13.sp)
-            Spacer(Modifier.height(8.dp))
-            CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
-                Text(w.address, color = C.text, fontFamily = FontFamily.Monospace, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
-            }
-            Spacer(Modifier.height(12.dp))
-            SecondaryButton(if (copied) t("copied") else t("copy")) { clip.setText(AnnotatedString(w.address)); copied = true }
-        }
-        Spacer(Modifier.height(12.dp))
-        Card {
-            StatusLine(m.engineOk, if (m.engineOk) t("engine_ok") else t("engine_missing"))
-            StatusLine(backedUp, if (backedUp) t("backup_ok") else t("backup_warn"))
-        }
-        Spacer(Modifier.height(12.dp))
-        Warning(t("phase_note"), C.emeraldSoft)
-        Spacer(Modifier.height(18.dp))
-        Text(t("settings"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-        Spacer(Modifier.height(10.dp))
-        Card {
-            if (m.bio.available() || m.bioOn) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(t("bio_setting"), color = C.text, modifier = Modifier.weight(1f))
-                    Switch(m.bioOn, onCheckedChange = { on ->
-                        if (on) { m.message = null; m.pinReset++; m.route = Route.PinForBio } else { m.bio.disable(); m.bioOn = false }
-                    }, colors = SwitchDefaults.colors(checkedTrackColor = C.emerald))
-                }
-                HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 10.dp))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(t("language"), color = C.text, modifier = Modifier.weight(1f)); LangSwitch()
-            }
-            HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 10.dp))
-            Text(t("wipe"), color = C.danger, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().clickable { askWipe = true }.padding(vertical = 8.dp))
-        }
-    }
-
-    if (m.offerBio && act != null) {
-        AlertDialog(onDismissRequest = { m.offerBio = false },
-            title = { Text(t("bio_offer_title")) }, text = { Text(t("bio_offer")) },
-            confirmButton = { TextButton({ m.offerBio = false; m.pinReset++; m.route = Route.PinForBio }) { Text(t("bio_yes")) } },
-            dismissButton = { TextButton({ m.offerBio = false }) { Text(t("bio_no")) } })
-    }
-    if (askWipe) {
-        AlertDialog(onDismissRequest = { askWipe = false },
-            title = { Text(t("wipe")) }, text = { Text(t("wipe_confirm")) },
-            confirmButton = { TextButton({ askWipe = false; m.wipe() }) { Text(t("wipe_yes"), color = C.danger) } },
-            dismissButton = { TextButton({ askWipe = false }) { Text(t("cancel")) } })
-    }
-}
-
-@Composable
-private fun StatusLine(ok: Boolean, text: String) {
+fun StatusLine(ok: Boolean, text: String) {
     Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(20.dp).clip(CircleShape).background(if (ok) C.emerald.copy(alpha = 0.2f) else C.gold.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
             Text(if (ok) "✓" else "!", color = if (ok) C.emerald else C.gold, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
