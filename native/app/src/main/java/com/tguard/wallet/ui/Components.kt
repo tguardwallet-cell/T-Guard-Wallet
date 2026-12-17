@@ -145,7 +145,7 @@ data class Choice<T>(val value: T, val title: String, val badge: String? = null,
 fun <T> ChoiceSheet(title: String, choices: List<Choice<T>>, selected: T, icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
                     onPick: (T) -> Unit, onClose: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onClose, containerColor = C.card,
-        dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 6.dp).size(42.dp, 4.dp).clip(CircleShape).background(C.gold.copy(alpha = 0.45f))) }) {
+        dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 6.dp).size(42.dp, 4.dp).clip(CircleShape).background(C.gold.copy(alpha = 0.45f))) }) { SheetWindowFix();
         Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 26.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) {
@@ -192,5 +192,21 @@ fun BrandChip(text: String, icon: androidx.compose.ui.graphics.vector.ImageVecto
         if (icon != null) { Icon(icon, null, tint = C.gold, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp)) }
         Text(text, color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
         Icon(androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown, null, tint = C.gold, modifier = Modifier.size(16.dp))
+    }
+}
+
+/** Bottom sheets live in their own window: keep its navigation bar dark (no white contrast scrim on 3-button navigation). */
+@Composable
+fun SheetWindowFix() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    SideEffect {
+        var w: android.view.Window? = (view as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        var p = view.parent
+        while (w == null && p != null) { w = (p as? androidx.compose.ui.window.DialogWindowProvider)?.window; p = p.parent }
+        w?.let { w ->
+            if (android.os.Build.VERSION.SDK_INT >= 29) w.isNavigationBarContrastEnforced = false
+            @Suppress("DEPRECATION") w.navigationBarColor = android.graphics.Color.parseColor("#0F172A")
+            androidx.core.view.WindowCompat.getInsetsController(w, view).isAppearanceLightNavigationBars = false
+        }
     }
 }

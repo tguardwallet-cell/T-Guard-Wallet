@@ -5,6 +5,16 @@ object I18n5 {
     fun get(lang: String, k: String): String? = (when (lang) { "ar" -> AR; "ru" -> RU; "de" -> DE; else -> EN })[k] ?: EN[k]
 
     private val AR = mapOf(
+        "addr_short" to "العنوان ناقص: عنوان TRON يتكون من 34 حرفاً ويبدأ بـ T", "addr_bad" to "العنوان غير صالح: يوجد حرف خاطئ فيه", "addr_contract" to "هذا عنوان عقد وليس محفظة، لا ترسل إليه",
+        "addr_ok" to "عنوان TRON صالح", "addr_ok_contact" to "عنوان صالح · {n}",
+        "fee_tg" to "رسوم T-Guard", "fee_pending_live" to "+ رسوم سابقة لم تُحصّل: {n} TRX", "fee_net_note" to "رسوم الشبكة تُحسب بدقة في شاشة المراجعة",
+        "shots_block" to "منع لقطات الشاشة", "shots_block_hint" to "شاشات عبارة الاسترداد والمفتاح الخاص ممنوعة دائماً، حتى عند إيقاف هذا الخيار",
+        "shots_auth" to "أدخل رمز PIN للسماح بلقطات الشاشة", "shots_on_ok" to "تم تفعيل منع لقطات الشاشة", "shots_off_ok" to "أصبحت لقطات الشاشة مسموحة (إلا في شاشات المفاتيح)",
+        "shots_off_title" to "السماح بلقطات الشاشة؟", "shots_off_msg" to "قد تكشف لقطات الشاشة أرصدتك وعناوينك وسجل عملياتك، وقد تقرأها تطبيقات أخرى على جهازك. ستبقى شاشات عبارة الاسترداد والمفتاح الخاص محمية دائماً.",
+        "chk_shots_on" to "لقطات الشاشة ممنوعة", "chk_shots_off" to "لقطات الشاشة مسموحة (شاشات المفاتيح محمية دائماً)",
+        "change_pin_hint" to "رمز من 6 أرقام يحمي دخولك وعملياتك",
+        "rc_title" to "إيصال عملية", "rc_share" to "مشاركة الإيصال", "rc_share_btn" to "مشاركة", "rc_footer" to "محفظة غير وصائية على شبكة TRON",
+        "rc_verify" to "امسح الرمز للتحقق من العملية على Tronscan", "rc_fail" to "تعذّر إنشاء صورة الإيصال",
         "phase_note" to "نسخة المعاينة (Kotlin) - المرحلة 5.",
         "checking" to "جارٍ الفحص…", "free" to "مجاناً",
         "help_row" to "المساعدة والدعم", "help_row_hint" to "أسئلة شائعة وطريقة التواصل معنا",
@@ -57,6 +67,16 @@ object I18n5 {
     )
 
     private val EN = mapOf(
+        "addr_short" to "Address incomplete: a TRON address has 34 characters and starts with T", "addr_bad" to "Invalid address: a character is wrong", "addr_contract" to "This is a contract, not a wallet. Do not send to it",
+        "addr_ok" to "Valid TRON address", "addr_ok_contact" to "Valid address · {n}",
+        "fee_tg" to "T-Guard fee", "fee_pending_live" to "+ earlier uncollected fee: {n} TRX", "fee_net_note" to "The exact network fee is calculated on the review screen",
+        "shots_block" to "Block screenshots", "shots_block_hint" to "Recovery phrase and private key screens are always blocked, even when this is off",
+        "shots_auth" to "Enter your PIN to allow screenshots", "shots_on_ok" to "Screenshots are now blocked", "shots_off_ok" to "Screenshots allowed (except on key screens)",
+        "shots_off_title" to "Allow screenshots?", "shots_off_msg" to "Screenshots can reveal your balances, addresses and history, and other apps on your phone may read them. Recovery phrase and private key screens stay protected.",
+        "chk_shots_on" to "Screenshots blocked", "chk_shots_off" to "Screenshots allowed (key screens always protected)",
+        "change_pin_hint" to "A 6-digit code protecting your access and transactions",
+        "rc_title" to "Transaction receipt", "rc_share" to "Share receipt", "rc_share_btn" to "Share", "rc_footer" to "Non-custodial wallet on TRON",
+        "rc_verify" to "Scan to verify on Tronscan", "rc_fail" to "Could not create the receipt image",
         "phase_note" to "Preview build (Kotlin) - phase 5.",
         "checking" to "Checking…", "free" to "Free",
         "help_row" to "Help & support", "help_row_hint" to "FAQ and how to reach us",
@@ -105,6 +125,16 @@ object I18n5 {
     )
 
     private val RU = mapOf(
+        "addr_short" to "Адрес неполный: адрес TRON состоит из 34 символов и начинается с T", "addr_bad" to "Неверный адрес: в нём ошибка", "addr_contract" to "Это контракт, а не кошелёк. Не отправляйте на него",
+        "addr_ok" to "Адрес TRON верный", "addr_ok_contact" to "Адрес верный · {n}",
+        "fee_tg" to "Комиссия T-Guard", "fee_pending_live" to "+ ранее не списанная комиссия: {n} TRX", "fee_net_note" to "Точная комиссия сети рассчитывается на экране проверки",
+        "shots_block" to "Запрет скриншотов", "shots_block_hint" to "Экраны фразы восстановления и закрытого ключа защищены всегда, даже если это выключено",
+        "shots_auth" to "Введите PIN, чтобы разрешить скриншоты", "shots_on_ok" to "Скриншоты запрещены", "shots_off_ok" to "Скриншоты разрешены (кроме экранов с ключами)",
+        "shots_off_title" to "Разрешить скриншоты?", "shots_off_msg" to "Скриншоты могут раскрыть ваши балансы, адреса и историю, а другие приложения на телефоне могут их прочитать. Экраны фразы и ключа останутся защищены.",
+        "chk_shots_on" to "Скриншоты запрещены", "chk_shots_off" to "Скриншоты разрешены (экраны ключей защищены всегда)",
+        "change_pin_hint" to "6-значный код защищает вход и операции",
+        "rc_title" to "Квитанция об операции", "rc_share" to "Поделиться квитанцией", "rc_share_btn" to "Поделиться", "rc_footer" to "Некастодиальный кошелёк в сети TRON",
+        "rc_verify" to "Отсканируйте для проверки в Tronscan", "rc_fail" to "Не удалось создать изображение квитанции",
         "phase_note" to "Тестовая сборка (Kotlin) - этап 5.",
         "checking" to "Проверка…", "free" to "Бесплатно",
         "help_row" to "Помощь и поддержка", "help_row_hint" to "Частые вопросы и как с нами связаться",
@@ -153,6 +183,16 @@ object I18n5 {
     )
 
     private val DE = mapOf(
+        "addr_short" to "Adresse unvollständig: eine TRON-Adresse hat 34 Zeichen und beginnt mit T", "addr_bad" to "Ungültige Adresse: ein Zeichen ist falsch", "addr_contract" to "Das ist ein Vertrag, keine Wallet. Nicht dorthin senden",
+        "addr_ok" to "Gültige TRON-Adresse", "addr_ok_contact" to "Gültige Adresse · {n}",
+        "fee_tg" to "T-Guard-Gebühr", "fee_pending_live" to "+ frühere offene Gebühr: {n} TRX", "fee_net_note" to "Die genaue Netzwerkgebühr wird in der Prüfung berechnet",
+        "shots_block" to "Screenshots sperren", "shots_block_hint" to "Wiederherstellungsphrase und privater Schlüssel sind immer gesperrt, auch wenn dies aus ist",
+        "shots_auth" to "PIN eingeben, um Screenshots zu erlauben", "shots_on_ok" to "Screenshots sind jetzt gesperrt", "shots_off_ok" to "Screenshots erlaubt (außer auf Schlüssel-Bildschirmen)",
+        "shots_off_title" to "Screenshots erlauben?", "shots_off_msg" to "Screenshots können Guthaben, Adressen und Verlauf zeigen, und andere Apps auf dem Handy könnten sie lesen. Phrase- und Schlüssel-Bildschirme bleiben geschützt.",
+        "chk_shots_on" to "Screenshots gesperrt", "chk_shots_off" to "Screenshots erlaubt (Schlüssel-Bildschirme immer geschützt)",
+        "change_pin_hint" to "6-stelliger Code schützt Zugang und Transaktionen",
+        "rc_title" to "Transaktionsbeleg", "rc_share" to "Beleg teilen", "rc_share_btn" to "Teilen", "rc_footer" to "Nicht verwahrende Wallet auf TRON",
+        "rc_verify" to "Scannen zum Prüfen auf Tronscan", "rc_fail" to "Beleg-Bild konnte nicht erstellt werden",
         "phase_note" to "Vorschau-Build (Kotlin) - Phase 5.",
         "checking" to "Wird geprüft…", "free" to "Kostenlos",
         "help_row" to "Hilfe & Support", "help_row_hint" to "Häufige Fragen und Kontakt",

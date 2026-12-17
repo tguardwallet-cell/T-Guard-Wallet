@@ -9,3 +9,4 @@ native/build/
 native/app/build/
 native/local.properties
 native/app/src/main/assets/privacy.html
+native/app/src/main/assets/logos/

@@ -73,17 +73,24 @@ object Tokens {
                 map[c] = (map[c] ?: Token(c, s, n, o.optInt("decimals", 6), true)).copy(featured = o.optBoolean("featured", true), logo = o.optString("logo").safeLogo())
             }
         } catch (_: Exception) {}
-        try {   // SunSwap token list: names + logos of tokens with real liquidity
-            val a = Api.getArray("/api/sunswap-tokens")
-            for (i in 0 until a.length()) {
-                val o = a.optJSONObject(i) ?: continue
-                val c = o.optString("address", o.optString("contract")); val s = o.optString("symbol"); val n = o.optString("name", s)
-                if (!Tron.isValid(c) || c == Tron.USDT || s.isEmpty() || impersonator(s, n, c)) continue
-                val logo = o.optString("logoURI").safeLogo()
-                val old = map[c]
-                map[c] = if (old != null) (if (old.logo.isEmpty()) old.copy(logo = logo) else old) else Token(c, s, n, o.optInt("decimals", 6), true, logo = logo)
-            }
-        } catch (_: Exception) {}
+        // token directory from our server (SunSwap list + Tronscan top tokens); older endpoint as fallback
+        for (path in listOf("/api/token-list", "/api/sunswap-tokens")) {
+            val before = map.size
+            try {
+                val a = Api.getArray(path)
+                for (i in 0 until a.length()) {
+                    val o = a.optJSONObject(i) ?: continue
+                    val c = listOf("address", "contract", "tokenAddress").map { o.optString(it) }.firstOrNull { it.isNotEmpty() } ?: continue
+                    val s = o.optString("symbol"); val n = o.optString("name", s)
+                    if (!Tron.isValid(c) || c == Tron.USDT || s.isEmpty() || impersonator(s, n, c)) continue
+                    val logo = listOf("logoURI", "logoUrl", "logo").map { o.optString(it) }.firstOrNull { it.isNotEmpty() }.orEmpty().safeLogo()
+                    val old = map[c]
+                    map[c] = if (old != null) (if (old.logo.isEmpty()) old.copy(logo = logo) else old)
+                             else Token(c, s.take(16), n.take(40), o.optInt("decimals", 6), o.optBoolean("verified", true), logo = logo)
+                }
+            } catch (_: Exception) {}
+            if (map.size > before) break
+        }
         directory = map.values.toList()
     }
 

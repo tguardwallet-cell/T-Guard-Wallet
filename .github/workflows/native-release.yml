@@ -40,6 +40,9 @@ jobs:
       - name: Bundle the privacy policy
         run: mkdir -p native/app/src/main/assets && cp privacy.html native/app/src/main/assets/privacy.html
 
+      - name: Bundle token logos
+        run: bash native/scripts/fetch-logos.sh
+
       - name: Build release AAB + APK
         working-directory: native
         env:

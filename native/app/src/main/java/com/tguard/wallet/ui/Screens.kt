@@ -261,9 +261,10 @@ fun ChangePinScreen(m: AppModel) {
 fun BackupAuthScreen(m: AppModel) {
     val scope = rememberCoroutineScope()
     val act = FragmentActivityOf(LocalContext.current)
-    BackHandler(enabled = !m.busy) { m.message = null; m.route = Route.Home }
+    val shots = m.authPurpose == "shots"
+    BackHandler(enabled = !m.busy) { m.message = null; m.authPurpose = ""; m.route = Route.Home }
     val useBio = m.bioOn && act != null
-    fun go(pin: String) = scope.launch { if (m.verifyPin(pin)) m.afterBackupAuth() }
+    fun go(pin: String) = scope.launch { if (m.verifyPin(pin)) { if (shots) m.allowScreenshotsConfirmed() else m.afterBackupAuth() } }
     fun scan() {
         if (act == null || m.busy) return
         m.bio.unlock(act, t("bio_title"), t("bio_sub"), t("bio_use_pin")) { r ->
@@ -272,7 +273,7 @@ fun BackupAuthScreen(m: AppModel) {
     }
     LaunchedEffect(Unit) { if (useBio) scan() }
     Box(Modifier.fillMaxSize().background(C.bg).systemBarsPadding()) {
-        PinPad(t("backup_auth"), m.message, m.busy, m.pinReset, onBio = if (useBio) ({ scan() }) else null) { pin -> go(pin) }
+        PinPad(if (shots) t("shots_auth") else t("backup_auth"), m.message, m.busy, m.pinReset, onBio = if (useBio) ({ scan() }) else null) { pin -> go(pin) }
     }
 }
 
@@ -296,7 +297,7 @@ fun ShowKeyScreen(m: AppModel) = Screen {
 @Composable
 fun PrivacyScreen(m: AppModel) {
     BackHandler { m.route = Route.Home }
-    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.White).systemBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(C.bg).systemBarsPadding()) {
         Row(Modifier.fillMaxWidth().background(C.bg).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.material3.IconButton(onClick = { m.route = Route.Home }) { Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, t("back"), tint = C.text) }
             Text(t("info_privacy"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
@@ -305,7 +306,14 @@ fun PrivacyScreen(m: AppModel) {
             android.webkit.WebView(ctx).apply {
                 settings.javaScriptEnabled = false
                 settings.allowFileAccess = false
-                loadUrl("file:///android_asset/privacy.html")
+                setBackgroundColor(0xFF070A12.toInt())
+                // language tabs stay inside the page; nothing else is opened
+                webViewClient = object : android.webkit.WebViewClient() {
+                    override fun shouldOverrideUrlLoading(v: android.webkit.WebView?, r: android.webkit.WebResourceRequest?) =
+                        r?.url?.toString()?.startsWith("file:///android_asset/privacy.html") != true
+                }
+                // the page switches language with #ar / #en / #ru / #de (pure CSS, no JavaScript)
+                loadUrl("file:///android_asset/privacy.html#" + I18n.lang)
             }
         }, modifier = Modifier.fillMaxSize())
     }

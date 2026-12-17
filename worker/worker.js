@@ -185,6 +185,47 @@ async function handleUnregister(request, env, cors) {
   return json({ ok: true }, 200, cors);
 }
 
+
+// ---------- token directory: SunSwap list + Tronscan top tokens, normalised, cached 1h ----------
+const TRON_ADDR = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
+const safeLogo = u => (typeof u === 'string' && u.startsWith('https://') && u.length < 400) ? u : '';
+async function tokenListResponse(ctx) {
+  const cache = caches.default;
+  const key = new Request('https://tguard.internal/token-list-v1');
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const map = new Map();
+  const add = (address, symbol, name, decimals, logo, verified) => {
+    if (!TRON_ADDR.test(address || '') || !symbol) return;
+    const old = map.get(address);
+    if (old) { if (!old.logoURI && logo) old.logoURI = safeLogo(logo); return; }
+    map.set(address, { address, symbol: String(symbol).slice(0, 16), name: String(name || symbol).slice(0, 40), decimals: Number(decimals) || 0, logoURI: safeLogo(logo), verified: !!verified });
+  };
+  const sources = [];
+  try {
+    const j = await fetchJson('https://list.sunswap.com/tokens');
+    const arr = Array.isArray(j) ? j : (j.tokens || j.data || []);
+    for (const t of arr) add(t.address || t.contract || t.tokenAddress, t.symbol, t.name, t.decimals, t.logoURI || t.logoUrl || t.logo, true);
+    sources.push('sunswap:' + arr.length);
+  } catch (e) { sources.push('sunswap:' + String(e && e.message)); }
+  try {
+    const j = await fetchJson('https://apilist.tronscanapi.com/api/tokens/overview?start=0&limit=100&filter=trc20&verifier=all&order=desc&sort=volume24hInTrx');
+    let n = 0;
+    for (const t of (j.tokens || [])) {
+      const rep = String(t.reputation || t.level || '').toLowerCase();
+      if (['3', '4', 'unsafe', 'suspicious', 'scam'].includes(rep)) continue;
+      const verified = !!(t.vip || t.blueTag || t.isTop);
+      if (!verified && Number(t.nrOfTokenHolders || 0) < 1000) continue;
+      add(t.contractAddress, t.abbr, t.name, t.decimal, t.imgUrl, verified); n++;
+    }
+    sources.push('tronscan:' + n);
+  } catch (e) { sources.push('tronscan:' + String(e && e.message)); }
+  const tokens = [...map.values()];
+  const res = new Response(JSON.stringify({ tokens, sources }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': tokens.length ? 'public, max-age=3600' : 'no-store' } });
+  if (tokens.length) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
 // ---------- main fetch ----------
 export default {
   async fetch(request, env, ctx) {
@@ -229,6 +270,9 @@ export default {
         const limit = Math.min(500, Math.max(1, parseInt(url.searchParams.get('limit') || '100', 10) || 100));
         if (!KLINE_SYMBOLS.has(symbol) || !KLINE_INTERVALS.has(interval)) return json({ error: 'bad_params' }, 400, cors);
         return withCors(await cachedFetch(request, ctx, `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`, 60), cors);
+      }
+      if (path === '/api/token-list' && request.method === 'GET') {
+        return withCors(await tokenListResponse(ctx), cors);
       }
       if (path === '/api/sunswap-tokens' && request.method === 'GET') {
         return withCors(await cachedFetch(request, ctx, 'https://list.sunswap.com/tokens', 600), cors);

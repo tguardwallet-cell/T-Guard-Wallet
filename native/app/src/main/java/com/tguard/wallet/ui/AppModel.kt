@@ -163,6 +163,25 @@ class AppModel(ctx: Context) {
             .max(BigDecimal.ZERO).setScale(2, java.math.RoundingMode.DOWN).toPlainString()
     }
 
+    data class LiveCheck(val addrOk: Boolean, val amount: BigDecimal?, val overBalance: Boolean, val feeUsd: Double, val feeTrx: Double, val pendingTrx: Double)
+    /** instant checks while typing (no network): address, balance, T-Guard fee */
+    fun liveSendCheck(): LiveCheck {
+        val w = active
+        val a = sendTo.trim()
+        val addrOk = Tron.isValid(a) && a != w?.address && a != Tron.USDT && (a != Tron.FEE_WALLET || w?.address == Tron.FEE_WALLET)
+        val amt = sendAmount.trim().replace(',', '.').toBigDecimalOrNull()?.takeIf { it.signum() > 0 }
+            ?: return LiveCheck(addrOk, null, false, 0.0, 0.0, 0.0)
+        val exempt = w?.address == Tron.FEE_WALLET
+        val pending = Fees.pendingTotal(app, w?.address ?: "")
+        return if (sendUsdt) {
+            val usd = if (exempt) 0.0 else Fees.usdtFeeUsd(amt.toDouble())
+            LiveCheck(addrOk, amt, account != null && amt > usdtBalance(), usd, Fees.usdToTrx(usd, price?.usd), pending)
+        } else {
+            val fee = if (exempt) 0.0 else Fees.TRX_SEND_FEE
+            LiveCheck(addrOk, amt, account != null && amt > trxBalance(), fee * (price?.usd ?: 0.0), fee, pending)
+        }
+    }
+
     /** Validates the form, asks the network for the real cost and opens the review screen. */
     suspend fun prepareReview() {
         val w = active ?: return
@@ -377,7 +396,18 @@ class AppModel(ctx: Context) {
     private val bg = kotlinx.coroutines.MainScope()
     var backupVerifyId: String? = null
     var shownKey by mutableStateOf("")
-    fun startBackup() { message = null; pinReset++; route = Route.BackupAuth }
+    fun startBackup() { authPurpose = ""; message = null; pinReset++; route = Route.BackupAuth }
+
+    // ---- screenshot blocking: on by default in the official app; turning it OFF needs the PIN.
+    // Screens that show keys block screenshots always, whatever this setting says.
+    var authPurpose by mutableStateOf("")
+    var blockScreens by mutableStateOf(ui.getBoolean("block_screens", !com.tguard.wallet.BuildConfig.ALLOW_SCREENSHOTS))
+    fun enableScreenBlock() { blockScreens = true; ui.edit().putBoolean("block_screens", true).apply(); toast = t("shots_on_ok") }
+    fun askAllowScreenshots() { authPurpose = "shots"; message = null; pinReset++; route = Route.BackupAuth }
+    fun allowScreenshotsConfirmed() {
+        blockScreens = false; ui.edit().putBoolean("block_screens", false).apply()
+        authPurpose = ""; toast = t("shots_off_ok"); route = Route.Home; tab = Tab.Settings
+    }
     fun afterBackupAuth() {
         val w = active ?: return
         if (w.kind == WalletKind.MNEMONIC) { newWords = w.secret.split(" "); backupVerifyId = w.id; route = Route.ShowWords }

@@ -60,6 +60,8 @@ fun TopBar(title: String, onBack: () -> Unit) {
 
 @Composable
 fun TokenBadge(sym: String) {
+    val key = if (sym == "USDT") Tron.USDT else "TRX"
+    if (key in bundledLogos()) { BundledLogo(key, 42); return }
     val (bg, ch) = if (sym == "USDT") Color(0xFF26A17B) to "₮" else Color(0xFFEB0029) to "T"
     Box(Modifier.size(42.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
         Text(ch, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
@@ -160,6 +162,7 @@ fun SendScreen(m: AppModel) {
                 trailingIcon = { TextButton({ clip.getText()?.text?.let { Regex("T[1-9A-HJ-NP-Za-km-z]{33}").find(it)?.value }?.let { m.sendTo = it } }) { Text(t("paste"), color = C.emeraldSoft) } },
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.emerald, unfocusedBorderColor = C.line))
         }
+        AddressStatus(m)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton(t("scan"), Modifier.weight(1f)) {
@@ -183,10 +186,55 @@ fun SendScreen(m: AppModel) {
                 trailingIcon = { TextButton({ m.setMax() }) { Text(t("max"), color = C.emeraldSoft) } },
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.emerald, unfocusedBorderColor = C.line))
         }
+        val live = m.liveSendCheck()
+        FeePreview(m, live)
         m.sendError?.let { Spacer(Modifier.height(12.dp)); Warning(it, C.danger) }
         Spacer(Modifier.height(20.dp))
         if (m.busy) Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = C.emerald) }
-        else PrimaryButton(t("review"), enabled = m.sendTo.isNotBlank() && m.sendAmount.isNotBlank()) { scope.launch { m.prepareReview() } }
+        else PrimaryButton(t("review"), enabled = m.sendTo.isNotBlank() && m.sendAmount.isNotBlank() && live.addrOk && !live.overBalance) { scope.launch { m.prepareReview() } }
+    }
+}
+
+@Composable
+private fun StatusRow(ok: Boolean, text: String) {
+    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Error, null, tint = if (ok) C.emerald else C.danger, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(text, color = if (ok) C.emeraldSoft else C.danger, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun AddressStatus(m: AppModel) {
+    val a = m.sendTo.trim()
+    if (a.isEmpty()) return
+    val me = m.active?.address
+    when {
+        !Tron.isValid(a) -> StatusRow(false, if (a.length < 34) t("addr_short") else t("addr_bad"))
+        a == me -> StatusRow(false, t("err_self"))
+        a == Tron.USDT || a == Tron.FEE_WALLET && me != Tron.FEE_WALLET -> StatusRow(false, t("addr_contract"))
+        else -> StatusRow(true, m.contacts.firstOrNull { it.address == a }?.let { t("addr_ok_contact").replace("{n}", it.name) } ?: t("addr_ok"))
+    }
+}
+
+@Composable
+private fun FeePreview(m: AppModel, live: AppModel.LiveCheck) {
+    if (live.amount == null) return
+    if (live.overBalance) { StatusRow(false, t("err_balance")); return }
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(14.dp)).background(C.card).border(1.dp, C.line, RoundedCornerShape(14.dp)).padding(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(t("fee_tg"), color = C.muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Ltr {
+                Text(when {
+                    live.feeTrx <= 0.0 && live.feeUsd <= 0.0 -> t("free")
+                    m.sendUsdt && live.feeTrx <= 0.0 -> "${live.feeUsd} USDT"
+                    m.sendUsdt -> "${live.feeUsd} USDT ≈ ${live.feeTrx} TRX"
+                    else -> "${live.feeTrx} TRX"
+                }, color = C.gold, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+            }
+        }
+        if (live.pendingTrx > 0) Text(t("fee_pending_live").replace("{n}", live.pendingTrx.toString()), color = C.gold, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+        Text(t("fee_net_note"), color = C.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
     }
 }
 

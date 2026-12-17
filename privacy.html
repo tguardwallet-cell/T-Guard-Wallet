@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="robots" content="index,follow" />
 <meta name="theme-color" content="#070a12" />
-<title>سياسة الخصوصية | Privacy Policy — T-Guard Wallet</title>
+<title>Privacy Policy · سياسة الخصوصية — T-Guard Wallet</title>
 <link rel="stylesheet" href="fonts/fonts.css" onerror="this.remove()" />
 <style>
   :root{--bg:#070a12;--card:#0e1524;--line:rgba(255,255,255,.08);--gold:#f59e0b;--gold2:#fbbf24;--em:#10b981;--tx:#e2e8f0;--mut:#94a3b8}
@@ -21,10 +21,17 @@
   .hero h1{margin:.1em 0 .1em;font-size:1.45rem;font-weight:800;background:linear-gradient(90deg,#fcd34d,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
   .hero .sub{color:var(--mut);font-size:.82rem;font-weight:600}
   .tabs{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
-  .tabs a{padding:7px 20px;border-radius:999px;text-decoration:none;font-weight:800;font-size:.85rem;color:var(--mut);border:1px solid var(--line);background:#0b101d}
+  .tabs a{padding:7px 16px;border-radius:999px;text-decoration:none;font-weight:800;font-size:.85rem;color:var(--mut);border:1px solid var(--line);background:#0b101d}
   .tabs a.on{color:#1a1204;background:linear-gradient(135deg,#fbbf24,#f59e0b);border-color:transparent;box-shadow:0 6px 16px rgba(245,158,11,.3)}
+  /* language switching without JavaScript (the in-app viewer runs with JS off) */
   section{display:none}
-  section.on{display:block}
+  section:target{display:block}
+  main:not(:has(section:target)) #ar{display:block}
+  .t{display:none}
+  main:not(:has(section:target)) .t-ar, main:has(#ar:target) .t-ar, main:has(#en:target) .t-en, main:has(#ru:target) .t-ru, main:has(#de:target) .t-de{display:inline}
+  main:not(:has(section:target)) .tabs a[href="#ar"], main:has(#ar:target) .tabs a[href="#ar"], main:has(#en:target) .tabs a[href="#en"],
+  main:has(#ru:target) .tabs a[href="#ru"], main:has(#de:target) .tabs a[href="#de"]{color:#1a1204;background:linear-gradient(135deg,#fbbf24,#f59e0b);border-color:transparent;box-shadow:0 6px 16px rgba(245,158,11,.3)}
+  .tabs{flex-wrap:wrap}
   .note{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:14px 16px;border-radius:18px;font-size:.92rem;font-weight:600;color:#d1fae5;
     background:linear-gradient(145deg,rgba(16,185,129,.14),rgba(16,185,129,.05));border:1px solid rgba(16,185,129,.35)}
   .upd{color:var(--mut);font-size:.78rem;font-weight:600;margin:0 4px 12px}
@@ -49,124 +56,224 @@
 <main>
 <header class="hero">
   <div class="logo"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div>
-  <h1 id="hTitle">سياسة الخصوصية</h1>
+  <h1><span class="t t-ar">سياسة الخصوصية</span><span class="t t-en">Privacy Policy</span><span class="t t-ru">Политика конфиденциальности</span><span class="t t-de">Datenschutzerklärung</span></h1>
   <div class="sub">T-Guard Wallet</div>
-  <nav class="tabs"><a href="#ar" id="tAr">العربية</a><a href="#en" id="tEn">English</a></nav>
+  <nav class="tabs"><a href="#ar">العربية</a><a href="#en">English</a><a href="#ru">Русский</a><a href="#de">Deutsch</a></nav>
 </header>
 
 <section id="ar" dir="rtl" lang="ar">
-<p class="upd">آخر تحديث: 13 ديسمبر 2026</p>
+<p class="upd">آخر تحديث: 17 ديسمبر 2026</p>
 <div class="note"><span>🛡️</span><span>T-Guard محفظة <b>غير وصائية</b>: مفاتيحك الخاصة وعبارة الاسترداد تبقى على جهازك فقط، مشفّرة، ولا نملك أي وسيلة للوصول إليها أو استردادها.</span></div>
-
 <div class="card"><h2><span class="n">1</span>ما الذي نجمعه؟</h2>
 <div class="tw"><table>
 <tr><th>البيانات</th><th>أين تُحفظ</th><th>الغرض</th></tr>
 <tr><td>المفتاح الخاص وعبارة الاسترداد</td><td>على جهازك فقط، مشفّرة بـ AES-256-GCM بمفتاح مشتق من رمز PIN (PBKDF2) ومغلّفة بـ Android Keystore</td><td>تشغيل المحفظة. لا تُرسل لأي خادم أبداً</td></tr>
-<tr><td>عنوان المحفظة العام (TRON)</td><td>خادم Cloudflare (يُحذف تلقائياً بعد 90 يوماً من عدم النشاط)</td><td>إرسال إشعارات استلام الأموال فقط، وبموافقتك</td></tr>
+<tr><td>عنوان المحفظة العام (TRON)</td><td>خادم Cloudflare (يُحذف تلقائياً بعد 90 يوماً من عدم النشاط)</td><td>إشعارات استلام الأموال فقط، وبموافقتك</td></tr>
 <tr><td>رمز إشعارات Firebase (FCM)</td><td>خادم Cloudflare، نفس المدة</td><td>تسليم الإشعارات إلى جهازك</td></tr>
-<tr><td>إعدادات التطبيق، جهات الاتصال، المحافظ المُضافة</td><td>على جهازك فقط</td><td>تفضيلاتك</td></tr>
+<tr><td>الإعدادات، جهات الاتصال، المحافظ والعملات المُضافة</td><td>على جهازك فقط</td><td>تفضيلاتك</td></tr>
 </table></div>
 <p>لا نجمع اسمك أو بريدك أو رقم هاتفك أو موقعك أو معرّفات الإعلانات، ولا نستخدم أدوات تحليلات أو إعلانات.</p>
-
-</div><div class="card"><h2><span class="n">2</span>الطرف الثالث</h2>
+</div>
+<div class="card"><h2><span class="n">2</span>الأطراف الثالثة</h2>
 <ul>
 <li><b>شبكة TRON / TronGrid</b>: تمر استعلامات الرصيد والمعاملات (عنوانك العام) عبر خادمنا الوسيط إلى شبكة بلوكتشين عامة بطبيعتها.</li>
 <li><b>Cloudflare</b>: يستضيف الخادم الوسيط وقاعدة بيانات الإشعارات، وقد يسجّل عنوان IP لأغراض أمنية وفق سياسته.</li>
 <li><b>Google Firebase Cloud Messaging</b>: لتسليم الإشعارات.</li>
-<li><b>Binance (عبر الوسيط)</b>: أسعار السوق العامة فقط؛ لا تُرسل بياناتك.</li>
+<li><b>منصات الأسعار وقوائم العملات (عبر الوسيط)</b>: أسعار السوق العامة وأسماء العملات؛ لا تُرسل بياناتك.</li>
+<li><b>SunSwap</b>: تتم المبادلات عبر عقده الذكي على شبكة TRON، وتُوقَّع على جهازك.</li>
+<li><b>شعارات العملات</b>: تُحمَّل صورها من مواقع الصور العامة الخاصة بها، كأي صورة على الإنترنت، دون إرسال أي بيانات عنك.</li>
+<li><b>منصات P2P (اختيارية)</b>: تُفتح في متصفحك فقط عندما تختارها، ولا نرسل لها أي بيانات.</li>
 </ul>
-<p>جميع الاتصالات تمر عبر خادمنا الوسيط فقط، ولا يتصل التطبيق مباشرة بأي موقع آخر.</p>
-
-</div><div class="card"><h2><span class="n">3</span>الرسوم</h2>
-<p>يطبّق التطبيق رسم خدمة شفافاً يظهر قبل التأكيد: 0.5% على تحويلات USDT حتى 5000 USDT، ورسم ثابت 25 USDT على ما يتجاوز ذلك، و1 TRX على تحويلات TRX، و0.3% رسم منصة على المبادلات، إضافةً إلى رسوم الشبكة (طاقة/نطاق). تُدفع رسوم خدمة تحويلات USDT ومبادلاتها بما يعادلها من TRX بسعر السوق لحظة الإرسال، لتوفير طاقة الشبكة على المستخدم. وإذا تعذّر تحصيل الرسم بعد نجاح التحويل، يُعرض على المستخدم ويُضاف إلى عمليته التالية. تُرسل الرسوم إلى عنوان ثابت داخل التطبيق ولا يمكن للخادم تغييره.</p>
-
-</div><div class="card"><h2><span class="n">4</span>الأذونات</h2>
+<p>كل بيانات المحفظة تمر عبر خادمنا الوسيط فقط.</p>
+</div>
+<div class="card"><h2><span class="n">3</span>الرسوم</h2>
+<p>يظهر رسم الخدمة بوضوح قبل التأكيد: 0.5% على تحويلات USDT حتى 5,000 USDT ثم 25 USDT ثابتة، و1 TRX على تحويلات TRX، و0.3% على المبادلات، إضافةً إلى رسوم الشبكة (طاقة/نطاق). تُدفع رسوم الخدمة كلها بما يعادلها من TRX بسعر السوق لحظة العملية. رسم المبادلة لا يُحصّل إلا بعد تأكيد الشبكة لنجاحها. إذا تعذّر تحصيل الرسم بعد نجاح التحويل يُعرض عليك ويُضاف إلى عمليتك التالية. تُرسل الرسوم إلى عنوان ثابت داخل التطبيق ولا يمكن للخادم تغييره. الاستلام مجاني.</p>
+</div>
+<div class="card"><h2><span class="n">4</span>الأذونات</h2>
 <ul>
 <li><b>الكاميرا</b>: لمسح رموز QR للعناوين فقط؛ لا تُحفظ الصور.</li>
 <li><b>الإشعارات</b>: لتنبيهك عند استلام أموال؛ اختيارية ويمكن إيقافها من الإعدادات.</li>
+<li><b>البصمة</b>: لفتح المحفظة وتأكيد العمليات إن فعّلتها؛ لا نصل إلى بيانات بصمتك، فالتحقق يتم داخل نظام أندرويد.</li>
 </ul>
-
-</div><div class="card"><h2><span class="n">5</span>حذف بياناتك</h2>
+</div>
+<div class="card"><h2><span class="n">5</span>حذف بياناتك</h2>
 <ul>
 <li>من الإعدادات ← «حذف بياناتي من الخادم»: يُحذف عنوانك ورمز الإشعارات من خادمنا فوراً.</li>
-<li>«تسجيل الخروج وحذف المحافظ»: يمسح كل شيء من الجهاز (احفظ نسخة احتياطية أولاً!).</li>
+<li>«حذف المحافظ من هذا الجهاز»: يمسح كل شيء من الجهاز (احفظ عبارة الاسترداد أولاً!).</li>
 <li>إلغاء تثبيت التطبيق يحذف بيانات الجهاز؛ وتُحذف بيانات الخادم تلقائياً بعد 90 يوماً.</li>
 </ul>
 <p>بيانات المعاملات على بلوكتشين TRON عامة ودائمة ولا يمكن لأي جهة حذفها.</p>
-
-</div><div class="card"><h2><span class="n">6</span>الأمان</h2>
-<p>تشفير المفاتيح محلياً، قفل برمز PIN من 6 أرقام مع تأخير بعد المحاولات الخاطئة، قفل تلقائي، منع لقطات الشاشة، والتحقق من كل معاملة قبل توقيعها. لا يوجد نظام آمن بنسبة 100%؛ أنت المسؤول عن حفظ نسختك الاحتياطية وعن سلامة جهازك.</p>
-
-</div><div class="card"><h2><span class="n">7</span>الأطفال</h2>
+</div>
+<div class="card"><h2><span class="n">6</span>الأمان</h2>
+<p>تشفير المفاتيح وتوقيع المعاملات على جهازك، رمز PIN من 6 أرقام مع تأخير متزايد بعد المحاولات الخاطئة، قفل تلقائي، منع لقطات الشاشة (ودائماً في شاشات المفاتيح)، إذن صرف بالمبلغ نفسه فقط في المبادلات، والتحقق من كل معاملة قبل توقيعها. لا يوجد نظام آمن بنسبة 100%؛ أنت المسؤول عن حفظ عبارة الاسترداد وعن سلامة جهازك.</p>
+</div>
+<div class="card"><h2><span class="n">7</span>الأطفال</h2>
 <p>التطبيق غير موجّه لمن هم دون 18 عاماً ولا نجمع عن قصد بيانات عنهم.</p>
-
-</div><div class="card"><h2><span class="n">8</span>التغييرات والتواصل</h2>
-<p>قد نحدّث هذه السياسة وسيتغيّر تاريخ آخر تحديث أعلاه. للاستفسار: <b>CONTACT_EMAIL</b></p>
-</div></section>
+</div>
+<div class="card"><h2><span class="n">8</span>التغييرات والتواصل</h2>
+<p>قد نحدّث هذه السياسة وسيتغيّر تاريخ آخر تحديث أعلاه. للتواصل: <b>CONTACT_EMAIL</b></p>
+</div>
+</section>
 <section id="en" dir="ltr" lang="en">
-<p class="upd">Last updated: 13 December 2026</p>
+<p class="upd">Last updated: 17 December 2026</p>
 <div class="note"><span>🛡️</span><span>T-Guard is a <b>non-custodial</b> wallet: your private keys and recovery phrase stay on your device only, encrypted. We have no way to access or recover them.</span></div>
-
 <div class="card"><h2><span class="n">1</span>What we collect</h2>
 <div class="tw"><table>
 <tr><th>Data</th><th>Where it lives</th><th>Purpose</th></tr>
 <tr><td>Private key &amp; recovery phrase</td><td>Your device only; AES-256-GCM encrypted with a key derived from your PIN (PBKDF2) and wrapped by the Android Keystore</td><td>Operating the wallet. Never sent to any server</td></tr>
 <tr><td>Public TRON wallet address</td><td>Cloudflare server (auto-deleted after 90 days of inactivity)</td><td>Deposit notifications only, with your consent</td></tr>
 <tr><td>Firebase (FCM) push token</td><td>Cloudflare server, same retention</td><td>Delivering notifications to your device</td></tr>
-<tr><td>Settings, contacts, added wallets</td><td>Your device only</td><td>Your preferences</td></tr>
+<tr><td>Settings, contacts, added wallets and tokens</td><td>Your device only</td><td>Your preferences</td></tr>
 </table></div>
 <p>We do not collect your name, email, phone number, location or advertising IDs, and we use no analytics or advertising SDKs.</p>
-
-</div><div class="card"><h2><span class="n">2</span>Third parties</h2>
+</div>
+<div class="card"><h2><span class="n">2</span>Third parties</h2>
 <ul>
 <li><b>TRON network / TronGrid</b>: balance and transaction queries (your public address) are relayed by our proxy to a public blockchain.</li>
 <li><b>Cloudflare</b>: hosts the proxy and notification store; it may log IP addresses for security under its own policy.</li>
 <li><b>Google Firebase Cloud Messaging</b>: delivers push notifications.</li>
-<li><b>Binance (via the proxy)</b>: public market prices only; none of your data is sent.</li>
+<li><b>Price and token-list providers (via the proxy)</b>: public market prices and token names; none of your data is sent.</li>
+<li><b>SunSwap</b>: swaps run through its smart contract on TRON and are signed on your device.</li>
+<li><b>Token logos</b>: images are loaded from their public image hosts, like any web image, without sending data about you.</li>
+<li><b>P2P platforms (optional)</b>: opened in your browser only when you choose one; we send them nothing.</li>
 </ul>
-<p>The app talks only to our proxy server — never directly to other sites.</p>
-
-</div><div class="card"><h2><span class="n">3</span>Fees</h2>
-<p>The app applies a transparent service fee shown before you confirm: 0.5% on USDT transfers up to 5000 USDT, and a flat 25 USDT above that, 1 TRX on TRX transfers, and a 0.3% platform fee on swaps, plus network fees (energy/bandwidth). Service fees on USDT transfers and USDT swaps are paid in the equivalent amount of TRX at the market price at send time, which saves the user a network energy charge. If a fee cannot be collected after a successful transfer, it is shown to the user and added to their next transfer. Fees go to a fixed address built into the app that the server cannot change.</p>
-
-</div><div class="card"><h2><span class="n">4</span>Permissions</h2>
+<p>All wallet data goes through our proxy server only.</p>
+</div>
+<div class="card"><h2><span class="n">3</span>Fees</h2>
+<p>The service fee is shown before you confirm: 0.5% on USDT transfers up to 5,000 USDT, then a flat 25 USDT; 1 TRX on TRX transfers; 0.3% on swaps; plus network fees (energy/bandwidth). All service fees are paid in the equivalent amount of TRX at the market price at that moment. The swap fee is only charged after the network confirms the swap. If a fee cannot be collected after a successful transfer, it is shown to you and added to your next transfer. Fees go to a fixed address built into the app that the server cannot change. Receiving is free.</p>
+</div>
+<div class="card"><h2><span class="n">4</span>Permissions</h2>
 <ul>
 <li><b>Camera</b>: scanning address QR codes only; images are not stored.</li>
 <li><b>Notifications</b>: alerts when funds arrive; optional and can be turned off in Settings.</li>
+<li><b>Fingerprint</b>: unlocking and confirming if you turn it on; we never access your fingerprint data, Android checks it.</li>
 </ul>
-
-</div><div class="card"><h2><span class="n">5</span>Deleting your data</h2>
+</div>
+<div class="card"><h2><span class="n">5</span>Deleting your data</h2>
 <ul>
 <li>Settings → “Delete my data from the server”: your address and push token are removed from our server immediately.</li>
-<li>“Log out and delete wallets” erases everything on the device (back up first!).</li>
+<li>“Remove wallets from this device” erases everything on the device (write down your recovery phrase first!).</li>
 <li>Uninstalling removes on-device data; server data is deleted automatically after 90 days.</li>
 </ul>
 <p>Transactions on the TRON blockchain are public and permanent; nobody can delete them.</p>
-
-</div><div class="card"><h2><span class="n">6</span>Security</h2>
-<p>Local key encryption, a 6-digit PIN with escalating lockouts, auto-lock, screenshot blocking, and verification of every transaction before signing. No system is 100% secure; you are responsible for your backup and device safety.</p>
-
-</div><div class="card"><h2><span class="n">7</span>Children</h2>
+</div>
+<div class="card"><h2><span class="n">6</span>Security</h2>
+<p>Keys are encrypted and transactions signed on your device; 6-digit PIN with escalating lockouts; auto-lock; screenshot blocking (always on key screens); exact-amount approvals for swaps; every transaction is checked before signing. No system is 100% secure; you are responsible for your recovery phrase and your device.</p>
+</div>
+<div class="card"><h2><span class="n">7</span>Children</h2>
 <p>The app is not directed to anyone under 18 and we do not knowingly collect their data.</p>
-
-</div><div class="card"><h2><span class="n">8</span>Changes &amp; contact</h2>
+</div>
+<div class="card"><h2><span class="n">8</span>Changes &amp; contact</h2>
 <p>We may update this policy; the date above will change. Contact: <b>CONTACT_EMAIL</b></p>
-</div></section>
+</div>
+</section>
+<section id="ru" dir="ltr" lang="ru">
+<p class="upd">Обновлено: 17 декабря 2026</p>
+<div class="note"><span>🛡️</span><span>T-Guard — <b>некастодиальный</b> кошелёк: закрытые ключи и фраза восстановления хранятся только на вашем устройстве в зашифрованном виде. У нас нет способа получить к ним доступ или восстановить их.</span></div>
+<div class="card"><h2><span class="n">1</span>Что мы собираем</h2>
+<div class="tw"><table>
+<tr><th>Данные</th><th>Где хранятся</th><th>Цель</th></tr>
+<tr><td>Закрытый ключ и фраза восстановления</td><td>Только на устройстве; шифрование AES-256-GCM ключом из вашего PIN (PBKDF2), защищённым Android Keystore</td><td>Работа кошелька. Никогда не отправляются на сервер</td></tr>
+<tr><td>Публичный адрес TRON</td><td>Сервер Cloudflare (удаляется через 90 дней неактивности)</td><td>Только уведомления о поступлениях, с вашего согласия</td></tr>
+<tr><td>Токен уведомлений Firebase (FCM)</td><td>Сервер Cloudflare, тот же срок</td><td>Доставка уведомлений на устройство</td></tr>
+<tr><td>Настройки, контакты, добавленные кошельки и токены</td><td>Только на устройстве</td><td>Ваши предпочтения</td></tr>
+</table></div>
+<p>Мы не собираем имя, e-mail, телефон, местоположение или рекламные идентификаторы и не используем аналитику или рекламные SDK.</p>
+</div>
+<div class="card"><h2><span class="n">2</span>Третьи стороны</h2>
+<ul>
+<li><b>Сеть TRON / TronGrid</b>: запросы баланса и операций (ваш публичный адрес) передаются через наш прокси в публичный блокчейн.</li>
+<li><b>Cloudflare</b>: размещает прокси и хранилище уведомлений; может записывать IP-адреса в целях безопасности по своей политике.</li>
+<li><b>Google Firebase Cloud Messaging</b>: доставка уведомлений.</li>
+<li><b>Источники цен и списков токенов (через прокси)</b>: публичные цены и названия токенов; ваши данные не передаются.</li>
+<li><b>SunSwap</b>: обмен идёт через его смарт-контракт в сети TRON и подписывается на вашем устройстве.</li>
+<li><b>Логотипы токенов</b>: изображения загружаются с их публичных хостингов, как любая картинка в интернете, без передачи данных о вас.</li>
+<li><b>P2P-площадки (по желанию)</b>: открываются в браузере только по вашему выбору; мы им ничего не передаём.</li>
+</ul>
+<p>Все данные кошелька проходят только через наш прокси-сервер.</p>
+</div>
+<div class="card"><h2><span class="n">3</span>Комиссии</h2>
+<p>Комиссия сервиса показывается до подтверждения: 0,5% при переводе USDT до 5 000 USDT, далее фиксированно 25 USDT; 1 TRX при переводе TRX; 0,3% при обмене; плюс комиссия сети (энергия/пропускная способность). Все комиссии сервиса оплачиваются эквивалентом в TRX по рыночной цене на момент операции. Комиссия за обмен взимается только после подтверждения обмена сетью. Если комиссию не удалось списать после успешного перевода, она показывается и добавляется к следующему переводу. Комиссии идут на фиксированный адрес в приложении, который сервер изменить не может. Получение бесплатно.</p>
+</div>
+<div class="card"><h2><span class="n">4</span>Разрешения</h2>
+<ul>
+<li><b>Камера</b>: только сканирование QR-кодов адресов; снимки не сохраняются.</li>
+<li><b>Уведомления</b>: оповещения о поступлениях; по желанию, отключаются в настройках.</li>
+<li><b>Отпечаток пальца</b>: разблокировка и подтверждение, если вы включили; мы не получаем доступ к данным отпечатка, проверку выполняет Android.</li>
+</ul>
+</div>
+<div class="card"><h2><span class="n">5</span>Удаление данных</h2>
+<ul>
+<li>Настройки → «Удалить мои данные с сервера»: адрес и токен уведомлений сразу удаляются с нашего сервера.</li>
+<li>«Удалить кошельки с устройства» стирает всё на устройстве (сначала запишите фразу восстановления!).</li>
+<li>Удаление приложения стирает данные устройства; данные сервера удаляются автоматически через 90 дней.</li>
+</ul>
+<p>Операции в блокчейне TRON публичны и постоянны; удалить их не может никто.</p>
+</div>
+<div class="card"><h2><span class="n">6</span>Безопасность</h2>
+<p>Ключи шифруются, а операции подписываются на устройстве; PIN из 6 цифр с растущей блокировкой; автоблокировка; запрет скриншотов (всегда на экранах с ключами); разрешение на списание только точной суммы при обмене; проверка каждой операции перед подписью. Абсолютно защищённых систем нет; вы отвечаете за фразу восстановления и своё устройство.</p>
+</div>
+<div class="card"><h2><span class="n">7</span>Дети</h2>
+<p>Приложение не предназначено для лиц младше 18 лет, и мы сознательно не собираем их данные.</p>
+</div>
+<div class="card"><h2><span class="n">8</span>Изменения и контакты</h2>
+<p>Мы можем обновлять эту политику; дата выше изменится. Контакт: <b>CONTACT_EMAIL</b></p>
+</div>
+</section>
+<section id="de" dir="ltr" lang="de">
+<p class="upd">Zuletzt aktualisiert: 17. Dezember 2026</p>
+<div class="note"><span>🛡️</span><span>T-Guard ist eine <b>nicht verwahrende</b> Wallet: Private Schlüssel und Wiederherstellungsphrase bleiben verschlüsselt nur auf deinem Gerät. Wir können weder darauf zugreifen noch sie wiederherstellen.</span></div>
+<div class="card"><h2><span class="n">1</span>Was wir erfassen</h2>
+<div class="tw"><table>
+<tr><th>Daten</th><th>Wo gespeichert</th><th>Zweck</th></tr>
+<tr><td>Privater Schlüssel &amp; Wiederherstellungsphrase</td><td>Nur auf deinem Gerät; AES-256-GCM-verschlüsselt mit einem aus deiner PIN abgeleiteten Schlüssel (PBKDF2), geschützt durch den Android Keystore</td><td>Betrieb der Wallet. Wird nie an einen Server gesendet</td></tr>
+<tr><td>Öffentliche TRON-Adresse</td><td>Cloudflare-Server (nach 90 Tagen Inaktivität automatisch gelöscht)</td><td>Nur Eingangsbenachrichtigungen, mit deiner Zustimmung</td></tr>
+<tr><td>Firebase-Push-Token (FCM)</td><td>Cloudflare-Server, gleiche Frist</td><td>Zustellung von Benachrichtigungen</td></tr>
+<tr><td>Einstellungen, Kontakte, hinzugefügte Wallets und Token</td><td>Nur auf deinem Gerät</td><td>Deine Einstellungen</td></tr>
+</table></div>
+<p>Wir erfassen weder Name, E-Mail, Telefonnummer, Standort noch Werbe-IDs und nutzen keine Analyse- oder Werbe-SDKs.</p>
+</div>
+<div class="card"><h2><span class="n">2</span>Drittanbieter</h2>
+<ul>
+<li><b>TRON-Netzwerk / TronGrid</b>: Saldo- und Transaktionsabfragen (deine öffentliche Adresse) werden über unseren Proxy an eine öffentliche Blockchain weitergeleitet.</li>
+<li><b>Cloudflare</b>: hostet den Proxy und den Benachrichtigungsspeicher; kann IP-Adressen gemäß eigener Richtlinie zu Sicherheitszwecken protokollieren.</li>
+<li><b>Google Firebase Cloud Messaging</b>: Zustellung von Push-Benachrichtigungen.</li>
+<li><b>Kurs- und Tokenlisten-Anbieter (über den Proxy)</b>: öffentliche Marktpreise und Tokennamen; keine deiner Daten werden gesendet.</li>
+<li><b>SunSwap</b>: Tausche laufen über dessen Smart Contract auf TRON und werden auf deinem Gerät signiert.</li>
+<li><b>Token-Logos</b>: Bilder werden von ihren öffentlichen Bild-Hosts geladen, wie jedes Bild im Web, ohne Daten über dich zu senden.</li>
+<li><b>P2P-Plattformen (optional)</b>: öffnen sich nur in deinem Browser, wenn du eine auswählst; wir senden ihnen nichts.</li>
+</ul>
+<p>Alle Wallet-Daten laufen ausschließlich über unseren Proxy-Server.</p>
+</div>
+<div class="card"><h2><span class="n">3</span>Gebühren</h2>
+<p>Die Servicegebühr wird vor der Bestätigung angezeigt: 0,5 % bei USDT-Überweisungen bis 5.000 USDT, darüber pauschal 25 USDT; 1 TRX bei TRX-Überweisungen; 0,3 % bei Tauschen; zuzüglich Netzwerkgebühren (Energie/Bandbreite). Alle Servicegebühren werden im Gegenwert in TRX zum aktuellen Marktpreis bezahlt. Die Tauschgebühr wird erst erhoben, nachdem das Netzwerk den Tausch bestätigt hat. Kann eine Gebühr nach erfolgreicher Überweisung nicht eingezogen werden, wird sie angezeigt und der nächsten Überweisung hinzugefügt. Gebühren gehen an eine fest in der App hinterlegte Adresse, die der Server nicht ändern kann. Empfangen ist kostenlos.</p>
+</div>
+<div class="card"><h2><span class="n">4</span>Berechtigungen</h2>
+<ul>
+<li><b>Kamera</b>: nur zum Scannen von Adress-QR-Codes; Bilder werden nicht gespeichert.</li>
+<li><b>Benachrichtigungen</b>: Hinweise bei Zahlungseingang; optional, in den Einstellungen abschaltbar.</li>
+<li><b>Fingerabdruck</b>: Entsperren und Bestätigen, falls aktiviert; wir greifen nie auf Fingerabdruckdaten zu, Android prüft sie.</li>
+</ul>
+</div>
+<div class="card"><h2><span class="n">5</span>Daten löschen</h2>
+<ul>
+<li>Einstellungen → „Meine Daten vom Server löschen“: Adresse und Push-Token werden sofort von unserem Server entfernt.</li>
+<li>„Wallets von diesem Gerät entfernen“ löscht alles auf dem Gerät (vorher die Wiederherstellungsphrase notieren!).</li>
+<li>Deinstallieren entfernt die Gerätedaten; Serverdaten werden nach 90 Tagen automatisch gelöscht.</li>
+</ul>
+<p>Transaktionen auf der TRON-Blockchain sind öffentlich und dauerhaft; niemand kann sie löschen.</p>
+</div>
+<div class="card"><h2><span class="n">6</span>Sicherheit</h2>
+<p>Schlüssel werden auf dem Gerät verschlüsselt und Transaktionen dort signiert; 6-stellige PIN mit zunehmender Sperre; automatische Sperre; Screenshot-Sperre (auf Schlüssel-Bildschirmen immer); Freigaben nur in exakter Höhe beim Tausch; Prüfung jeder Transaktion vor dem Signieren. Kein System ist zu 100 % sicher; du bist für deine Wiederherstellungsphrase und dein Gerät verantwortlich.</p>
+</div>
+<div class="card"><h2><span class="n">7</span>Kinder</h2>
+<p>Die App richtet sich nicht an Personen unter 18 Jahren, und wir erfassen wissentlich keine Daten von ihnen.</p>
+</div>
+<div class="card"><h2><span class="n">8</span>Änderungen &amp; Kontakt</h2>
+<p>Wir können diese Erklärung aktualisieren; das Datum oben ändert sich dann. Kontakt: <b>CONTACT_EMAIL</b></p>
+</div>
+</section>
 <p class="foot">© T-Guard Wallet</p>
 </main>
-<script>
-(function(){
-  var q=location.search.indexOf('embed=1')>-1; if(q) document.body.classList.add('embed');
-  var T={ar:'سياسة الخصوصية',en:'Privacy Policy'};
-  function show(){
-    var h=(location.hash||'').replace('#',''); if(h!=='en'&&h!=='ar') h=(document.documentElement.lang==='en'||/^en/i.test(navigator.language)&&!h)?'ar':'ar';
-    ['ar','en'].forEach(function(l){document.getElementById(l).classList.toggle('on',l===h);document.getElementById(l==='ar'?'tAr':'tEn').classList.toggle('on',l===h)});
-    document.getElementById('hTitle').textContent=T[h];
-    document.documentElement.lang=h; document.documentElement.dir=h==='ar'?'rtl':'ltr';
-    window.scrollTo(0,0);
-  }
-  window.addEventListener('hashchange',show); show();
-})();
-</script>
 </body>
 </html>

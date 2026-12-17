@@ -217,7 +217,7 @@ private fun WalletSwitcher(m: AppModel, close: () -> Unit) {
     val scope = rememberCoroutineScope()
     val d = m.data ?: return
     var confirmDelete by remember { mutableStateOf<String?>(null) }
-    ModalBottomSheet(onDismissRequest = close, containerColor = C.card) {
+    ModalBottomSheet(onDismissRequest = close, containerColor = C.card) { SheetWindowFix();
         Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 24.dp)) {
             Text(t("wallets"), color = C.text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(10.dp))
@@ -357,7 +357,7 @@ private fun TxDetail(m: AppModel, x: Tron.Tx, close: () -> Unit) {
     val ctx = LocalContext.current
     val clip = LocalClipboardManager.current
     var save by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = close, containerColor = C.card) {
+    ModalBottomSheet(onDismissRequest = close, containerColor = C.card) { SheetWindowFix();
         Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 24.dp)) {
             Text((if (x.incoming) t("received") else t("sent")) + " " + x.token, color = C.text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Ltr { Text((if (x.incoming) "+" else "-") + x.amount.stripTrailingZeros().toPlainString() + " " + x.token, color = if (x.incoming) C.emerald else C.text, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold) }
@@ -365,12 +365,21 @@ private fun TxDetail(m: AppModel, x: Tron.Tx, close: () -> Unit) {
             if (x.dust) { Warning(t("dust_warn")); Spacer(Modifier.height(8.dp)) }
             Line(t("date"), SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(x.ts)))
             Line(t("status"), if (x.ok) t("success") else t("failed"), color = if (x.ok) C.emerald else C.danger)
-            Line(t("network"), "TRON (TRC20)")
+            Line(t("network"), if (x.token == "TRX") "TRON" else "TRON (TRC20)")
             x.feeTrx?.takeIf { it.signum() > 0 }?.let { Line(t("network_fee"), it.stripTrailingZeros().toPlainString() + " TRX") }
             CopyRow(if (x.incoming) t("from") else t("to"), x.peer) { clip.setText(AnnotatedString(x.peer)) }
             CopyRow(t("res_txid"), x.id) { clip.setText(AnnotatedString(x.id)) }
             Spacer(Modifier.height(12.dp))
-            SecondaryButton(t("view_tronscan")) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tronscan.org/#/transaction/${x.id}"))) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SecondaryButton(t("view_tronscan"), Modifier.weight(1f)) { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tronscan.org/#/transaction/${x.id}"))) }
+                Row(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(18.dp))
+                    .background(Brush.horizontalGradient(listOf(C.gold, Color(0xFFF59E0B))))
+                    .clickable { try { Receipt.share(ctx, x) } catch (_: Exception) { m.toast = t("rc_fail") } },
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    Icon(Icons.Filled.Share, null, tint = C.bg, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+                    Text(t("rc_share_btn"), color = C.bg, fontWeight = FontWeight.ExtraBold)
+                }
+            }
             if (!x.dust && m.contacts.none { it.address == x.peer }) { Spacer(Modifier.height(8.dp)); SecondaryButton(t("save_contact"), color = C.gold) { save = true } }
         }
     }
@@ -423,6 +432,7 @@ fun SettingsTab(m: AppModel) {
     var askServer by remember { mutableStateOf(false) }
     var lockMenu by remember { mutableStateOf(false) }
     var notifNote by remember { mutableStateOf(false) }
+    var askShots by remember { mutableStateOf(false) }
     val backedUp = m.data?.backupConfirmed?.contains(w.id) == true
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) scope.launch { m.setNotifications(true) } else m.toast = t("notif_perm")
@@ -447,7 +457,7 @@ fun SettingsTab(m: AppModel) {
             Text(t("security_prefs"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) { Text(t("change_pin"), color = C.text, fontWeight = FontWeight.Bold); Text(t("change_pin_hint"), color = C.emeraldSoft, fontSize = 12.sp) }
+                Column(Modifier.weight(1f)) { Text(t("change_pin"), color = C.text, fontWeight = FontWeight.Bold); Text(t("change_pin_hint"), color = C.muted, fontSize = 12.sp) }
                 Text(t("change"), color = C.gold, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(C.gold.copy(alpha = 0.12f)).clickable { m.startChangePin() }.padding(horizontal = 14.dp, vertical = 8.dp))
             }
             HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
@@ -457,6 +467,8 @@ fun SettingsTab(m: AppModel) {
             }
             HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
             SettingSwitch(t("hide_on_open"), t("hide_on_open_hint"), m.hideOnOpen) { m.changeHideOnOpen(it) }
+            HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
+            SettingSwitch(t("shots_block"), t("shots_block_hint"), m.blockScreens) { on -> if (on) m.enableScreenBlock() else askShots = true }
             if (m.bio.available() || m.bioOn) {
                 HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
                 SettingSwitch(t("bio_setting"), t("bio_hint"), m.bioOn) { on -> if (on) { m.message = null; m.pinReset++; m.route = Route.PinForBio } else { m.bio.disable(); m.bioOn = false } }
@@ -473,6 +485,7 @@ fun SettingsTab(m: AppModel) {
             StatusLine(backedUp, if (backedUp) t("backup_ok") else t("backup_warn"))
             StatusLine(m.notifOn, if (m.notifOn) t("chk_notif_on") else t("chk_notif_off"))
             StatusLine(m.bioOn, if (m.bioOn) t("chk_bio_on") else t("chk_bio_off"))
+            StatusLine(m.blockScreens, if (m.blockScreens) t("chk_shots_on") else t("chk_shots_off"))
             StatusLine(m.engineOk, if (m.engineOk) t("engine_ok") else t("engine_missing"))
             if (!backedUp) { Spacer(Modifier.height(10.dp)); Warning(t("backup_nag")); Spacer(Modifier.height(8.dp)); SecondaryButton(t("backup_confirm_btn"), color = C.gold) { m.startBackup() } }
         }
@@ -533,6 +546,9 @@ fun SettingsTab(m: AppModel) {
             else scope.launch { m.setNotifications(true) }
         }) { Text(t("enable")) } },
         dismissButton = { TextButton({ notifNote = false }) { Text(t("cancel")) } })
+    if (askShots) AlertDialog(onDismissRequest = { askShots = false }, containerColor = C.card, title = { Text(t("shots_off_title")) }, text = { Text(t("shots_off_msg")) },
+        confirmButton = { TextButton({ askShots = false; m.askAllowScreenshots() }) { Text(t("continue"), color = C.gold) } },
+        dismissButton = { TextButton({ askShots = false }) { Text(t("cancel")) } })
     if (askServer) AlertDialog(onDismissRequest = { askServer = false }, title = { Text(t("server_delete")) }, text = { Text(t("server_delete_msg")) },
         confirmButton = { TextButton({ askServer = false; scope.launch { m.deleteServerData() } }) { Text(t("delete"), color = C.danger) } },
         dismissButton = { TextButton({ askServer = false }) { Text(t("cancel")) } })

@@ -44,15 +44,32 @@ import java.math.RoundingMode
 // ================================================================= token logo
 private val PALETTE = listOf(Color(0xFF6366F1), Color(0xFFF59E0B), Color(0xFF10B981), Color(0xFFEC4899), Color(0xFF0EA5E9), Color(0xFF8B5CF6))
 
+private var bundledCache: Set<String>? = null
+
+/** logos shipped inside the app (downloaded at build time), by contract address or "TRX" */
+@Composable
+fun bundledLogos(): Set<String> {
+    val ctx = LocalContext.current
+    return remember { bundledCache ?: (try { ctx.assets.list("logos")?.map { it.removeSuffix(".png") }?.toSet() } catch (_: Exception) { null } ?: emptySet()).also { bundledCache = it } }
+}
+
+@Composable
+fun BundledLogo(key: String, size: Int) {
+    androidx.compose.foundation.Image(
+        painter = coil.compose.rememberAsyncImagePainter("file:///android_asset/logos/$key.png"), contentDescription = null,
+        contentScale = ContentScale.Crop, modifier = Modifier.size(size.dp).clip(CircleShape).background(Color.White))
+}
+
 @Composable
 fun TokenLogo(tk: Token, size: Int = 42) {
+    if (tk.contract in bundledLogos()) { BundledLogo(tk.contract, size); return }
     when (tk.contract) {
         Swap.TRX -> { Box(Modifier.size(size.dp)) { TokenBadgeSized("TRX", size) }; return }
         Tron.USDT -> { Box(Modifier.size(size.dp)) { TokenBadgeSized("USDT", size) }; return }
     }
     val fallback: @Composable () -> Unit = {
         val c = PALETTE[(tk.contract.hashCode() and 0x7fffffff) % PALETTE.size]
-        Box(Modifier.size(size.dp).clip(CircleShape).background(Brush.linearGradient(listOf(c, c.copy(alpha = 0.6f)))), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(size.dp).clip(CircleShape).background(Brush.linearGradient(listOf(c, c.copy(alpha = 0.55f)))).border(1.5.dp, Color.White.copy(alpha = 0.25f), CircleShape), contentAlignment = Alignment.Center) {
             Text(tk.symbol.take(3), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = (size / 3.6).sp, maxLines = 1)
         }
     }
@@ -113,7 +130,7 @@ fun BigDecimal.smart(): String {
 fun TokenSheet(m: AppModel, tk: Token, close: () -> Unit) {
     val ctx = LocalContext.current
     val clip = LocalClipboardManager.current
-    ModalBottomSheet(onDismissRequest = close, containerColor = C.card) {
+    ModalBottomSheet(onDismissRequest = close, containerColor = C.card) { SheetWindowFix();
         Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             TokenLogo(tk, 64)
             Spacer(Modifier.height(8.dp))
@@ -162,7 +179,7 @@ private val P2P_PLATFORMS = listOf("Binance P2P" to "https://p2p.binance.com/", 
 fun P2PSheet(m: AppModel, close: () -> Unit) {
     val ctx = LocalContext.current
     val clip = LocalClipboardManager.current
-    ModalBottomSheet(onDismissRequest = close, containerColor = C.card) {
+    ModalBottomSheet(onDismissRequest = close, containerColor = C.card) { SheetWindowFix();
         Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 26.dp).verticalScrollSafe()) {
             Text(t("p2p_btn"), color = C.text, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(6.dp))
@@ -382,7 +399,7 @@ private fun SwapBox(label: String, tk: Token, pick: () -> Unit, content: @Compos
 @Composable
 private fun AssetPicker(m: AppModel, current: Token, pick: (Token) -> Unit, close: () -> Unit) {
     var q by remember { mutableStateOf("") }
-    ModalBottomSheet(onDismissRequest = close, containerColor = C.card) {
+    ModalBottomSheet(onDismissRequest = close, containerColor = C.card) { SheetWindowFix();
         Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 20.dp)) {
             Text(t("sw_pick"), color = C.text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(10.dp))

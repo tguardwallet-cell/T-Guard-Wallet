@@ -26,9 +26,10 @@ class MainActivity : FragmentActivity() {
         TGMessagingService.ensureChannel(this)
         setContent {
             // screens that show secrets are never capturable, even in the preview build
-            val secret = model.route in setOf(Route.ShowWords, Route.VerifyWords, Route.ShowKey, Route.Import)
-            androidx.compose.runtime.LaunchedEffect(secret) {
-                if (secret || !BuildConfig.ALLOW_SCREENSHOTS) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            // key screens: always blocked; elsewhere the user's "block screenshots" setting decides
+            val secret = model.route in setOf(Route.ShowWords, Route.VerifyWords, Route.ShowKey, Route.Import, Route.BackupAuth, Route.Adding)
+            androidx.compose.runtime.LaunchedEffect(secret, model.blockScreens) {
+                if (secret || model.blockScreens) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             }
             TGTheme {
