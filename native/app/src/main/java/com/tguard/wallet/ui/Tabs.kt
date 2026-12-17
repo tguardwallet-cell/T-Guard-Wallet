@@ -424,36 +424,29 @@ fun SettingsTab(m: AppModel) {
     fun lockLabel(ms: Long) = when (ms) { 10_000L -> t("al_0"); 30_000L -> t("al_30s"); 60_000L -> t("al_1"); 120_000L -> t("al_2"); 300_000L -> t("al_5"); else -> t("al_15") }
 
     TabColumn {
-        // ---- security & language
-        Card {
-            Text(t("sec_lang"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-            Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) { Text(t("language"), color = C.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); LangPill(full = true) }
-            HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
-            if (Push.available()) {
+        // ---- notifications
+        if (Push.available()) {
+            Card {
+                Text(t("notif_section"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                Spacer(Modifier.height(8.dp))
                 SettingSwitch(t("notif"), if (m.notifOn) t("notif_on") else t("notif_hint"), m.notifOn, busy = m.notifBusy) { on ->
                     if (on) notifNote = true else scope.launch { m.setNotifications(false) }
                 }
-                HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) { Text(t("change_pin"), color = C.text, fontWeight = FontWeight.Bold); Text(t("change_pin_hint"), color = C.emeraldSoft, fontSize = 12.sp) }
-                Text(t("change"), color = C.gold, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(C.gold.copy(alpha = 0.12f)).clickable { m.startChangePin() }.padding(horizontal = 14.dp, vertical = 8.dp))
-            }
+            Spacer(Modifier.height(12.dp))
         }
-        Spacer(Modifier.height(12.dp))
         // ---- security preferences
         Card {
             Text(t("security_prefs"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { Text(t("change_pin"), color = C.text, fontWeight = FontWeight.Bold); Text(t("change_pin_hint"), color = C.emeraldSoft, fontSize = 12.sp) }
+                Text(t("change"), color = C.gold, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(C.gold.copy(alpha = 0.12f)).clickable { m.startChangePin() }.padding(horizontal = 14.dp, vertical = 8.dp))
+            }
+            HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Text(t("autolock"), color = C.text, fontWeight = FontWeight.Bold); Text(t("autolock_hint"), color = C.muted, fontSize = 12.sp) }
-                Box {
-                    Text(lockLabel(m.autoLockMs) + " ▾", color = C.gold, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(C.cardHi).clickable { lockMenu = true }.padding(horizontal = 14.dp, vertical = 8.dp))
-                    DropdownMenu(expanded = lockMenu, onDismissRequest = { lockMenu = false }) {
-                        m.autoLockOptions.forEach { ms -> DropdownMenuItem(text = { Text(lockLabel(ms)) }, onClick = { m.changeAutoLock(ms); lockMenu = false }) }
-                    }
-                }
+                BrandChip(lockLabel(m.autoLockMs), Icons.Filled.Timer) { lockMenu = true }
             }
             HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
             SettingSwitch(t("hide_on_open"), t("hide_on_open_hint"), m.hideOnOpen) { m.changeHideOnOpen(it) }
@@ -512,6 +505,8 @@ fun SettingsTab(m: AppModel) {
         Warning(t("phase_note"), C.emeraldSoft)
         Spacer(Modifier.height(10.dp))
     }
+    if (lockMenu) ChoiceSheet(t("autolock"), m.autoLockOptions.map { Choice(it, lockLabel(it), hint = if (it == 120_000L) t("recommended") else null) }, m.autoLockMs,
+        icon = Icons.Filled.Timer, onPick = { m.changeAutoLock(it) }, onClose = { lockMenu = false })
     if (notifNote) AlertDialog(onDismissRequest = { notifNote = false }, title = { Text(t("notif")) }, text = { Text(t("notif_moved")) },
         confirmButton = { TextButton({
             notifNote = false

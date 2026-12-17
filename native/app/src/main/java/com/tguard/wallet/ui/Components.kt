@@ -9,6 +9,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -132,5 +134,63 @@ fun PinPad(
             }
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+/** On-brand picker: dark sheet, emerald highlight + check on the current choice. */
+data class Choice<T>(val value: T, val title: String, val badge: String? = null, val hint: String? = null)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun <T> ChoiceSheet(title: String, choices: List<Choice<T>>, selected: T, icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+                    onPick: (T) -> Unit, onClose: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onClose, containerColor = C.card,
+        dragHandle = { Box(Modifier.padding(top = 10.dp, bottom = 6.dp).size(42.dp, 4.dp).clip(CircleShape).background(C.gold.copy(alpha = 0.45f))) }) {
+        Column(Modifier.padding(horizontal = 18.dp).padding(bottom = 26.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (icon != null) {
+                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(C.emerald.copy(alpha = 0.25f), C.gold.copy(alpha = 0.18f)))),
+                        contentAlignment = Alignment.Center) { Icon(icon, null, tint = C.gold, modifier = Modifier.size(20.dp)) }
+                    Spacer(Modifier.width(10.dp))
+                }
+                Text(title, color = C.text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Spacer(Modifier.height(14.dp))
+            choices.forEach { c ->
+                val sel = c.value == selected
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp))
+                    .background(if (sel) C.emerald.copy(alpha = 0.14f) else C.cardHi)
+                    .border(1.dp, if (sel) C.emerald.copy(alpha = 0.55f) else Color.Transparent, RoundedCornerShape(16.dp))
+                    .clickable { onPick(c.value); onClose() }.padding(horizontal = 14.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    if (c.badge != null) {
+                        Box(Modifier.size(34.dp).clip(CircleShape).background(if (sel) C.emerald else C.bg), contentAlignment = Alignment.Center) {
+                            Text(c.badge, color = if (sel) Color.White else C.gold, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(c.title, color = if (sel) C.emeraldSoft else C.text, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        if (c.hint != null) Text(c.hint, color = C.muted, fontSize = 12.sp)
+                    }
+                    Box(Modifier.size(22.dp).clip(CircleShape).border(2.dp, if (sel) C.emerald else C.muted.copy(alpha = 0.4f), CircleShape)
+                        .background(if (sel) C.emerald else Color.Transparent), contentAlignment = Alignment.Center) {
+                        if (sel) Icon(androidx.compose.material.icons.Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Gold/emerald outlined chip used for header pickers. */
+@Composable
+fun BrandChip(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector?, onClick: () -> Unit) {
+    Row(Modifier.clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(C.emerald.copy(alpha = 0.16f), C.gold.copy(alpha = 0.12f))))
+        .border(1.dp, Brush.horizontalGradient(listOf(C.emerald.copy(alpha = 0.7f), C.gold.copy(alpha = 0.7f))), RoundedCornerShape(50))
+        .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) { Icon(icon, null, tint = C.gold, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp)) }
+        Text(text, color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+        Icon(androidx.compose.material.icons.Icons.Filled.KeyboardArrowDown, null, tint = C.gold, modifier = Modifier.size(16.dp))
     }
 }

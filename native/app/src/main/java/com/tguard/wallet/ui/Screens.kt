@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,14 +50,9 @@ fun LangSwitch() = LangPill(full = true)
 @Composable
 fun LangPill(full: Boolean = false) {
     var open by remember { mutableStateOf(false) }
-    Box {
-        Text((if (full) I18n.label(I18n.lang) else I18n.lang.uppercase()) + " ▾", color = C.gold, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
-            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(C.card).border(1.dp, C.gold.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
-                .clickable { open = true }.padding(horizontal = 12.dp, vertical = 7.dp))
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            I18n.LANGS.forEach { l -> DropdownMenuItem(text = { Text(I18n.label(l) + if (l == I18n.lang) "  ✓" else "") }, onClick = { I18n.set(l); open = false }) }
-        }
-    }
+    BrandChip(if (full) I18n.label(I18n.lang) else I18n.lang.uppercase(), androidx.compose.material.icons.Icons.Filled.Language) { open = true }
+    if (open) ChoiceSheet(t("language"), I18n.LANGS.map { Choice(it, I18n.label(it), badge = it.uppercase()) }, I18n.lang,
+        icon = androidx.compose.material.icons.Icons.Filled.Language, onPick = { I18n.set(it) }, onClose = { open = false })
 }
 
 @Composable

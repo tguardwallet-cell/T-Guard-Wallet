@@ -44,10 +44,10 @@ object Push {
     private fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it.toInt() and 0xff) }
     private fun sha256Hex(s: String) = hex(MessageDigest.getInstance("SHA-256").digest(s.toByteArray(Charsets.UTF_8)))
 
-    /** TRON message signature: keccak256("TRON Signed Message:\n" + len + msg), secp256k1, r|s|v */
+    /** TRON message signature: keccak256("\\x19TRON Signed Message:\n" + len + msg), secp256k1, r|s|v */
     private fun sign(w: StoredWallet, msg: String): String {
         val m = msg.toByteArray(Charsets.UTF_8)
-        val digest = Hash.keccak256(("TRON Signed Message:\n" + m.size).toByteArray(Charsets.UTF_8) + m)
+        val digest = Hash.keccak256(("\u0019TRON Signed Message:\n" + m.size).toByteArray(Charsets.UTF_8) + m)
         val key = Tron.privateKey(w)
         try { return hex(PrivateKey(key).sign(digest, Curve.SECP256K1)) } finally { key.fill(0) }
     }
