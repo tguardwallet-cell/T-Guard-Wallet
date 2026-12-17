@@ -414,7 +414,7 @@ fun SettingsTab(m: AppModel) {
                 SettingSwitch(t("bio_setting"), t("bio_hint"), m.bioOn) { on -> if (on) { m.message = null; m.pinReset++; m.route = Route.PinForBio } else { m.bio.disable(); m.bioOn = false } }
                 HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
             }
-            SettingSwitch(t("hide_on_open"), t("hide_on_open_hint"), m.hideOnOpen) { m.setHideOnOpen(it) }
+            SettingSwitch(t("hide_on_open"), t("hide_on_open_hint"), m.hideOnOpen) { m.changeHideOnOpen(it) }
             HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) { Text(t("language"), color = C.text, modifier = Modifier.weight(1f)); LangSwitch() }
         }

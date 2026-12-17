@@ -264,7 +264,7 @@ class AppModel(ctx: Context) {
     private val ui = app.getSharedPreferences("tg_ui", Ctx.MODE_PRIVATE)
     var hideOnOpen by mutableStateOf(ui.getBoolean("hide_on_open", false))
     var hidden by mutableStateOf(hideOnOpen)
-    fun setHideOnOpen(v: Boolean) { hideOnOpen = v; ui.edit().putBoolean("hide_on_open", v).apply() }
+    fun changeHideOnOpen(v: Boolean) { hideOnOpen = v; ui.edit().putBoolean("hide_on_open", v).apply() }
     fun mask(s: String) = if (hidden) "••••" else s
 
     var resources by mutableStateOf<Tron.Resources?>(null)
