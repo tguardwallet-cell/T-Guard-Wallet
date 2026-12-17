@@ -520,7 +520,7 @@ fun SettingsTab(m: AppModel) {
         Text(t("wipe"), color = C.danger, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, C.danger.copy(alpha = 0.4f), RoundedCornerShape(18.dp)).clickable { askWipe = true }.padding(14.dp))
         Spacer(Modifier.height(10.dp))
-        Warning(t("phase_note"), C.emeraldSoft)
+        if (com.tguard.wallet.BuildConfig.ALLOW_SCREENSHOTS) Warning(t("phase_note"), C.emeraldSoft)
         Spacer(Modifier.height(10.dp))
     }
     if (lockMenu) ChoiceSheet(t("autolock"), m.autoLockOptions.map { Choice(it, lockLabel(it), hint = if (it == 120_000L) t("recommended") else null) }, m.autoLockMs,

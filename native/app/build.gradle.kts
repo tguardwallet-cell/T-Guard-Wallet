@@ -5,8 +5,8 @@ plugins {
 }
 
 val buildNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-// Preview builds install NEXT TO the current app (different id) and allow screenshots for design review.
-// The final Play build will drop the suffix and turn screenshot blocking back on.
+// TG_PREVIEW=1: "T-Guard Next" test app, installs NEXT TO the official one and allows screenshots.
+// TG_PREVIEW=0: the official "T-Guard Wallet" (com.tguard.wallet), screenshots blocked, for Google Play.
 val previewBuild = (System.getenv("TG_PREVIEW") ?: "1") == "1"
 
 // Firebase settings read from the GOOGLE_SERVICES_JSON secret (no google-services plugin: the preview app has its own id)
@@ -28,14 +28,14 @@ val fbCfg = fb()
 
 android {
     namespace = "com.tguard.wallet"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.tguard.wallet"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36   // required by Google Play
         versionCode = 2000 + buildNo
-        versionName = "2.0.0-k$buildNo"
+        versionName = if (previewBuild) "2.0.0-k$buildNo" else "2.0.$buildNo"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         buildConfigField("boolean", "ALLOW_SCREENSHOTS", if (previewBuild) "true" else "false")
         resValue("string", "app_name", if (previewBuild) "T-Guard Next" else "T-Guard Wallet")

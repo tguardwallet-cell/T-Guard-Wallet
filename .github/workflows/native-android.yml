@@ -3,7 +3,7 @@ name: Build Kotlin app (T-Guard Next)
 on:
   push:
     branches: [ main ]
-    paths: [ 'native/**', '.github/workflows/native-android.yml' ]
+    paths: [ 'native/**', 'privacy.html', '.github/workflows/native-android.yml' ]
   workflow_dispatch:
 
 permissions:

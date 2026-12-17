@@ -1,36 +1,34 @@
 # T-Guard Wallet (USDT / TRX on TRON)
 
-Non-custodial wallet — Capacitor 8 app + Cloudflare Worker proxy. Keys never leave the device.
+Non-custodial wallet — native **Kotlin** Android app (Jetpack Compose + Trust Wallet Core) and a Cloudflare Worker proxy.
+Keys are created, encrypted and used only on the phone.
 
 ## Layout
-- `index.html`, `src/` (app.js, vault.js, extras.js, input.css), `privacy.html` → built into `www/` by `npm run build:web`
-- `worker/` + `wrangler.toml` → Cloudflare Worker (allow-listed TronGrid proxy, signed FCM registration, cron push)
-- `android-src/` + `scripts/android-configure.py` → patched into the generated Android project by CI
-- `tests/` → `npm test`
+- `native/` → the Android app (`com.tguard.wallet`)
+- `worker/` + `wrangler.toml` → Cloudflare Worker (allow-listed TronGrid proxy, prices, token lists, signed FCM registration, cron push)
+- `privacy.html` → privacy policy (bundled into the app by CI; also host it for the Play listing)
+- `store/` → Play Store assets
+- `tests/` → Worker tests (`npm test`)
+- `legacy-capacitor/` → archived first version (Capacitor 1.x), not built
 
-## 1. Cloudflare
-1. Create the KV namespace (or keep the id in `wrangler.toml`).
-2. Secrets (never commit): `npx wrangler secret put TRONGRID_API_KEY` and `FIREBASE_SERVICE_ACCOUNT` (full JSON).
-3. GitHub secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` → workflow *Deploy Cloudflare Worker* deploys on every change in `worker/`.
-4. If your worker URL differs, change `WORKER_URL` in `src/app.js` **and** `connect-src` in `index.html`.
+## Builds (GitHub Actions)
+| Workflow | Output | Use |
+|---|---|---|
+| **Build T-Guard Wallet (official, Google Play)** | `GooglePlay-Release-AAB`, `TGuard-Wallet-APK` | the real app: `com.tguard.wallet`, screenshots blocked |
+| **Build Kotlin app (T-Guard Next)** | `TGuard-Next-APK` | test app: `com.tguard.wallet.next`, installs beside the real one, screenshots allowed — never upload to Play |
+| Deploy Cloudflare Worker | — | on every change in `worker/` |
 
-## 2. Android signing (once)
-1. Run workflow **Create upload keystore (run ONCE)**; download the artifact, add its 4 values as GitHub secrets
-   (`KEYSTORE_BASE64`, `KEYSTORE_PASS`, `KEY_ALIAS`, `KEY_PASS`), then **delete the artifact and the file**.
-2. Keep a private backup of the keystore — losing it blocks future updates (Play App Signing is recommended).
-3. Add `GOOGLE_SERVICES_JSON` secret (or commit `google-services.json`).
-4. Push to `main` → *Build signed Play AAB* → download `GooglePlay-Release-AAB`. `versionCode` = run number.
+`versionCode` = 2000 + run number (always above the 1.x Capacitor builds). Target API 36.
 
-## 3. Google Play
-- Target API 36 is required (set by CI). Host `privacy.html` (e.g. GitHub Pages) and put its URL in the Play Console.
-- Replace `CONTACT_EMAIL` in `privacy.html`.
-- Data Safety form: collects *device or other IDs* (FCM token) and *wallet address* (user IDs/financial info → not shared, optional, deletable in-app); no data sold; encrypted in transit; deletion available in Settings.
-- Finance/crypto policy: declare the wallet as non-custodial; no exchange/custody services.
+## Secrets (never commit)
+- GitHub: `KEYSTORE_BASE64`, `KEYSTORE_PASS`, `KEY_ALIAS`, `KEY_PASS`, `GOOGLE_SERVICES_JSON`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (optional `GPR_TOKEN`).
+- Cloudflare Worker: `TRONGRID_API_KEY`, `FIREBASE_SERVICE_ACCOUNT`.
+- Keep a private backup of the upload keystore; losing it blocks future updates (Play App Signing recommended).
 
-## Important changes vs the old version
-- PIN is 6 digits, mandatory, and encrypts the vault (PBKDF2 600k + AES-GCM); lockout after 5 failures.
-- Recovery phrases now use the standard TRON path `m/44'/195'/0'/0/0`. Wallets created by the old app used the Ethereum path → **import them by private key**, not by phrase.
-- No CDN scripts; strict CSP; fee address is fixed in the app.
+## Before publishing
+- Support e-mail: `SUPPORT_EMAIL` in `native/.../ui/Phase5.kt` and `CONTACT_EMAIL` in `privacy.html`.
+- Host `privacy.html` and put its URL in the Play Console; Data Safety: FCM token + wallet address (optional, deletable in-app), nothing sold, encrypted in transit.
+- Declare the app as a non-custodial wallet. Test with tiny real amounts first.
 
-## Not verified in the build environment
-CI build, TronWeb/ethers flows against the network, the Android plugin on a device (it compiles against stubs only), Tailwind v3 output, font file names, Capacitor 8 plugin versions. Test a debug build on a real phone with tiny amounts before publishing.
+## Upgrading from 1.x
+Wallets saved in the 1.x app are not carried over (they were encrypted inside its WebView). Import them again with the recovery phrase or private key.
