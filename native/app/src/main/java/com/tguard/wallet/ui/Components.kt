@@ -1,0 +1,136 @@
+package com.tguard.wallet.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(C.card)
+            .border(1.dp, C.line, RoundedCornerShape(24.dp)).padding(18.dp),
+        content = content
+    )
+}
+
+@Composable
+fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Box(
+        modifier.fillMaxWidth().height(56.dp).clip(shape)
+            .background(if (enabled) Brush.verticalGradient(listOf(C.emerald, C.emeraldDeep)) else Brush.verticalGradient(listOf(C.cardHi, C.cardHi)))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { Text(text, color = if (enabled) Color.White else C.muted, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+}
+
+@Composable
+fun SecondaryButton(text: String, modifier: Modifier = Modifier, color: Color = C.emeraldSoft, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Box(
+        modifier.fillMaxWidth().height(52.dp).clip(shape).background(C.cardHi)
+            .border(1.dp, color.copy(alpha = 0.35f), shape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { Text(text, color = color, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+}
+
+@Composable
+fun Title(text: String, sub: String? = null) {
+    Column(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
+        Text(text, color = C.text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+        if (sub != null) Text(sub, color = C.muted, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
+@Composable
+fun Warning(text: String, color: Color = C.gold) {
+    Text(
+        text, color = color, fontSize = 13.sp, lineHeight = 20.sp,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(color.copy(alpha = 0.10f))
+            .border(1.dp, color.copy(alpha = 0.30f), RoundedCornerShape(16.dp)).padding(14.dp)
+    )
+}
+
+/** 6-digit PIN pad. Digits are always laid out left-to-right like a phone keypad. */
+@Composable
+fun PinPad(
+    title: String,
+    message: String?,
+    busy: Boolean,
+    resetKey: Int,
+    onBio: (() -> Unit)? = null,
+    onComplete: (String) -> Unit
+) {
+    var pin by remember(resetKey) { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Spacer(Modifier.height(40.dp))
+        Text(title, color = C.text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(24.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            repeat(6) { i ->
+                Box(Modifier.size(16.dp).clip(CircleShape).background(if (i < pin.length) C.emerald else C.cardHi).border(1.dp, C.line, CircleShape))
+            }
+        }
+        Spacer(Modifier.height(18.dp))
+        Box(Modifier.height(44.dp), contentAlignment = Alignment.Center) {
+            when {
+                busy -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(18.dp), color = C.emerald, strokeWidth = 2.dp)
+                    Text("  " + t("working"), color = C.muted, fontSize = 13.sp)
+                }
+                message != null -> Text(message, color = C.danger, fontSize = 13.sp, textAlign = TextAlign.Center)
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+            val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("bio", "0", "del"))
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                rows.forEach { r ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                        r.forEach { k ->
+                            Box(
+                                Modifier.size(76.dp).clip(CircleShape)
+                                    .background(if (k == "bio" && onBio == null) Color.Transparent else C.card)
+                                    .clickable(enabled = !busy && !(k == "bio" && onBio == null)) {
+                                        when (k) {
+                                            "del" -> pin = pin.dropLast(1)
+                                            "bio" -> onBio?.invoke()
+                                            else -> if (pin.length < 6) {
+                                                pin += k
+                                                if (pin.length == 6) { val p = pin; pin = ""; onComplete(p) }
+                                            }
+                                        }
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                when (k) {
+                                    "del" -> Icon(Icons.AutoMirrored.Filled.Backspace, null, tint = C.muted)
+                                    "bio" -> if (onBio != null) Icon(Icons.Filled.Fingerprint, t("bio_btn"), tint = C.emeraldSoft, modifier = Modifier.size(34.dp))
+                                    else -> Text(k, color = C.text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+}

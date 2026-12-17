@@ -3,6 +3,7 @@ name: Build signed Play AAB
 on:
   push:
     branches: [ main ]
+    paths-ignore: [ 'native/**', '.github/workflows/native-android.yml' ]
   workflow_dispatch:
 
 permissions:

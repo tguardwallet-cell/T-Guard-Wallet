@@ -4,3 +4,7 @@ android/
 *.jks
 secrets-to-add.txt
 .dev.vars
+native/.gradle/
+native/build/
+native/app/build/
+native/local.properties

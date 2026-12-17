@@ -1,0 +1,52 @@
+package com.tguard.wallet
+
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.WindowManager
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.fragment.app.FragmentActivity
+import com.tguard.wallet.ui.*
+
+class MainActivity : FragmentActivity() {
+    private lateinit var model: AppModel
+    private var leftAt = 0L
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (!BuildConfig.ALLOW_SCREENSHOTS) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        enableEdgeToEdge()
+        I18n.init(this)
+        model = AppModel(this)
+        setContent {
+            TGTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides if (I18n.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                    when (model.route) {
+                        Route.Welcome -> WelcomeScreen(model)
+                        Route.ShowWords -> ShowWordsScreen(model)
+                        Route.VerifyWords -> VerifyWordsScreen(model)
+                        Route.Import -> ImportScreen(model)
+                        Route.SetPin -> SetPinScreen(model)
+                        Route.Unlock -> UnlockScreen(model)
+                        Route.PinForBio -> PinForBioScreen(model)
+                        Route.Home -> HomeScreen(model)
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onStop() { super.onStop(); leftAt = SystemClock.elapsedRealtime() }
+
+    // auto-lock: back after more than 60 seconds away => PIN / fingerprint again
+    override fun onStart() {
+        super.onStart()
+        if (leftAt > 0 && model.vault.isOpen && SystemClock.elapsedRealtime() - leftAt > AUTO_LOCK_MS) model.lock()
+        leftAt = 0
+    }
+
+    companion object { private const val AUTO_LOCK_MS = 60_000L }
+}
