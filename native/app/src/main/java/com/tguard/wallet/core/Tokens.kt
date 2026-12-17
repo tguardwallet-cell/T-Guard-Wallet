@@ -119,6 +119,13 @@ object Tokens {
         return out
     }
 
+    /** Tronscan's view of one contract (logo, verification, unsafe flag); null when unknown or unreachable */
+    data class Info(val logo: String, val verified: Boolean, val unsafe: Boolean)
+    suspend fun info(contract: String): Info? = try {
+        val o = Api.get("/api/token-info?contract=" + contract)
+        if (o.has("error")) null else Info(o.optString("logoURI").safeLogo(), o.optBoolean("verified"), o.optBoolean("unsafe"))
+    } catch (_: Exception) { null }
+
     /** reads name/symbol/decimals straight from the contract */
     suspend fun lookup(contract: String, owner: String): Token? {
         if (!Tron.isValid(contract)) return null

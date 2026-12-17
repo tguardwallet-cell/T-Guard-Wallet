@@ -227,10 +227,12 @@ fun TokensScreen(m: AppModel) {
             lookupState = "checking"; delay(300)
             val owner = m.active?.address ?: return@LaunchedEffect
             val tk = try { Tokens.lookup(s, owner) } catch (_: Exception) { null }
+            val info = if (tk != null) Tokens.info(s) else null      // Tronscan: logo + verification
             when {
                 tk == null -> lookupState = "bad"
                 Tokens.impersonator(tk.symbol, tk.name, tk.contract) -> lookupState = "scam"
-                else -> { found = tk; lookupState = "" }
+                info?.unsafe == true -> lookupState = "unsafe"
+                else -> { found = if (info != null) tk.copy(verified = info.verified, logo = info.logo) else tk; lookupState = "" }
             }
         } else if (s.length >= 2) {
             delay(350); searching = true
@@ -273,18 +275,23 @@ fun TokensScreen(m: AppModel) {
             "checking" -> Text(t("tok_checking"), color = C.muted, fontSize = 13.sp, modifier = Modifier.padding(vertical = 6.dp))
             "bad" -> Warning(t("tok_bad_contract"), C.danger)
             "scam" -> Warning(t("tok_scam"), C.danger)
+            "unsafe" -> Warning(t("tok_unsafe"), C.danger)
         }
         found?.let { tk ->
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.card).border(1.dp, C.gold.copy(alpha = 0.4f), RoundedCornerShape(18.dp)).padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TokenLogo(tk)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text("${tk.name} (${tk.symbol})", color = C.text, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("${tk.name} (${tk.symbol})", color = C.text, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                            Spacer(Modifier.width(4.dp)); VerifiedTag(tk.verified)
+                        }
                         Ltr { Text("Decimals ${tk.decimals} · ${short(tk.contract)}", color = C.muted, fontSize = 12.sp) }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Warning(t("tok_unverified"), C.gold)
+                if (tk.verified) Text(t("tok_verified_ts"), color = C.emeraldSoft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                else Warning(t("tok_unverified"), C.gold)
                 Spacer(Modifier.height(8.dp))
                 PrimaryButton(t("tok_add_anyway")) { m.toggleToken(tk); found = null; q = "" }
             }

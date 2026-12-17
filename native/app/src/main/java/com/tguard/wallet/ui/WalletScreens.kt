@@ -212,7 +212,7 @@ private fun AddressStatus(m: AppModel) {
     when {
         !Tron.isValid(a) -> StatusRow(false, if (a.length < 34) t("addr_short") else t("addr_bad"))
         a == me -> StatusRow(false, t("err_self"))
-        a == Tron.USDT || a == Tron.FEE_WALLET && me != Tron.FEE_WALLET -> StatusRow(false, t("addr_contract"))
+        a == Tron.USDT -> StatusRow(false, t("addr_contract"))
         else -> StatusRow(true, m.contacts.firstOrNull { it.address == a }?.let { t("addr_ok_contact").replace("{n}", it.name) } ?: t("addr_ok"))
     }
 }

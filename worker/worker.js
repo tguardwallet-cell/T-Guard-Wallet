@@ -82,8 +82,8 @@ async function cachedFetch(request, ctx, url, ttl, headers = {}) {
 }
 // ---------- TRX price: several providers (Binance often blocks Cloudflare IPs), same output shape ----------
 const num0 = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : NaN; };
-async function fetchJson(url) {
-  const r = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; TGuardWallet/1.0)' } });
+async function fetchJson(url, extra) {
+  const r = await fetch(url, { headers: Object.assign({ Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; TGuardWallet/1.0)' }, extra || {}) });
   if (!r.ok) throw new Error('http_' + r.status);
   return r.json();
 }
@@ -186,12 +186,15 @@ async function handleUnregister(request, env, cors) {
 }
 
 
-// ---------- token directory: SunSwap list + Tronscan top tokens, normalised, cached 1h ----------
+// Tronscan requires an API key for every request (secret TRONSCAN_API_KEY, set in the Cloudflare dashboard)
+const tronscanHeaders = env => (env.TRONSCAN_API_KEY ? { 'TRON-PRO-API-KEY': env.TRONSCAN_API_KEY } : {});
+
+// ---------- token directory: Tronscan top tokens (+ SunSwap list when it is up), normalised, cached 1h ----------
 const TRON_ADDR = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
 const safeLogo = u => (typeof u === 'string' && u.startsWith('https://') && u.length < 400) ? u : '';
-async function tokenListResponse(ctx) {
+async function tokenListResponse(ctx, env) {
   const cache = caches.default;
-  const key = new Request('https://tguard.internal/token-list-v1');
+  const key = new Request('https://tguard.internal/token-list-v2');
   const hit = await cache.match(key);
   if (hit) return hit;
   const map = new Map();
@@ -209,7 +212,7 @@ async function tokenListResponse(ctx) {
     sources.push('sunswap:' + arr.length);
   } catch (e) { sources.push('sunswap:' + String(e && e.message)); }
   try {
-    const j = await fetchJson('https://apilist.tronscanapi.com/api/tokens/overview?start=0&limit=100&filter=trc20&verifier=all&order=desc&sort=volume24hInTrx');
+    const j = await fetchJson('https://apilist.tronscanapi.com/api/tokens/overview?start=0&limit=150&filter=trc20&verifier=all&order=desc&sort=volume24hInTrx', tronscanHeaders(env));
     let n = 0;
     for (const t of (j.tokens || [])) {
       const rep = String(t.reputation || t.level || '').toLowerCase();
@@ -223,6 +226,30 @@ async function tokenListResponse(ctx) {
   const tokens = [...map.values()];
   const res = new Response(JSON.stringify({ tokens, sources }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': tokens.length ? 'public, max-age=3600' : 'no-store' } });
   if (tokens.length) ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
+async function tokenInfoResponse(contract, ctx, env) {
+  const cache = caches.default;
+  const key = new Request('https://tguard.internal/token-info-v1/' + contract);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  let out = null;
+  try {
+    const j = await fetchJson('https://apilist.tronscanapi.com/api/token_trc20?contract=' + contract + '&showAll=1', tronscanHeaders(env));
+    const t = (j.trc20_tokens || j.data || [])[0];
+    if (t && (t.contract_address || contract) === contract) {
+      const level = String(t.level == null ? '' : t.level);
+      out = {
+        contract, symbol: String(t.symbol || '').slice(0, 16), name: String(t.name || t.symbol || '').slice(0, 40),
+        decimals: Number(t.decimals) || 0, logoURI: safeLogo(t.icon_url || t.imgUrl || ''),
+        verified: !!(t.vip || t.blueTag || level === '2'), unsafe: ['3', '4'].includes(level), holders: Number(t.holders_count || 0)
+      };
+    }
+  } catch (e) { out = { error: String(e && e.message) }; }
+  const ok = out && !out.error;
+  const res = new Response(JSON.stringify(out || { error: 'not_found' }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': ok ? 'public, max-age=3600' : 'no-store' } });
+  if (ok) ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
 
@@ -272,7 +299,7 @@ export default {
         return withCors(await cachedFetch(request, ctx, `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`, 60), cors);
       }
       if (path === '/api/token-list' && request.method === 'GET') {
-        return withCors(await tokenListResponse(ctx), cors);
+        return withCors(await tokenListResponse(ctx, env), cors);
       }
       if (path === '/api/sunswap-tokens' && request.method === 'GET') {
         return withCors(await cachedFetch(request, ctx, 'https://list.sunswap.com/tokens', 600), cors);
@@ -280,7 +307,13 @@ export default {
       if (path === '/api/tronscan-search' && request.method === 'GET') {
         const q = (url.searchParams.get('query') || '').slice(0, 64);
         if (!/^[\w .\-]{1,64}$/.test(q)) return json({ error: 'bad_params' }, 400, cors);
-        return withCors(await cachedFetch(request, ctx, `https://apilist.tronscanapi.com/api/tokens/overview?start=0&limit=40&filter=trc20&search=${encodeURIComponent(q)}`, 120), cors);
+        return withCors(await cachedFetch(request, ctx, `https://apilist.tronscanapi.com/api/tokens/overview?start=0&limit=40&filter=trc20&search=${encodeURIComponent(q)}`, 120, tronscanHeaders(env)), cors);
+      }
+      // one TRC20 token by contract: name, logo and Tronscan verification (used when a contract is pasted in the app)
+      if (path === '/api/token-info' && request.method === 'GET') {
+        const c = url.searchParams.get('contract') || '';
+        if (!TRON_ADDR.test(c)) return json({ error: 'bad_params' }, 400, cors);
+        return withCors(await tokenInfoResponse(c, ctx, env), cors);
       }
 
       // ---- TronGrid proxy (allow-listed) ----

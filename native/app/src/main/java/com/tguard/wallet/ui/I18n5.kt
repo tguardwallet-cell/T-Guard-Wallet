@@ -5,6 +5,7 @@ object I18n5 {
     fun get(lang: String, k: String): String? = (when (lang) { "ar" -> AR; "ru" -> RU; "de" -> DE; else -> EN })[k] ?: EN[k]
 
     private val AR = mapOf(
+        "tok_unsafe" to "محجوبة: Tronscan يصنّف هذه العملة كمشبوهة أو احتيالية.", "tok_verified_ts" to "✓ عملة موثّقة على Tronscan",
         "addr_short" to "العنوان ناقص: عنوان TRON يتكون من 34 حرفاً ويبدأ بـ T", "addr_bad" to "العنوان غير صالح: يوجد حرف خاطئ فيه", "addr_contract" to "هذا عنوان عقد وليس محفظة، لا ترسل إليه",
         "addr_ok" to "عنوان TRON صالح", "addr_ok_contact" to "عنوان صالح · {n}",
         "fee_tg" to "رسوم T-Guard", "fee_pending_live" to "+ رسوم سابقة لم تُحصّل: {n} TRX", "fee_net_note" to "رسوم الشبكة تُحسب بدقة في شاشة المراجعة",
@@ -67,6 +68,7 @@ object I18n5 {
     )
 
     private val EN = mapOf(
+        "tok_unsafe" to "Blocked: Tronscan flags this token as suspicious or a scam.", "tok_verified_ts" to "✓ Verified on Tronscan",
         "addr_short" to "Address incomplete: a TRON address has 34 characters and starts with T", "addr_bad" to "Invalid address: a character is wrong", "addr_contract" to "This is a contract, not a wallet. Do not send to it",
         "addr_ok" to "Valid TRON address", "addr_ok_contact" to "Valid address · {n}",
         "fee_tg" to "T-Guard fee", "fee_pending_live" to "+ earlier uncollected fee: {n} TRX", "fee_net_note" to "The exact network fee is calculated on the review screen",
@@ -125,6 +127,7 @@ object I18n5 {
     )
 
     private val RU = mapOf(
+        "tok_unsafe" to "Заблокировано: Tronscan помечает этот токен как подозрительный или мошеннический.", "tok_verified_ts" to "✓ Проверен в Tronscan",
         "addr_short" to "Адрес неполный: адрес TRON состоит из 34 символов и начинается с T", "addr_bad" to "Неверный адрес: в нём ошибка", "addr_contract" to "Это контракт, а не кошелёк. Не отправляйте на него",
         "addr_ok" to "Адрес TRON верный", "addr_ok_contact" to "Адрес верный · {n}",
         "fee_tg" to "Комиссия T-Guard", "fee_pending_live" to "+ ранее не списанная комиссия: {n} TRX", "fee_net_note" to "Точная комиссия сети рассчитывается на экране проверки",
@@ -183,6 +186,7 @@ object I18n5 {
     )
 
     private val DE = mapOf(
+        "tok_unsafe" to "Blockiert: Tronscan stuft diesen Token als verdächtig oder betrügerisch ein.", "tok_verified_ts" to "✓ Auf Tronscan verifiziert",
         "addr_short" to "Adresse unvollständig: eine TRON-Adresse hat 34 Zeichen und beginnt mit T", "addr_bad" to "Ungültige Adresse: ein Zeichen ist falsch", "addr_contract" to "Das ist ein Vertrag, keine Wallet. Nicht dorthin senden",
         "addr_ok" to "Gültige TRON-Adresse", "addr_ok_contact" to "Gültige Adresse · {n}",
         "fee_tg" to "T-Guard-Gebühr", "fee_pending_live" to "+ frühere offene Gebühr: {n} TRX", "fee_net_note" to "Die genaue Netzwerkgebühr wird in der Prüfung berechnet",

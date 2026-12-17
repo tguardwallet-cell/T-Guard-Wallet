@@ -155,7 +155,8 @@ class AppModel(ctx: Context) {
     private fun kprefs() = app.getSharedPreferences("tg_known_v1", Ctx.MODE_PRIVATE)
     private fun known(addr: String) = kprefs().getStringSet(addr, emptySet()) ?: emptySet()
 
-    fun openSend(usdt: Boolean) { sendUsdt = usdt; sendError = null; sendAmount = ""; route = Route.Send }
+    /** every visit to the send screen starts empty, so an old address is never re-used by accident */
+    fun openSend(usdt: Boolean) { sendUsdt = usdt; sendError = null; sendAmount = ""; sendTo = ""; review = null; route = Route.Send }
 
     fun setMax() {
         sendAmount = if (sendUsdt) usdtBalance().stripTrailingZeros().toPlainString()
@@ -168,7 +169,7 @@ class AppModel(ctx: Context) {
     fun liveSendCheck(): LiveCheck {
         val w = active
         val a = sendTo.trim()
-        val addrOk = Tron.isValid(a) && a != w?.address && a != Tron.USDT && (a != Tron.FEE_WALLET || w?.address == Tron.FEE_WALLET)
+        val addrOk = Tron.isValid(a) && a != w?.address && a != Tron.USDT
         val amt = sendAmount.trim().replace(',', '.').toBigDecimalOrNull()?.takeIf { it.signum() > 0 }
             ?: return LiveCheck(addrOk, null, false, 0.0, 0.0, 0.0)
         val exempt = w?.address == Tron.FEE_WALLET
@@ -190,7 +191,7 @@ class AppModel(ctx: Context) {
             val to = sendTo.trim()
             if (!Tron.isValid(to)) { sendError = t("err_addr"); return }
             if (to == w.address) { sendError = t("err_self"); return }
-            if (to == Tron.USDT || to == Tron.FEE_WALLET) { sendError = t("err_addr"); return }
+            if (to == Tron.USDT) { sendError = t("err_addr"); return }
             val amt = sendAmount.trim().replace(',', '.').toBigDecimalOrNull()
             if (amt == null || amt.signum() <= 0 || amt.scale() > 6) { sendError = t("err_amount"); return }
             refresh()
@@ -321,7 +322,7 @@ class AppModel(ctx: Context) {
     var contacts by mutableStateOf(contactsStore.all())
     fun saveContact(c: Contact, replacing: String? = null) { contactsStore.upsert(c, replacing); contacts = contactsStore.all() }
     fun deleteContact(a: String) { contactsStore.remove(a); contacts = contactsStore.all() }
-    fun sendToContact(c: Contact) { sendTo = c.address; openSend(true); sendTo = c.address }
+    fun sendToContact(c: Contact) { openSend(true); sendTo = c.address }
 
     // ---- several wallets in one app (one PIN for all)
     var addingWallet = false
