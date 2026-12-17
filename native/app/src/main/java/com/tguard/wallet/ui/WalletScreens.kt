@@ -164,7 +164,8 @@ fun SendScreen(m: AppModel) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton(t("scan"), Modifier.weight(1f)) {
                 scanner.launch(com.journeyapps.barcodescanner.ScanOptions().setDesiredBarcodeFormats(com.journeyapps.barcodescanner.ScanOptions.QR_CODE)
-                    .setPrompt(t("scan_prompt")).setBeepEnabled(false).setOrientationLocked(true))
+                    .setPrompt(t("scan_prompt")).setBeepEnabled(false).setOrientationLocked(true)
+                    .setCaptureActivity(com.tguard.wallet.PortraitCaptureActivity::class.java))
             }
             SecondaryButton(t("pick_contact"), Modifier.weight(1f), color = C.gold) { picking = true }
         }

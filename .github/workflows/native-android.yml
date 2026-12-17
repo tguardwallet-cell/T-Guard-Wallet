@@ -25,6 +25,9 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
 
+      - name: Bundle the privacy policy
+        run: mkdir -p native/app/src/main/assets && cp privacy.html native/app/src/main/assets/privacy.html
+
       - name: Build preview APK
         working-directory: native
         env:
@@ -35,6 +38,7 @@ jobs:
           GPR_USER: ${{ github.actor }}
           GPR_TOKEN: ${{ secrets.GPR_TOKEN || github.token }}
           TG_PREVIEW: '1'
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Remove keystore

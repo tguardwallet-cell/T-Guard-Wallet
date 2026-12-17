@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import com.tguard.wallet.BuildConfig
 import com.tguard.wallet.core.BioLock
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import kotlinx.coroutines.launch
 
 @Composable
@@ -42,12 +43,18 @@ fun Screen(scroll: Boolean = true, content: @Composable ColumnScope.() -> Unit) 
 }
 
 @Composable
-fun LangSwitch() {
-    Row(Modifier.clip(RoundedCornerShape(14.dp)).background(C.card).border(1.dp, C.line, RoundedCornerShape(14.dp))) {
-        listOf("ar" to "العربية", "en" to "English").forEach { (k, label) ->
-            Text(label, color = if (I18n.lang == k) C.bg else C.muted, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(if (I18n.lang == k) C.emerald else C.card)
-                    .clickable { I18n.set(k) }.padding(horizontal = 14.dp, vertical = 8.dp))
+fun LangSwitch() = LangPill(full = true)
+
+/** "AR ▾" pill that opens the language list (Arabic, English, Russian, German). */
+@Composable
+fun LangPill(full: Boolean = false) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Text((if (full) I18n.label(I18n.lang) else I18n.lang.uppercase()) + " ▾", color = C.gold, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+            modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(C.card).border(1.dp, C.gold.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                .clickable { open = true }.padding(horizontal = 12.dp, vertical = 7.dp))
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            I18n.LANGS.forEach { l -> DropdownMenuItem(text = { Text(I18n.label(l) + if (l == I18n.lang) "  ✓" else "") }, onClick = { I18n.set(l); open = false }) }
         }
     }
 }
@@ -86,7 +93,7 @@ fun WelcomeScreen(m: AppModel) = Screen {
 // ---------------------------------------------------------------- Recovery words
 @Composable
 fun ShowWordsScreen(m: AppModel) = Screen {
-    BackHandler { if (m.addingWallet) m.cancelAdd() else { m.newWords = emptyList(); m.route = Route.Welcome } }
+    BackHandler { when { m.backupVerifyId != null -> m.exitBackup(); m.addingWallet -> m.cancelAdd(); else -> { m.newWords = emptyList(); m.route = Route.Welcome } } }
     Title(t("words_title"))
     Warning(t("words_warn"))
     Spacer(Modifier.height(16.dp))
@@ -108,6 +115,7 @@ fun ShowWordsScreen(m: AppModel) = Screen {
     }
     Spacer(Modifier.height(20.dp))
     PrimaryButton(t("words_done")) { m.route = Route.VerifyWords }
+    if (m.backupVerifyId != null) { Spacer(Modifier.height(10.dp)); SecondaryButton(t("close")) { m.exitBackup() } }
 }
 
 @Composable
@@ -240,4 +248,69 @@ fun StatusLine(ok: Boolean, text: String) {
 fun AddingScreen(m: AppModel) {
     LaunchedEffect(Unit) { m.finishAdd() }
     Box(Modifier.fillMaxSize().background(C.bg), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = C.emerald) }
+}
+
+// ---------------------------------------------------------------- phase 4 screens
+@Composable
+fun ChangePinScreen(m: AppModel) {
+    val scope = rememberCoroutineScope()
+    BackHandler(enabled = !m.busy) { m.message = null; m.route = Route.Home }
+    val title = when (m.changeStep) { 0 -> t("pin_old"); 1 -> t("pin_new"); else -> t("pin_confirm") }
+    Box(Modifier.fillMaxSize().background(C.bg).systemBarsPadding()) {
+        PinPad(title, m.message, m.busy, m.pinReset) { pin -> scope.launch { m.onChangePin(pin) } }
+    }
+}
+
+@Composable
+fun BackupAuthScreen(m: AppModel) {
+    val scope = rememberCoroutineScope()
+    val act = FragmentActivityOf(LocalContext.current)
+    BackHandler(enabled = !m.busy) { m.message = null; m.route = Route.Home }
+    val useBio = m.bioOn && act != null
+    fun go(pin: String) = scope.launch { if (m.verifyPin(pin)) m.afterBackupAuth() }
+    fun scan() {
+        if (act == null || m.busy) return
+        m.bio.unlock(act, t("bio_title"), t("bio_sub"), t("bio_use_pin")) { r ->
+            when (r) { is BioLock.Out.Ok -> go(r.pin); is BioLock.Out.Invalidated -> { m.bioOn = false; m.message = t("bio_invalid") }; else -> {} }
+        }
+    }
+    LaunchedEffect(Unit) { if (useBio) scan() }
+    Box(Modifier.fillMaxSize().background(C.bg).systemBarsPadding()) {
+        PinPad(t("backup_auth"), m.message, m.busy, m.pinReset, onBio = if (useBio) ({ scan() }) else null) { pin -> go(pin) }
+    }
+}
+
+@Composable
+fun ShowKeyScreen(m: AppModel) = Screen {
+    BackHandler { m.exitBackup() }
+    var reveal by remember { mutableStateOf(false) }
+    Title(t("key_title"))
+    Warning(t("key_warn"))
+    Spacer(Modifier.height(16.dp))
+    CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+        Text(if (reveal) m.shownKey else "•".repeat(32), color = C.text, fontFamily = FontFamily.Monospace, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.card).border(1.dp, C.line, RoundedCornerShape(16.dp)).clickable { reveal = !reveal }.padding(16.dp))
+    }
+    Spacer(Modifier.height(16.dp))
+    PrimaryButton(t("key_saved")) { m.active?.let { m.finishBackup(it.id) } }
+    Spacer(Modifier.height(10.dp))
+    SecondaryButton(t("close")) { m.exitBackup() }
+}
+
+@Composable
+fun PrivacyScreen(m: AppModel) {
+    BackHandler { m.route = Route.Home }
+    Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.White).systemBarsPadding()) {
+        Row(Modifier.fillMaxWidth().background(C.bg).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.IconButton(onClick = { m.route = Route.Home }) { Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack, t("back"), tint = C.text) }
+            Text(t("info_privacy"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+        }
+        androidx.compose.ui.viewinterop.AndroidView(factory = { ctx ->
+            android.webkit.WebView(ctx).apply {
+                settings.javaScriptEnabled = false
+                settings.allowFileAccess = false
+                loadUrl("file:///android_asset/privacy.html")
+            }
+        }, modifier = Modifier.fillMaxSize())
+    }
 }

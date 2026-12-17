@@ -23,7 +23,14 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         I18n.init(this)
         model = AppModel(this)
+        TGMessagingService.ensureChannel(this)
         setContent {
+            // screens that show secrets are never capturable, even in the preview build
+            val secret = model.route in setOf(Route.ShowWords, Route.VerifyWords, Route.ShowKey, Route.Import)
+            androidx.compose.runtime.LaunchedEffect(secret) {
+                if (secret || !BuildConfig.ALLOW_SCREENSHOTS) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
             TGTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides if (I18n.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                     when (model.route) {
@@ -41,6 +48,10 @@ class MainActivity : FragmentActivity() {
                         Route.AuthSend -> AuthSendScreen(model)
                         Route.Result -> ResultScreen(model)
                         Route.Adding -> AddingScreen(model)
+                        Route.ChangePin -> ChangePinScreen(model)
+                        Route.BackupAuth -> BackupAuthScreen(model)
+                        Route.ShowKey -> ShowKeyScreen(model)
+                        Route.Privacy -> PrivacyScreen(model)
                     }
                 }
             }
@@ -49,12 +60,11 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() { super.onStop(); leftAt = SystemClock.elapsedRealtime() }
 
-    // auto-lock: back after more than 60 seconds away => PIN / fingerprint again
+    // auto-lock: back after longer than the chosen time => PIN / fingerprint again
     override fun onStart() {
         super.onStart()
-        if (leftAt > 0 && model.vault.isOpen && SystemClock.elapsedRealtime() - leftAt > AUTO_LOCK_MS) model.lock()
+        if (leftAt > 0 && model.vault.isOpen && SystemClock.elapsedRealtime() - leftAt > model.autoLockMs) model.lock()
         leftAt = 0
     }
 
-    companion object { private const val AUTO_LOCK_MS = 60_000L }
 }

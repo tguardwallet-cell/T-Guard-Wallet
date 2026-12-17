@@ -32,6 +32,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tguard.wallet.core.Contact
+import com.tguard.wallet.core.Push
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import com.tguard.wallet.core.Tron
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -48,7 +50,9 @@ fun HomeScreen(m: AppModel) {
     val w = m.active ?: return
     val scope = rememberCoroutineScope()
     var switcher by remember { mutableStateOf(false) }
-    LaunchedEffect(w.id) { m.refreshAll() }
+    LaunchedEffect(w.id) { m.refreshAll(); m.syncPush() }
+    val ctx = LocalContext.current
+    LaunchedEffect(m.toast) { m.toast?.let { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_LONG).show(); m.toast = null } }
     Column(Modifier.fillMaxSize().background(C.bg).systemBarsPadding()) {
         // header
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -60,8 +64,9 @@ fun HomeScreen(m: AppModel) {
                 }
                 Text("USDT & TRX", color = C.emeraldSoft, fontSize = 12.sp)
             }
+            LangPill()
+            Spacer(Modifier.width(8.dp))
             Pill(if (m.netError) t("offline") else t("online"), if (m.netError) C.danger else C.emerald)
-            IconButton(onClick = { m.lock() }) { Icon(Icons.Filled.Lock, t("lock"), tint = C.muted) }
         }
         Box(Modifier.weight(1f)) {
             when (m.tab) {
@@ -179,7 +184,8 @@ fun Modifier.verticalScrollSafe(): Modifier = this.then(Modifier.verticalScroll(
 @Composable
 private fun ResBar(label: String, free: Long, limit: Long, modifier: Modifier) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Color(0x55000000)).padding(10.dp)) {
-        Row { Text(label, color = C.muted, fontSize = 12.sp, modifier = Modifier.weight(1f)); Ltr { Text("$free / $limit", color = C.emeraldSoft, fontSize = 12.sp, fontWeight = FontWeight.Bold) } }
+        Text(label, color = C.muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
+        Ltr { Text("$free / $limit", color = C.emeraldSoft, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
         Spacer(Modifier.height(6.dp))
         LinearProgressIndicator(progress = { if (limit > 0) (free.toFloat() / limit).coerceIn(0f, 1f) else 0f }, modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
             color = C.emerald, trackColor = C.cardHi)
@@ -400,54 +406,137 @@ fun ContactDialog(m: AppModel, c: Contact?, close: () -> Unit) {
         })
 }
 
-// ================================================================= Settings tab (phase 4 adds the rest)
+// ================================================================= Settings tab
 @Composable
 fun SettingsTab(m: AppModel) {
     val w = m.active ?: return
+    val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
     var askWipe by remember { mutableStateOf(false) }
+    var askServer by remember { mutableStateOf(false) }
+    var lockMenu by remember { mutableStateOf(false) }
+    var notifNote by remember { mutableStateOf(false) }
     val backedUp = m.data?.backupConfirmed?.contains(w.id) == true
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) scope.launch { m.setNotifications(true) } else m.toast = t("notif_perm")
+    }
+    LaunchedEffect(Unit) { m.checkServer() }
+    fun lockLabel(ms: Long) = when (ms) { 10_000L -> t("al_0"); 30_000L -> t("al_30s"); 60_000L -> t("al_1"); 120_000L -> t("al_2"); 300_000L -> t("al_5"); else -> t("al_15") }
+
     TabColumn {
+        // ---- security & language
+        Card {
+            Text(t("sec_lang"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) { Text(t("language"), color = C.text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)); LangPill(full = true) }
+            HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
+            if (Push.available()) {
+                SettingSwitch(t("notif"), if (m.notifOn) t("notif_on") else t("notif_hint"), m.notifOn, busy = m.notifBusy) { on ->
+                    if (on) notifNote = true else scope.launch { m.setNotifications(false) }
+                }
+                HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { Text(t("change_pin"), color = C.text, fontWeight = FontWeight.Bold); Text(t("change_pin_hint"), color = C.emeraldSoft, fontSize = 12.sp) }
+                Text(t("change"), color = C.gold, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(C.gold.copy(alpha = 0.12f)).clickable { m.startChangePin() }.padding(horizontal = 14.dp, vertical = 8.dp))
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        // ---- security preferences
         Card {
             Text(t("security_prefs"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             Spacer(Modifier.height(8.dp))
-            if (m.bio.available() || m.bioOn) {
-                SettingSwitch(t("bio_setting"), t("bio_hint"), m.bioOn) { on -> if (on) { m.message = null; m.pinReset++; m.route = Route.PinForBio } else { m.bio.disable(); m.bioOn = false } }
-                HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { Text(t("autolock"), color = C.text, fontWeight = FontWeight.Bold); Text(t("autolock_hint"), color = C.muted, fontSize = 12.sp) }
+                Box {
+                    Text(lockLabel(m.autoLockMs) + " ▾", color = C.gold, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(C.cardHi).clickable { lockMenu = true }.padding(horizontal = 14.dp, vertical = 8.dp))
+                    DropdownMenu(expanded = lockMenu, onDismissRequest = { lockMenu = false }) {
+                        m.autoLockOptions.forEach { ms -> DropdownMenuItem(text = { Text(lockLabel(ms)) }, onClick = { m.changeAutoLock(ms); lockMenu = false }) }
+                    }
+                }
             }
-            SettingSwitch(t("hide_on_open"), t("hide_on_open_hint"), m.hideOnOpen) { m.changeHideOnOpen(it) }
             HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) { Text(t("language"), color = C.text, modifier = Modifier.weight(1f)); LangSwitch() }
+            SettingSwitch(t("hide_on_open"), t("hide_on_open_hint"), m.hideOnOpen) { m.changeHideOnOpen(it) }
+            if (m.bio.available() || m.bioOn) {
+                HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
+                SettingSwitch(t("bio_setting"), t("bio_hint"), m.bioOn) { on -> if (on) { m.message = null; m.pinReset++; m.route = Route.PinForBio } else { m.bio.disable(); m.bioOn = false } }
+            }
         }
         Spacer(Modifier.height(12.dp))
+        // ---- security check
         Card {
             Text(t("security_check"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             Spacer(Modifier.height(6.dp))
             StatusLine(true, t("chk_pin"))
             StatusLine(true, t("chk_keystore"))
-            StatusLine(m.engineOk, if (m.engineOk) t("engine_ok") else t("engine_missing"))
+            StatusLine(m.autoLockMs <= 300_000L, if (m.autoLockMs <= 300_000L) t("chk_autolock_ok") else t("chk_autolock_long"))
             StatusLine(backedUp, if (backedUp) t("backup_ok") else t("backup_warn"))
+            StatusLine(m.notifOn, if (m.notifOn) t("chk_notif_on") else t("chk_notif_off"))
             StatusLine(m.bioOn, if (m.bioOn) t("chk_bio_on") else t("chk_bio_off"))
+            StatusLine(m.engineOk, if (m.engineOk) t("engine_ok") else t("engine_missing"))
+            if (!backedUp) { Spacer(Modifier.height(10.dp)); Warning(t("backup_nag")); Spacer(Modifier.height(8.dp)); SecondaryButton(t("backup_confirm_btn"), color = C.gold) { m.startBackup() } }
         }
         Spacer(Modifier.height(12.dp))
-        Warning(t("phase_note"), C.emeraldSoft)
+        // ---- backup entry
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(C.card).border(1.dp, C.line, RoundedCornerShape(24.dp)).clickable { m.startBackup() }.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(46.dp).clip(RoundedCornerShape(16.dp)).background(C.gold.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Lock, null, tint = C.gold) }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(if (w.kind == com.tguard.wallet.core.WalletKind.MNEMONIC) t("backup_title") else t("key_title"), color = C.text, fontWeight = FontWeight.ExtraBold)
+                Text(t("backup_hint"), color = C.muted, fontSize = 12.sp)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = C.gold)
+        }
         Spacer(Modifier.height(12.dp))
+        // ---- wallet & network info
+        Card {
+            Text(t("info_title"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            Spacer(Modifier.height(4.dp))
+            Line(t("info_tokens"), "USDT, TRX", color = C.emeraldSoft)
+            Line(t("info_server"), when (m.serverStatus) { null -> "…"; "ok" -> t("server_ok"); else -> m.serverStatus!! }, color = if (m.serverStatus == "ok") C.emeraldSoft else C.danger)
+            Row(Modifier.fillMaxWidth().clickable { m.route = Route.Privacy }.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(t("info_privacy"), color = C.muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Text(t("view"), color = C.emeraldSoft, fontWeight = FontWeight.Bold)
+            }
+            Line(t("info_version"), "T-Guard " + com.tguard.wallet.BuildConfig.VERSION_NAME)
+        }
+        Spacer(Modifier.height(12.dp))
+        if (Push.available()) {
+            Text(t("server_delete"), color = C.text, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(C.card).border(1.dp, C.line, RoundedCornerShape(18.dp)).clickable { askServer = true }.padding(14.dp))
+            Spacer(Modifier.height(10.dp))
+        }
         Text(t("wipe"), color = C.danger, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).border(1.dp, C.danger.copy(alpha = 0.4f), RoundedCornerShape(18.dp)).clickable { askWipe = true }.padding(14.dp))
         Spacer(Modifier.height(10.dp))
+        Warning(t("phase_note"), C.emeraldSoft)
+        Spacer(Modifier.height(10.dp))
     }
+    if (notifNote) AlertDialog(onDismissRequest = { notifNote = false }, title = { Text(t("notif")) }, text = { Text(t("notif_moved")) },
+        confirmButton = { TextButton({
+            notifNote = false
+            if (android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            else scope.launch { m.setNotifications(true) }
+        }) { Text(t("enable")) } },
+        dismissButton = { TextButton({ notifNote = false }) { Text(t("cancel")) } })
+    if (askServer) AlertDialog(onDismissRequest = { askServer = false }, title = { Text(t("server_delete")) }, text = { Text(t("server_delete_msg")) },
+        confirmButton = { TextButton({ askServer = false; scope.launch { m.deleteServerData() } }) { Text(t("delete"), color = C.danger) } },
+        dismissButton = { TextButton({ askServer = false }) { Text(t("cancel")) } })
     if (askWipe) AlertDialog(onDismissRequest = { askWipe = false }, title = { Text(t("wipe")) }, text = { Text(t("wipe_confirm")) },
         confirmButton = { TextButton({ askWipe = false; m.wipe() }) { Text(t("wipe_yes"), color = C.danger) } },
         dismissButton = { TextButton({ askWipe = false }) { Text(t("cancel")) } })
 }
 
 @Composable
-fun SettingSwitch(title: String, hint: String?, on: Boolean, onChange: (Boolean) -> Unit) {
+fun SettingSwitch(title: String, hint: String?, on: Boolean, busy: Boolean = false, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, color = C.text, fontWeight = FontWeight.Bold)
             if (hint != null) Text(hint, color = C.muted, fontSize = 12.sp)
         }
         // thumb on the right when ON, like the first version of the app
-        Ltr { Switch(on, onCheckedChange = onChange, colors = SwitchDefaults.colors(checkedTrackColor = C.emerald)) }
+        if (busy) CircularProgressIndicator(Modifier.size(22.dp), color = C.emerald, strokeWidth = 2.dp)
+        else Ltr { Switch(on, onCheckedChange = onChange, colors = SwitchDefaults.colors(checkedTrackColor = C.emerald)) }
     }
 }

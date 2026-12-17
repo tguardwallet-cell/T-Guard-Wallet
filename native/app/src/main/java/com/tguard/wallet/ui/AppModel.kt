@@ -11,8 +11,9 @@ import androidx.compose.runtime.mutableStateListOf
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.util.UUID
+import kotlinx.coroutines.launch
 
-enum class Route { Welcome, ShowWords, VerifyWords, Import, SetPin, Unlock, Home, PinForBio, Receive, Send, Review, AuthSend, Result, Adding }
+enum class Route { Welcome, ShowWords, VerifyWords, Import, SetPin, Unlock, Home, PinForBio, Receive, Send, Review, AuthSend, Result, Adding, ChangePin, BackupAuth, ShowKey, Privacy }
 enum class Tab { Wallet, Activity, Settings }
 
 class AppModel(ctx: Context) {
@@ -44,6 +45,7 @@ class AppModel(ctx: Context) {
     }
 
     fun wordsVerified() {
+        backupVerifyId?.let { id -> finishBackup(id); return }
         pendingKind = WalletKind.MNEMONIC; pendingSecret = newWords.joinToString(" ")
         pendingName = if (addingWallet) t("wallet_n").replace("{n}", "${(data?.wallets?.size ?: 0) + 1}") else t("default_name")
         if (addingWallet) route = Route.Adding else goSetPin()
@@ -340,5 +342,93 @@ class AppModel(ctx: Context) {
         val nd = d.copy(wallets = left, activeId = if (d.activeId == id) left.first().id else d.activeId, backupConfirmed = d.backupConfirmed - id)
         vault.save(nd); data = nd
         account = null; resources = null; history = emptyList(); refreshAll()
+    }
+
+    // ================================================================ phase 4: settings
+    // ---- auto-lock
+    val autoLockOptions = listOf(10_000L, 30_000L, 60_000L, 120_000L, 300_000L, 900_000L)
+    var autoLockMs by mutableStateOf(ui.getLong("auto_lock_ms", 120_000L))
+    fun changeAutoLock(ms: Long) { autoLockMs = ms; ui.edit().putLong("auto_lock_ms", ms).apply() }
+
+    // ---- change PIN: 0 = current PIN, 1 = new, 2 = confirm
+    var changeStep by mutableIntStateOf(0)
+    private var changeNew: String? = null
+    fun startChangePin() { changeStep = 0; changeNew = null; message = null; pinReset++; route = Route.ChangePin }
+    suspend fun onChangePin(pin: String) {
+        when (changeStep) {
+            0 -> if (verifyPin(pin)) { changeStep = 1; message = null; pinReset++ }
+            1 -> if (Vault.isWeakPin(pin)) { message = t("pin_weak"); pinReset++ } else { changeNew = pin; changeStep = 2; message = null; pinReset++ }
+            else -> {
+                if (pin != changeNew) { changeStep = 1; changeNew = null; message = t("pin_mismatch"); pinReset++; return }
+                val d = data ?: return
+                busy = true
+                try {
+                    vault.create(pin, d)                       // new salt, re-encrypted with the new PIN
+                    bio.disable(); bioOn = false               // the stored PIN for fingerprint is now wrong
+                    toast = t("pin_changed"); route = Route.Home; tab = Tab.Settings
+                } catch (_: Exception) { message = t("vault_broken") }
+                finally { busy = false; changeNew = null; pinReset++ }
+            }
+        }
+    }
+    var toast by mutableStateOf<String?>(null)
+
+    // ---- backup: show phrase / key after the PIN, then confirm with the word quiz
+    private val bg = kotlinx.coroutines.MainScope()
+    var backupVerifyId: String? = null
+    var shownKey by mutableStateOf("")
+    fun startBackup() { message = null; pinReset++; route = Route.BackupAuth }
+    fun afterBackupAuth() {
+        val w = active ?: return
+        if (w.kind == WalletKind.MNEMONIC) { newWords = w.secret.split(" "); backupVerifyId = w.id; route = Route.ShowWords }
+        else { shownKey = w.secret; route = Route.ShowKey }
+    }
+    fun exitBackup() { newWords = emptyList(); shownKey = ""; backupVerifyId = null; route = Route.Home; tab = Tab.Settings }
+    fun finishBackup(id: String) {
+        val d = data
+        newWords = emptyList(); shownKey = ""; backupVerifyId = null
+        if (d != null && id !in d.backupConfirmed) {
+            val nd = d.copy(backupConfirmed = d.backupConfirmed + id); data = nd
+            bg.launch { try { vault.save(nd) } catch (_: Exception) {} }
+        }
+        toast = t("backup_done"); route = Route.Home; tab = Tab.Settings
+    }
+
+    // ---- notifications
+    var notifOn by mutableStateOf(Push.enabled(app))
+    var notifBusy by mutableStateOf(false)
+    suspend fun setNotifications(on: Boolean) {
+        val d = data ?: return
+        notifBusy = true
+        try {
+            if (on) {
+                val err = Push.registerAll(app, d.wallets)
+                if (err == null) { notifOn = true; toast = t("notif_on_ok"); Push.prefs(app).edit().putStringSet("reg", d.wallets.map { it.address }.toSet()).apply() }
+                else toast = t("notif_fail").replace("{e}", err)
+            } else {
+                Push.unregisterAll(app, d.wallets); notifOn = false; toast = t("server_deleted")
+            }
+        } finally { notifBusy = false }
+    }
+    /** keeps the server in step after a token refresh or a new wallet (needs the keys, so only while unlocked) */
+    suspend fun syncPush() {
+        val d = data ?: return
+        if (!notifOn) return
+        val reg = Push.prefs(app).getStringSet("reg", emptySet()) ?: emptySet()
+        if (Push.tokenChanged(app) || !reg.containsAll(d.wallets.map { it.address })) {
+            if (Push.registerAll(app, d.wallets) == null) Push.prefs(app).edit().putStringSet("reg", d.wallets.map { it.address }.toSet()).apply()
+        }
+    }
+    suspend fun deleteServerData() {
+        val d = data ?: return
+        notifBusy = true
+        try { val err = Push.unregisterAll(app, d.wallets); notifOn = false; toast = if (err == null) t("server_deleted") else t("notif_fail").replace("{e}", err) }
+        finally { notifBusy = false }
+    }
+
+    // ---- server status
+    var serverStatus by mutableStateOf<String?>(null)
+    suspend fun checkServer() {
+        serverStatus = try { if (Api.get("/health").optBoolean("ok")) "ok" else "error" } catch (e: Exception) { e.message ?: "error" }
     }
 }
