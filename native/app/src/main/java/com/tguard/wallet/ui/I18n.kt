@@ -20,7 +20,7 @@ object I18n {
     val LANGS = listOf("ar", "en", "ru", "de")
     fun label(l: String) = when (l) { "ar" -> "العربية"; "en" -> "English"; "ru" -> "Русский"; "de" -> "Deutsch"; else -> l }
 
-    fun t(k: String): String = (when (lang) { "ar" -> AR; "ru" -> RU; "de" -> DE; else -> EN })[k] ?: EN[k] ?: k
+    fun t(k: String): String = I18n5.get(lang, k) ?: (when (lang) { "ar" -> AR; "ru" -> RU; "de" -> DE; else -> EN })[k] ?: EN[k] ?: k
 
     private val AR = mapOf(
         "tagline" to "محفظتك لـ USDT و TRX على شبكة TRON. مفاتيحك على جهازك فقط.",

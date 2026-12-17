@@ -246,9 +246,10 @@ fun AuthSendScreen(m: AppModel) {
     val scope = rememberCoroutineScope()
     val act = FragmentActivityOf(LocalContext.current)
     var sending by remember { mutableStateOf(false) }
-    BackHandler(enabled = !m.busy && !sending) { m.route = Route.Review }
+    val back = if (m.authFor == "swap") Route.SwapReview else Route.Review
+    BackHandler(enabled = !m.busy && !sending) { m.route = back }
     val useBio = m.bioOn && act != null
-    fun go(pin: String) = scope.launch { if (m.verifyPin(pin)) { sending = true; m.executeSend() } }
+    fun go(pin: String) = scope.launch { if (m.verifyPin(pin)) { sending = true; if (m.authFor == "swap") m.executeSwap() else m.executeSend() } }
     fun scan() {
         if (act == null || m.busy) return
         m.bio.unlock(act, t("bio_title"), t("bio_sub"), t("bio_use_pin")) { r ->
@@ -262,7 +263,9 @@ fun AuthSendScreen(m: AppModel) {
     LaunchedEffect(Unit) { if (useBio) scan() }
     Box(Modifier.fillMaxSize().background(C.bg).systemBarsPadding()) {
         if (sending) Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = C.emerald); Spacer(Modifier.height(16.dp)); Text(t("sending"), color = C.text)
+            CircularProgressIndicator(color = C.emerald); Spacer(Modifier.height(16.dp))
+            Text(when (m.progress) { "approve" -> t("sw_step_approve"); "swap" -> t("sw_step_swap"); "confirm" -> t("sw_step_confirm"); else -> t("sending") }, color = C.text, textAlign = TextAlign.Center)
+            if (m.authFor == "swap") { Spacer(Modifier.height(8.dp)); Text(t("sw_wait_note"), color = C.muted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 30.dp)) }
         } else PinPad(t("auth_send"), m.message, m.busy, m.pinReset, onBio = if (useBio) ({ scan() }) else null) { pin -> go(pin) }
     }
 }
@@ -282,10 +285,12 @@ fun ResultScreen(m: AppModel) {
             }
         }
         Spacer(Modifier.height(16.dp))
-        Text(if (r.ok) t("res_ok") else t("res_fail"), color = C.text, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        val title = if (r.kind == "swap") (if (!r.ok) t("sw_res_fail") else if (r.pending) t("sw_res_pending") else t("sw_res_ok")) else if (r.ok) t("res_ok") else t("res_fail")
+        Text(title, color = C.text, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(16.dp))
         if (!r.ok) { Warning(r.message, C.danger); Spacer(Modifier.height(12.dp)) }
         if (r.feeDeferred) { Warning(t("res_fee_deferred")); Spacer(Modifier.height(12.dp)) }
+        if (r.pending) { Warning(t("sw_pending_note")); Spacer(Modifier.height(12.dp)) }
         if (r.txid.isNotEmpty()) {
             Card {
                 Text(t("res_txid"), color = C.muted, fontSize = 13.sp)

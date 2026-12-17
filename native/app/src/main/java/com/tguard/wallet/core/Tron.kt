@@ -56,15 +56,15 @@ object Tron {
     fun rawToUsdt(v: BigInteger): BigDecimal = BigDecimal(v).movePointLeft(6)
 
     // ------------------------------------------------------------ reads
-    data class Account(val exists: Boolean, val trxSun: Long, val usdtRaw: BigInteger)
+    data class Account(val exists: Boolean, val trxSun: Long, val usdtRaw: BigInteger, val tokens: Map<String, BigInteger> = emptyMap())
 
     suspend fun account(addr: String): Account {
         val arr = Api.get("/v1/accounts/$addr").optJSONArray("data")
         if (arr == null || arr.length() == 0) return Account(false, 0, BigInteger.ZERO)
         val a = arr.getJSONObject(0)
-        var usdt = BigInteger.ZERO
-        a.optJSONArray("trc20")?.let { list -> for (i in 0 until list.length()) list.getJSONObject(i).optString(USDT, "").takeIf { it.isNotEmpty() }?.let { usdt = BigInteger(it) } }
-        return Account(true, a.optLong("balance", 0), usdt)
+        val tokens = HashMap<String, BigInteger>()
+        a.optJSONArray("trc20")?.let { list -> for (i in 0 until list.length()) { val o = list.getJSONObject(i); o.keys().forEach { k -> o.optString(k).toBigIntegerOrNull()?.let { tokens[k] = it } } } }
+        return Account(true, a.optLong("balance", 0), tokens[USDT] ?: BigInteger.ZERO, tokens)
     }
 
     data class Price(val usd: Double, val change24h: Double, val high: Double, val low: Double, val volume: Double)
@@ -120,6 +120,7 @@ object Tron {
     }
 
     private var params: Map<String, Long>? = null
+    suspend fun energyFeeSun(): Long = chainParams()["getEnergyFee"] ?: 100L
     private suspend fun chainParams(): Map<String, Long> {
         params?.let { return it }
         val m = HashMap<String, Long>()
@@ -225,6 +226,44 @@ object Tron {
             throw SendException(listOf(res.optString("code", ""), text).filter { it.isNotEmpty() }.joinToString(": ").ifEmpty { "broadcast_failed" }, id)
         }
         return id
+    }
+
+    /** Calls a smart contract on any app-built transaction (approve / swap). Signed on the phone. */
+    suspend fun trigger(w: StoredWallet, contract: String, data: ByteArray, callValueSun: Long, feeLimitSun: Long): String {
+        require(isValid(contract) && feeLimitSun > 0 && callValueSun >= 0)
+        return signAndBroadcast(w) { tx ->
+            tx.setFeeLimit(feeLimitSun)
+            tx.setTriggerSmartContract(TronProto.TriggerSmartContract.newBuilder()
+                .setOwnerAddress(w.address).setContractAddress(contract).setCallValue(callValueSun)
+                .setData(ByteString.copyFrom(data)))
+        }
+    }
+
+    /** Read-only contract call. Returns (result hex or null when reverted, energy used). */
+    data class Const(val hex: String?, val energy: Long)
+    suspend fun constant(owner: String, contract: String, sig: String, params: ByteArray, callValueSun: Long = 0): Const {
+        val o = Api.post("/wallet/triggerconstantcontract", JSONObject().put("owner_address", owner).put("contract_address", contract)
+            .put("function_selector", sig).put("parameter", hex(params)).put("call_value", callValueSun).put("visible", true).toString())
+        val ok = o.optJSONObject("result")?.optBoolean("result", false) == true && o.optJSONObject("transaction")?.optJSONArray("ret")?.optJSONObject(0)?.optString("ret", "") != "FAILED"
+        val res = o.optJSONArray("constant_result")?.optString(0)
+        return Const(if (ok && !res.isNullOrEmpty()) res else null, o.optLong("energy_used", 0))
+    }
+
+    /** null = not on chain yet (or unknown), otherwise the contract result: SUCCESS, REVERT, OUT_OF_ENERGY... */
+    suspend fun txStatus(txid: String): String? = try {
+        val o = Api.post("/wallet/gettransactionbyid", JSONObject().put("value", txid).toString())
+        if (!o.has("txID")) null else o.optJSONArray("ret")?.optJSONObject(0)?.optString("contractRet")?.ifEmpty { null }
+    } catch (_: Exception) { null }
+
+    /** waits until the transaction is in a block; null on timeout */
+    suspend fun waitTx(txid: String, timeoutMs: Long = 90_000): String? {
+        val end = System.currentTimeMillis() + timeoutMs
+        kotlinx.coroutines.delay(3_000)
+        while (System.currentTimeMillis() < end) {
+            txStatus(txid)?.let { return it }
+            kotlinx.coroutines.delay(3_000)
+        }
+        return null
     }
 
     suspend fun txLanded(txid: String): Boolean? = try {

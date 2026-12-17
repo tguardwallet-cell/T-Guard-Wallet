@@ -50,7 +50,7 @@ fun HomeScreen(m: AppModel) {
     val w = m.active ?: return
     val scope = rememberCoroutineScope()
     var switcher by remember { mutableStateOf(false) }
-    LaunchedEffect(w.id) { m.refreshAll(); m.syncPush() }
+    LaunchedEffect(w.id) { m.refreshAll(); m.syncPush(); m.loadPhase5() }
     val ctx = LocalContext.current
     LaunchedEffect(m.toast) { m.toast?.let { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_LONG).show(); m.toast = null } }
     Column(Modifier.fillMaxSize().background(C.bg).systemBarsPadding()) {
@@ -118,6 +118,8 @@ fun WalletTab(m: AppModel) {
     val scope = rememberCoroutineScope()
     val clip = LocalClipboardManager.current
     var copied by remember { mutableStateOf(false) }
+    var tokenSheet by remember { mutableStateOf<com.tguard.wallet.core.Token?>(null) }
+    var p2p by remember { mutableStateOf(false) }
     val p = m.price?.usd
     val usdt = m.usdtBalance(); val trx = m.trxBalance()
     TabColumn {
@@ -160,7 +162,7 @@ fun WalletTab(m: AppModel) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ActionTile(Icons.Filled.Send, t("send"), true, Modifier.weight(1f)) { m.openSend(true) }
             ActionTile(Icons.Filled.Download, t("receive"), false, Modifier.weight(1f)) { m.route = Route.Receive }
-            ActionTile(Icons.Filled.SwapHoriz, t("swap"), false, Modifier.weight(1f)) { m.comingSoon = true }
+            ActionTile(Icons.Filled.SwapHoriz, t("swap"), false, Modifier.weight(1f)) { m.openSwap() }
         }
         Spacer(Modifier.height(14.dp))
         Card {
@@ -168,8 +170,13 @@ fun WalletTab(m: AppModel) {
             HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
             AssetRow("TRX", if (p != null) "TRON · ${"$"}${BigDecimal.valueOf(p).setScale(4, RoundingMode.HALF_UP)}" else "TRON",
                 m.mask(trx.fmt(2)), if (p != null) m.mask((trx.toDouble() * p).usd()) else "—") { m.openSend(false) }
+            CustomTokenRows(m) { tokenSheet = it }
         }
+        P2PEntry(m) { p2p = true }
+        Spacer(Modifier.height(10.dp))
     }
+    tokenSheet?.let { tk -> TokenSheet(m, tk) { tokenSheet = null } }
+    if (p2p) P2PSheet(m) { p2p = false }
     if (m.comingSoon) AlertDialog(onDismissRequest = { m.comingSoon = false }, text = { Text(t("coming_soon")) },
         confirmButton = { TextButton({ m.comingSoon = false }) { Text("OK") } })
 }
@@ -481,11 +488,22 @@ fun SettingsTab(m: AppModel) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = C.gold)
         }
         Spacer(Modifier.height(12.dp))
+        // ---- help & support
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(C.card).border(1.dp, C.line, RoundedCornerShape(24.dp)).clickable { m.route = Route.Help }.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(46.dp).clip(RoundedCornerShape(16.dp)).background(C.emerald.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) { Icon(Icons.Filled.SupportAgent, null, tint = C.emeraldSoft) }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(t("help_row"), color = C.text, fontWeight = FontWeight.ExtraBold)
+                Text(t("help_row_hint"), color = C.muted, fontSize = 12.sp)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = C.gold)
+        }
+        Spacer(Modifier.height(12.dp))
         // ---- wallet & network info
         Card {
             Text(t("info_title"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             Spacer(Modifier.height(4.dp))
-            Line(t("info_tokens"), "USDT, TRX", color = C.emeraldSoft)
+            Line(t("info_tokens"), "USDT, TRX, TRC20", color = C.emeraldSoft)
             Line(t("info_server"), when (m.serverStatus) { null -> "…"; "ok" -> t("server_ok"); else -> m.serverStatus!! }, color = if (m.serverStatus == "ok") C.emeraldSoft else C.danger)
             Row(Modifier.fillMaxWidth().clickable { m.route = Route.Privacy }.padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(t("info_privacy"), color = C.muted, fontSize = 14.sp, modifier = Modifier.weight(1f))

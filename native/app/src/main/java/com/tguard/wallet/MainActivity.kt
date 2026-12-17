@@ -52,6 +52,10 @@ class MainActivity : FragmentActivity() {
                         Route.BackupAuth -> BackupAuthScreen(model)
                         Route.ShowKey -> ShowKeyScreen(model)
                         Route.Privacy -> PrivacyScreen(model)
+                        Route.Tokens -> TokensScreen(model)
+                        Route.Swap -> SwapScreen(model)
+                        Route.SwapReview -> SwapReviewScreen(model)
+                        Route.Help -> HelpScreen(model)
                     }
                 }
             }

@@ -13,6 +13,17 @@ object Api {
 
     suspend fun get(path: String): JSONObject = call("GET", path, null)
     suspend fun post(path: String, body: String): JSONObject = call("POST", path, body)
+    /** for endpoints that answer with a JSON array */
+    suspend fun getArray(path: String): org.json.JSONArray = withContext(Dispatchers.IO) {
+        val c = URL(BASE + path).openConnection() as HttpURLConnection
+        try {
+            c.connectTimeout = 15_000; c.readTimeout = 25_000
+            if (c.responseCode !in 200..299) throw IOException("http_${c.responseCode}")
+            val text = c.inputStream.bufferedReader().use { it.readText() }.trim()
+            if (text.startsWith("[")) org.json.JSONArray(text)
+            else JSONObject(text).let { it.optJSONArray("tokens") ?: it.optJSONArray("data") ?: org.json.JSONArray() }
+        } finally { c.disconnect() }
+    }
 
     private suspend fun call(method: String, path: String, body: String?): JSONObject = withContext(Dispatchers.IO) {
         val c = URL(BASE + path).openConnection() as HttpURLConnection

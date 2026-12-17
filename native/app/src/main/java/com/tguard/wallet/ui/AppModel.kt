@@ -13,7 +13,7 @@ import java.math.BigInteger
 import java.util.UUID
 import kotlinx.coroutines.launch
 
-enum class Route { Welcome, ShowWords, VerifyWords, Import, SetPin, Unlock, Home, PinForBio, Receive, Send, Review, AuthSend, Result, Adding, ChangePin, BackupAuth, ShowKey, Privacy }
+enum class Route { Welcome, ShowWords, VerifyWords, Import, SetPin, Unlock, Home, PinForBio, Receive, Send, Review, AuthSend, Result, Adding, ChangePin, BackupAuth, ShowKey, Privacy, Tokens, Swap, SwapReview, Help }
 enum class Tab { Wallet, Activity, Settings }
 
 class AppModel(ctx: Context) {
@@ -149,7 +149,7 @@ class AppModel(ctx: Context) {
     ) { val enoughTrx get() = trxHaveSun >= trxNeededSun }
     var review by mutableStateOf<Review?>(null)
 
-    data class SendResult(val ok: Boolean, val txid: String, val message: String, val feeDeferred: Boolean)
+    data class SendResult(val ok: Boolean, val txid: String, val message: String, val feeDeferred: Boolean, val kind: String = "send", val pending: Boolean = false)
     var result by mutableStateOf<SendResult?>(null)
 
     private fun kprefs() = app.getSharedPreferences("tg_known_v1", Ctx.MODE_PRIVATE)
@@ -215,7 +215,7 @@ class AppModel(ctx: Context) {
         } finally { busy = false; pinReset++ }
     }
 
-    fun confirmReview() { message = null; pinReset++; route = Route.AuthSend }
+    fun confirmReview() { authFor = "send"; message = null; pinReset++; route = Route.AuthSend }
 
     /** Called after the PIN / fingerprint check on the AuthSend screen. */
     suspend fun executeSend() {
@@ -430,5 +430,130 @@ class AppModel(ctx: Context) {
     var serverStatus by mutableStateOf<String?>(null)
     suspend fun checkServer() {
         serverStatus = try { if (Api.get("/health").optBoolean("ok")) "ok" else "error" } catch (e: Exception) { e.message ?: "error" }
+    }
+
+    // ================================================================ phase 5: tokens, swap, P2P, help
+    init { Tokens.init(app) }
+    var customTokens by mutableStateOf(Tokens.custom)
+    var directory by mutableStateOf(Tokens.directory)
+    val tokenUsd = androidx.compose.runtime.mutableStateMapOf<String, Double>()
+    var p2pEnabled by mutableStateOf(false)
+    private var phase5Loaded = false
+
+    fun tokenBalance(c: String): BigInteger = account?.tokens?.get(c) ?: BigInteger.ZERO
+
+    suspend fun loadPhase5() {
+        if (!phase5Loaded) {
+            phase5Loaded = true
+            p2pEnabled = try { Api.get("/api/features").optBoolean("p2p", false) } catch (_: Exception) { false }
+        }
+        if (Tokens.directory.size <= Tokens.BUILT_IN.size) try { Tokens.loadDirectory(); directory = Tokens.directory } catch (_: Exception) {}
+        priceTokens()
+    }
+
+    /** USD value of added tokens, from the SunSwap pool price */
+    suspend fun priceTokens() {
+        val w = active ?: return
+        for (tk in customTokens) {
+            val bal = tokenBalance(tk.contract)
+            if (bal.signum() <= 0) { tokenUsd.remove(tk.contract); continue }
+            try {
+                Swap.amountOut(w.address, bal, Swap.path(tk, Swap.USDT_TOKEN))?.let { tokenUsd[tk.contract] = Tron.rawToUsdt(it).toDouble() }
+            } catch (_: Exception) {}
+        }
+    }
+
+    fun toggleToken(tk: Token) {
+        if (Tokens.isEnabled(tk.contract)) { Tokens.disable(tk.contract); toast = t("tok_removed") }
+        else if (Tokens.enable(tk)) toast = t("tok_added") else toast = t("tok_scam")
+        customTokens = Tokens.custom
+        bg.launch { priceTokens() }
+    }
+
+    // ---- swap
+    var swapFrom by mutableStateOf(Swap.TRX_TOKEN)
+    var swapTo by mutableStateOf(Swap.USDT_TOKEN)
+    var swapAmount by mutableStateOf("")
+    var slippage by mutableStateOf(0.01)
+    var swapRate by mutableStateOf<BigDecimal?>(null)
+    var swapOut by mutableStateOf<BigDecimal?>(null)
+    var swapNoRoute by mutableStateOf(false)
+    var swapError by mutableStateOf<String?>(null)
+    var swapQuote by mutableStateOf<Swap.Quote?>(null)
+    var progress by mutableStateOf("")
+    var authFor by mutableStateOf("send")
+
+    fun swappable(): List<Token> = (listOf(Swap.TRX_TOKEN, Swap.USDT_TOKEN) + customTokens + directory.filter { it.featured }).distinctBy { it.contract }
+    fun swapBalance(tk: Token): BigDecimal = if (tk.contract == Swap.TRX) trxBalance() else tk.human(tokenBalance(tk.contract))
+
+    fun openSwap(from: Token? = null) {
+        if (from != null) { swapFrom = from; swapTo = if (from.contract == Tron.USDT) Swap.TRX_TOKEN else Swap.USDT_TOKEN }
+        swapAmount = ""; swapError = null; swapOut = null; swapRate = null; route = Route.Swap
+    }
+    fun pickSwap(isFrom: Boolean, tk: Token) {
+        if (isFrom) { if (tk.contract == swapTo.contract) swapTo = swapFrom; swapFrom = tk }
+        else { if (tk.contract == swapFrom.contract) swapFrom = swapTo; swapTo = tk }
+        swapAmount = ""; swapOut = null; swapRate = null; swapError = null
+    }
+    fun flipSwap() { val a = swapFrom; swapFrom = swapTo; swapTo = a; swapAmount = ""; swapOut = null; swapRate = null; swapError = null }
+
+    /** keeps the gas for the swap itself when "max" is used on TRX */
+    fun setSwapPercent(pct: Int) {
+        var avail = swapBalance(swapFrom)
+        if (swapFrom.contract == Swap.TRX) avail = (avail - BigDecimal(30)).max(BigDecimal.ZERO)
+        swapAmount = avail.multiply(BigDecimal(pct)).divide(BigDecimal(100)).setScale(minOf(6, swapFrom.decimals), java.math.RoundingMode.DOWN).stripTrailingZeros().toPlainString()
+    }
+
+    /** live estimate while typing (no fees, no network cost) */
+    suspend fun livePreview() {
+        val w = active ?: return
+        val amt = swapAmount.trim().replace(',', '.').toBigDecimalOrNull()
+        val unit = if (amt == null || amt.signum() <= 0) BigDecimal.ONE else amt
+        try {
+            val out = Swap.amountOut(w.address, swapFrom.toRaw(unit), Swap.path(swapFrom, swapTo))
+            swapNoRoute = out == null
+            if (out != null) {
+                val h = swapTo.human(out)
+                swapRate = h.divide(unit, 8, java.math.RoundingMode.HALF_UP)
+                swapOut = if (amt == null || amt.signum() <= 0) null else h
+            } else { swapRate = null; swapOut = null }
+        } catch (_: Exception) { }
+    }
+
+    suspend fun prepareSwap() {
+        val w = active ?: return
+        swapError = null; busy = true
+        try {
+            val amt = swapAmount.trim().replace(',', '.').toBigDecimalOrNull()
+            if (amt == null || amt.signum() <= 0 || amt.scale() > swapFrom.decimals) { swapError = t("err_amount"); return }
+            refresh()
+            val acct = account ?: run { swapError = t("err_network"); return }
+            val raw = swapFrom.toRaw(amt)
+            if (raw > (if (swapFrom.contract == Swap.TRX) BigInteger.valueOf(acct.trxSun) else tokenBalance(swapFrom.contract))) { swapError = t("err_balance"); return }
+            val q = try { Swap.quote(w.address, swapFrom, swapTo, raw, slippage, acct.trxSun, w.address == Tron.FEE_WALLET) }
+                    catch (_: Swap.NoRoute) { swapError = t("sw_no_route"); return }
+            swapQuote = q; route = Route.SwapReview
+        } catch (_: Exception) { swapError = t("err_network") }
+        finally { busy = false }
+    }
+
+    fun confirmSwap() { authFor = "swap"; message = null; pinReset++; route = Route.AuthSend }
+
+    suspend fun executeSwap() {
+        val w = active ?: return; val q = swapQuote ?: return
+        busy = true
+        try {
+            val (txid, confirmed) = try { Swap.execute(w, q) { progress = it } } catch (e: Swap.Failed) {
+                result = SendResult(false, e.txid, (if (e.step == "approve") t("sw_fail_approve") else t("sw_fail_swap")) + " (" + (e.message ?: "") + ")", false, "swap")
+                route = Route.Result; return
+            } catch (e: Exception) {
+                result = SendResult(false, (e as? Tron.SendException)?.txid ?: "", e.message ?: "error", false, "swap"); route = Route.Result; return
+            }
+            // the fee is charged only for a swap the chain confirmed
+            val feeOk = if (confirmed) collectFee(w, q.feeTrx) else true
+            result = SendResult(true, txid, "", !feeOk, "swap", pending = !confirmed)
+            swapAmount = ""; swapQuote = null; swapOut = null
+            route = Route.Result
+        } finally { busy = false; progress = "" }
     }
 }
