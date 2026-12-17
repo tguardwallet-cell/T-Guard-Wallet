@@ -12,6 +12,9 @@ for c in TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t TPYmHEhy5n8TCEfYGqW2rPxsghSfzghPDn T
          TFczxzPhnThNSqr5by8tvxsdCFRRz6cPNq TUpMhErZL2fhh4sVNULAbNKLokS4GjC1F4 TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR; do
   get "$BASE/assets/$c/logo.png" "$c"
 done
+# wrapped coins without a TRON logo: use the original coin's logo
+[ -f "$OUT/TXpw8XeWYeTUd4quDskoUqeQPowRh4jY65.png" ] || get "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/bitcoin/info/logo.png" TXpw8XeWYeTUd4quDskoUqeQPowRh4jY65
+[ -f "$OUT/THb4CqiFdwNHsWsQCs4JhzwjMWys4aqCbF.png" ] || get "https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/info/logo.png" THb4CqiFdwNHsWsQCs4JhzwjMWys4aqCbF
 # keep only real PNG files
 for f in "$OUT"/*.png; do [ -f "$f" ] || continue; head -c 8 "$f" | grep -q PNG || { echo "not png: $f"; rm -f "$f"; }; done
 ls "$OUT" | wc -l
