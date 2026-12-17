@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -53,9 +54,12 @@ fun LangSwitch() {
 
 @Composable
 fun Logo(size: Int = 84) {
-    Box(Modifier.size(size.dp).clip(RoundedCornerShape((size / 3.5).dp))
-        .background(Brush.linearGradient(listOf(C.emerald, C.emeraldDeep))), contentAlignment = Alignment.Center) {
-        Icon(Icons.Filled.Shield, null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size((size * 0.55).dp))
+    // the real launcher artwork: background + shield layers
+    Box(Modifier.size(size.dp).clip(RoundedCornerShape((size / 4.2).dp)), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.tguard.wallet.R.mipmap.ic_launcher_background), null,
+            modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.tguard.wallet.R.mipmap.ic_launcher_foreground), null,
+            modifier = Modifier.fillMaxSize().scale(1.45f), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
     }
 }
 
@@ -245,7 +249,10 @@ fun HomeScreen(m: AppModel) {
         Card {
             Text(t("home_address"), color = C.muted, fontSize = 13.sp)
             Spacer(Modifier.height(8.dp))
-            Text(w.address, color = C.text, fontFamily = FontFamily.Monospace, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                Text(w.address, color = C.text, fontFamily = FontFamily.Monospace, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
             Spacer(Modifier.height(12.dp))
             SecondaryButton(if (copied) t("copied") else t("copy")) { clip.setText(AnnotatedString(w.address)); copied = true }
         }

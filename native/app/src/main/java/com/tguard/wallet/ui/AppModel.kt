@@ -72,7 +72,8 @@ class AppModel(ctx: Context) {
         try {
             val addr = Engine.tronAddress(pendingKind, pendingSecret)
             val w = StoredWallet(UUID.randomUUID().toString(), pendingName, pendingKind, pendingSecret, addr)
-            val backup = if (pendingKind == WalletKind.MNEMONIC && newWords.isNotEmpty()) setOf(w.id) else emptySet()
+            // created: the user just passed the word quiz; imported: the user typed the secret, so they already hold it
+            val backup = setOf(w.id)
             val d = VaultData(listOf(w), w.id, backup)
             vault.create(pin, d)
             data = d
