@@ -43,15 +43,15 @@ import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-private fun BigDecimal.fmt(scale: Int) = setScale(scale, RoundingMode.DOWN).toPlainString()
-private fun Double.usd() = "$" + BigDecimal.valueOf(this).setScale(2, RoundingMode.HALF_UP).toPlainString()
-private fun sunFmt(sun: Long) = Tron.sunToTrx(sun).setScale(2, RoundingMode.UP).toPlainString()
+fun BigDecimal.fmt(scale: Int) = setScale(scale, RoundingMode.DOWN).toPlainString()
+fun Double.usd() = "$" + BigDecimal.valueOf(this).setScale(2, RoundingMode.HALF_UP).toPlainString()
+fun sunFmt(sun: Long) = Tron.sunToTrx(sun).setScale(2, RoundingMode.UP).toPlainString()
 
 @Composable
-private fun Ltr(content: @Composable () -> Unit) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
+fun Ltr(content: @Composable () -> Unit) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
 
 @Composable
-private fun TopBar(title: String, onBack: () -> Unit) {
+fun TopBar(title: String, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t("back"), tint = C.text) }
         Text(title, color = C.text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
@@ -59,98 +59,15 @@ private fun TopBar(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun TokenBadge(sym: String) {
+fun TokenBadge(sym: String) {
     val (bg, ch) = if (sym == "USDT") Color(0xFF26A17B) to "₮" else Color(0xFFEB0029) to "T"
     Box(Modifier.size(42.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
         Text(ch, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
     }
 }
 
-// ================================================================= Home
 @Composable
-fun HomeScreen(m: AppModel) {
-    val w = m.active ?: return
-    val scope = rememberCoroutineScope()
-    val act = FragmentActivityOf(LocalContext.current)
-    var askWipe by remember { mutableStateOf(false) }
-    val backedUp = m.data?.backupConfirmed?.contains(w.id) == true
-    LaunchedEffect(w.id) { m.refresh() }
-
-    val p = m.price?.usd
-    val usdt = m.usdtBalance(); val trx = m.trxBalance()
-    val total = usdt.toDouble() + (if (p != null) trx.toDouble() * p else 0.0)
-
-    Screen {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Logo(44)
-            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text("T-Guard Wallet", color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                Text(w.name, color = C.emeraldSoft, fontSize = 13.sp)
-            }
-            IconButton(onClick = { scope.launch { m.refresh() } }, enabled = !m.refreshing) {
-                if (m.refreshing) CircularProgressIndicator(Modifier.size(20.dp), color = C.emerald, strokeWidth = 2.dp)
-                else Icon(Icons.Filled.Refresh, t("refresh"), tint = C.muted)
-            }
-            IconButton(onClick = { m.lock() }) { Icon(Icons.Filled.Lock, t("lock"), tint = C.muted) }
-        }
-        Spacer(Modifier.height(16.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF0E3B2E), Color(0xFF0B1A2E)))).border(1.dp, C.emerald.copy(alpha = 0.3f), RoundedCornerShape(26.dp)).padding(20.dp)) {
-            Text(t("total"), color = C.emeraldSoft, fontSize = 13.sp)
-            Ltr { Text(total.usd(), color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth(), textAlign = if (I18n.rtl) TextAlign.End else TextAlign.Start) }
-            if (m.netError) Text(t("net_err"), color = C.gold, fontSize = 12.sp)
-            Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PrimaryButton(t("send"), Modifier.weight(1f)) { m.openSend(true) }
-                SecondaryButton(t("receive"), Modifier.weight(1f)) { m.route = Route.Receive }
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Card {
-            AssetRow("USDT", "Tether · TRC20", usdt.fmt(2), usdt.toDouble().usd()) { m.openSend(true) }
-            HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 8.dp))
-            AssetRow("TRX", if (p != null) "TRON · ${"$"}${BigDecimal.valueOf(p).setScale(4, RoundingMode.HALF_UP)}" else "TRON",
-                trx.fmt(2), if (p != null) (trx.toDouble() * p).usd() else "—") { m.openSend(false) }
-        }
-        Spacer(Modifier.height(12.dp))
-        Card {
-            StatusLine(m.engineOk, if (m.engineOk) t("engine_ok") else t("engine_missing"))
-            StatusLine(backedUp, if (backedUp) t("backup_ok") else t("backup_warn"))
-        }
-        Spacer(Modifier.height(12.dp))
-        Warning(t("phase_note"), C.emeraldSoft)
-        Spacer(Modifier.height(18.dp))
-        Text(t("settings"), color = C.text, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-        Spacer(Modifier.height(10.dp))
-        Card {
-            if (m.bio.available() || m.bioOn) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(t("bio_setting"), color = C.text, modifier = Modifier.weight(1f))
-                    Switch(m.bioOn, onCheckedChange = { on ->
-                        if (on) { m.message = null; m.pinReset++; m.route = Route.PinForBio } else { m.bio.disable(); m.bioOn = false }
-                    }, colors = SwitchDefaults.colors(checkedTrackColor = C.emerald))
-                }
-                HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 10.dp))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) { Text(t("language"), color = C.text, modifier = Modifier.weight(1f)); LangSwitch() }
-            HorizontalDivider(color = C.line, modifier = Modifier.padding(vertical = 10.dp))
-            Text(t("wipe"), color = C.danger, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().clickable { askWipe = true }.padding(vertical = 8.dp))
-        }
-    }
-    if (m.offerBio && act != null) {
-        AlertDialog(onDismissRequest = { m.offerBio = false }, title = { Text(t("bio_offer_title")) }, text = { Text(t("bio_offer")) },
-            confirmButton = { TextButton({ m.offerBio = false; m.pinReset++; m.route = Route.PinForBio }) { Text(t("bio_yes")) } },
-            dismissButton = { TextButton({ m.offerBio = false }) { Text(t("bio_no")) } })
-    }
-    if (askWipe) {
-        AlertDialog(onDismissRequest = { askWipe = false }, title = { Text(t("wipe")) }, text = { Text(t("wipe_confirm")) },
-            confirmButton = { TextButton({ askWipe = false; m.wipe() }) { Text(t("wipe_yes"), color = C.danger) } },
-            dismissButton = { TextButton({ askWipe = false }) { Text(t("cancel")) } })
-    }
-}
-
-@Composable
-private fun AssetRow(sym: String, sub: String, amount: String, usd: String, onClick: () -> Unit) {
+fun AssetRow(sym: String, sub: String, amount: String, usd: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         TokenBadge(sym)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -207,6 +124,22 @@ fun SendScreen(m: AppModel) {
     val clip = LocalClipboardManager.current
     val sym = if (m.sendUsdt) "USDT" else "TRX"
     val avail = if (m.sendUsdt) m.usdtBalance().fmt(2) else m.trxBalance().fmt(2)
+    var picking by remember { mutableStateOf(false) }
+    val scanner = androidx.activity.compose.rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { res ->
+        res.contents?.let { Regex("T[1-9A-HJ-NP-Za-km-z]{33}").find(it)?.value }?.let { m.sendTo = it; m.sendError = null }
+    }
+    if (picking) AlertDialog(onDismissRequest = { picking = false }, containerColor = C.card, title = { Text(t("contacts")) },
+        text = {
+            Column {
+                if (m.contacts.isEmpty()) Text(t("no_contacts"), color = C.muted)
+                m.contacts.forEach { c ->
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { m.sendTo = c.address; picking = false }.padding(10.dp)) {
+                        Text(c.name, color = C.text, fontWeight = FontWeight.Bold)
+                        Ltr { Text(short(c.address), color = C.muted, fontFamily = FontFamily.Monospace, fontSize = 12.sp) }
+                    }
+                }
+            }
+        }, confirmButton = { TextButton({ picking = false }) { Text(t("cancel")) } })
     Screen {
         TopBar(t("send_title")) { m.route = Route.Home }
         Ltr {
@@ -226,6 +159,14 @@ fun SendScreen(m: AppModel) {
                 placeholder = { Text("T…") }, textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 14.sp),
                 trailingIcon = { TextButton({ clip.getText()?.text?.let { Regex("T[1-9A-HJ-NP-Za-km-z]{33}").find(it)?.value }?.let { m.sendTo = it } }) { Text(t("paste"), color = C.emeraldSoft) } },
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = C.emerald, unfocusedBorderColor = C.line))
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SecondaryButton(t("scan"), Modifier.weight(1f)) {
+                scanner.launch(com.journeyapps.barcodescanner.ScanOptions().setDesiredBarcodeFormats(com.journeyapps.barcodescanner.ScanOptions.QR_CODE)
+                    .setPrompt(t("scan_prompt")).setBeepEnabled(false).setOrientationLocked(true))
+            }
+            SecondaryButton(t("pick_contact"), Modifier.weight(1f), color = C.gold) { picking = true }
         }
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -249,7 +190,7 @@ fun SendScreen(m: AppModel) {
 }
 
 @Composable
-private fun Line(label: String, value: String, sub: String? = null, color: Color = C.text) {
+fun Line(label: String, value: String, sub: String? = null, color: Color = C.text) {
     Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.Top) {
         Text(label, color = C.muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End) {

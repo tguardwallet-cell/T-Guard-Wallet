@@ -86,7 +86,7 @@ fun WelcomeScreen(m: AppModel) = Screen {
 // ---------------------------------------------------------------- Recovery words
 @Composable
 fun ShowWordsScreen(m: AppModel) = Screen {
-    BackHandler { m.newWords = emptyList(); m.route = Route.Welcome }
+    BackHandler { if (m.addingWallet) m.cancelAdd() else { m.newWords = emptyList(); m.route = Route.Welcome } }
     Title(t("words_title"))
     Warning(t("words_warn"))
     Spacer(Modifier.height(16.dp))
@@ -148,7 +148,7 @@ fun VerifyWordsScreen(m: AppModel) = Screen {
 // ---------------------------------------------------------------- Import
 @Composable
 fun ImportScreen(m: AppModel) = Screen {
-    BackHandler { m.route = Route.Welcome }
+    BackHandler { if (m.addingWallet) m.cancelAdd() else m.route = Route.Welcome }
     var secret by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     var bad by remember { mutableStateOf(false) }
@@ -164,7 +164,7 @@ fun ImportScreen(m: AppModel) = Screen {
     Spacer(Modifier.height(18.dp))
     PrimaryButton(t("continue"), enabled = secret.isNotBlank()) { if (!m.startImport(secret, name)) bad = true else secret = "" }
     Spacer(Modifier.height(10.dp))
-    SecondaryButton(t("back")) { m.route = Route.Welcome }
+    SecondaryButton(t("back")) { if (m.addingWallet) m.cancelAdd() else m.route = Route.Welcome }
 }
 
 // ---------------------------------------------------------------- PIN
@@ -234,4 +234,10 @@ fun StatusLine(ok: Boolean, text: String) {
         }
         Text(text, color = C.text, fontSize = 13.sp, modifier = Modifier.padding(start = 10.dp))
     }
+}
+
+@Composable
+fun AddingScreen(m: AppModel) {
+    LaunchedEffect(Unit) { m.finishAdd() }
+    Box(Modifier.fillMaxSize().background(C.bg), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = C.emerald) }
 }

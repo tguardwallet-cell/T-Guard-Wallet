@@ -12,7 +12,8 @@ import java.math.BigDecimal
 import java.math.BigInteger
 import java.util.UUID
 
-enum class Route { Welcome, ShowWords, VerifyWords, Import, SetPin, Unlock, Home, PinForBio, Receive, Send, Review, AuthSend, Result }
+enum class Route { Welcome, ShowWords, VerifyWords, Import, SetPin, Unlock, Home, PinForBio, Receive, Send, Review, AuthSend, Result, Adding }
+enum class Tab { Wallet, Activity, Settings }
 
 class AppModel(ctx: Context) {
     private val app: Ctx = ctx.applicationContext
@@ -43,8 +44,9 @@ class AppModel(ctx: Context) {
     }
 
     fun wordsVerified() {
-        pendingKind = WalletKind.MNEMONIC; pendingSecret = newWords.joinToString(" "); pendingName = t("default_name")
-        goSetPin()
+        pendingKind = WalletKind.MNEMONIC; pendingSecret = newWords.joinToString(" ")
+        pendingName = if (addingWallet) t("wallet_n").replace("{n}", "${(data?.wallets?.size ?: 0) + 1}") else t("default_name")
+        if (addingWallet) route = Route.Adding else goSetPin()
     }
 
     /** returns false when the input is not a valid phrase or key */
@@ -56,8 +58,9 @@ class AppModel(ctx: Context) {
             Engine.isPrivateKey(s) -> { pendingKind = WalletKind.KEY; pendingSecret = s.removePrefix("0x").lowercase() }
             else -> return false
         }
-        pendingName = name.trim().ifEmpty { t("default_name") }
-        goSetPin(); return true
+        pendingName = name.trim().ifEmpty { if (addingWallet) t("wallet_n").replace("{n}", "${(data?.wallets?.size ?: 0) + 1}") else t("default_name") }
+        if (addingWallet) route = Route.Adding else goSetPin()
+        return true
     }
 
     private fun goSetPin() { firstPin = null; pinStep = 1; message = null; pinReset++; route = Route.SetPin }
@@ -106,7 +109,7 @@ class AppModel(ctx: Context) {
         } finally { busy = false; pinReset++ }
     }
 
-    fun lock() { vault.lock(); data = null; account = null; review = null; result = null; message = null; offerBio = false; pinReset++; if (vault.exists()) route = Route.Unlock }
+    fun lock() { vault.lock(); data = null; account = null; review = null; result = null; history = emptyList(); resources = null; openTx = null; hidden = hideOnOpen; tab = Tab.Wallet; message = null; offerBio = false; pinReset++; if (vault.exists()) route = Route.Unlock }
 
     fun wipe() { bio.disable(); bioOn = false; account = null; vault.wipe(); data = null; message = null; route = Route.Welcome }
 
@@ -253,5 +256,89 @@ class AppModel(ctx: Context) {
             Fees.savePending(app, w.address, keep + Fees.Pending(total, (e as? Tron.SendException)?.txid ?: "", System.currentTimeMillis()))
             false
         }
+    }
+
+    // ================================================================ phase 3
+    var tab by mutableStateOf(Tab.Wallet)
+    var comingSoon by mutableStateOf(false)
+    private val ui = app.getSharedPreferences("tg_ui", Ctx.MODE_PRIVATE)
+    var hideOnOpen by mutableStateOf(ui.getBoolean("hide_on_open", false))
+    var hidden by mutableStateOf(hideOnOpen)
+    fun setHideOnOpen(v: Boolean) { hideOnOpen = v; ui.edit().putBoolean("hide_on_open", v).apply() }
+    fun mask(s: String) = if (hidden) "••••" else s
+
+    var resources by mutableStateOf<Tron.Resources?>(null)
+    var history by mutableStateOf<List<Tron.Tx>>(emptyList())
+    var historyLoading by mutableStateOf(false)
+    var showDust by mutableStateOf(false)
+    var openTx by mutableStateOf<Tron.Tx?>(null)
+
+    suspend fun refreshAll() {
+        refresh()
+        active?.let { w -> resources = Tron.resources(w.address) ?: resources }
+    }
+
+    suspend fun loadHistory() {
+        val w = active ?: return
+        historyLoading = true
+        try { history = Tron.history(w.address) } finally { historyLoading = false }
+    }
+
+    fun csv(): String {
+        val sb = StringBuilder("date_utc,type,token,amount,from,to,fee_trx,status,txid\n")
+        val f = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        history.forEach { x ->
+            sb.append(f.format(java.util.Date(x.ts))).append(',').append(if (x.incoming) "receive" else "send").append(',').append(x.token).append(',')
+              .append(x.amount.toPlainString()).append(',').append(x.from).append(',').append(x.to).append(',')
+              .append(x.feeTrx?.toPlainString() ?: "").append(',').append(if (x.ok) "success" else "failed").append(',').append(x.id).append('\n')
+        }
+        return sb.toString()
+    }
+
+    // ---- contacts
+    val contactsStore = Contacts(app)
+    var contacts by mutableStateOf(contactsStore.all())
+    fun saveContact(c: Contact, replacing: String? = null) { contactsStore.upsert(c, replacing); contacts = contactsStore.all() }
+    fun deleteContact(a: String) { contactsStore.remove(a); contacts = contactsStore.all() }
+    fun sendToContact(c: Contact) { sendTo = c.address; openSend(true); sendTo = c.address }
+
+    // ---- several wallets in one app (one PIN for all)
+    var addingWallet = false
+    fun startAddWallet(create: Boolean) {
+        addingWallet = true; message = null
+        if (create) startCreate() else route = Route.Import
+    }
+    fun cancelAdd() { addingWallet = false; pendingSecret = ""; newWords = emptyList(); route = Route.Home }
+
+    suspend fun finishAdd() {
+        val d = data ?: return cancelAdd()
+        busy = true
+        try {
+            val addr = Engine.tronAddress(pendingKind, pendingSecret)
+            val existing = d.wallets.firstOrNull { it.address == addr }
+            val nd = if (existing != null) d.copy(activeId = existing.id) else {
+                val w = StoredWallet(UUID.randomUUID().toString(), pendingName, pendingKind, pendingSecret, addr)
+                d.copy(wallets = d.wallets + w, activeId = w.id, backupConfirmed = d.backupConfirmed + w.id)
+            }
+            vault.save(nd); data = nd
+            account = null; resources = null; history = emptyList()
+        } catch (_: Exception) { message = t("vault_broken") }
+        finally { pendingSecret = ""; newWords = emptyList(); addingWallet = false; busy = false; tab = Tab.Wallet; route = Route.Home }
+    }
+
+    suspend fun switchWallet(id: String) {
+        val d = data ?: return
+        if (d.activeId == id) return
+        val nd = d.copy(activeId = id); vault.save(nd); data = nd
+        account = null; resources = null; history = emptyList(); refreshAll()
+    }
+
+    suspend fun deleteWallet(id: String) {
+        val d = data ?: return
+        if (d.wallets.size <= 1) return
+        val left = d.wallets.filter { it.id != id }
+        val nd = d.copy(wallets = left, activeId = if (d.activeId == id) left.first().id else d.activeId, backupConfirmed = d.backupConfirmed - id)
+        vault.save(nd); data = nd
+        account = null; resources = null; history = emptyList(); refreshAll()
     }
 }

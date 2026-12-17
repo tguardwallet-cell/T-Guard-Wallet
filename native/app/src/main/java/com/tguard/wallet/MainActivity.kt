@@ -40,6 +40,7 @@ class MainActivity : FragmentActivity() {
                         Route.Review -> ReviewScreen(model)
                         Route.AuthSend -> AuthSendScreen(model)
                         Route.Result -> ResultScreen(model)
+                        Route.Adding -> AddingScreen(model)
                     }
                 }
             }

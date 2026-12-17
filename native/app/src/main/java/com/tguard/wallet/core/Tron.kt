@@ -36,6 +36,16 @@ object Tron {
     }
     fun isValid(addr: String) = decode(addr) != null
 
+    /** 21-byte (0x41...) address -> base58check "T..." */
+    fun encode(payload: ByteArray): String {
+        val full = payload + sha256(sha256(payload)).copyOfRange(0, 4)
+        var n = BigInteger(1, full); val sb = StringBuilder(); val f = BigInteger.valueOf(58)
+        while (n.signum() > 0) { val qr = n.divideAndRemainder(f); sb.append(B58[qr[1].toInt()]); n = qr[0] }
+        for (b in full) { if (b.toInt() == 0) sb.append('1') else break }
+        return sb.reverse().toString()
+    }
+    fun fromHex(h: String): String = try { if (h.length == 42 && h.startsWith("41")) encode(unhex(h)) else h } catch (_: Exception) { h }
+
     fun hex(b: ByteArray) = b.joinToString("") { "%02x".format(it.toInt() and 0xff) }
     fun unhex(h: String): ByteArray = Engine.hexToBytes(h)
 
@@ -57,12 +67,57 @@ object Tron {
         return Account(true, a.optLong("balance", 0), usdt)
     }
 
-    data class Price(val usd: Double, val change24h: Double)
+    data class Price(val usd: Double, val change24h: Double, val high: Double, val low: Double, val volume: Double)
     suspend fun price(): Price? = try {
         val o = Api.get("/api/price")
         val p = o.optDouble("lastPrice", Double.NaN)
-        if (p.isFinite() && p in 0.02..5.0) Price(p, o.optDouble("priceChangePercent", 0.0)) else null
+        if (p.isFinite() && p in 0.02..5.0) Price(p, o.optDouble("priceChangePercent", 0.0), o.optDouble("highPrice", 0.0),
+            o.optDouble("lowPrice", 0.0), o.optDouble("quoteVolume", 0.0)) else null
     } catch (_: Exception) { null }
+
+    data class Resources(val bwFree: Long, val bwLimit: Long, val energyFree: Long, val energyLimit: Long)
+    suspend fun resources(addr: String): Resources? = try {
+        val r = Api.post("/wallet/getaccountresource", JSONObject().put("address", addr).put("visible", true).toString())
+        val bwLimit = r.optLong("freeNetLimit") + r.optLong("NetLimit")
+        val bwUsed = r.optLong("freeNetUsed") + r.optLong("NetUsed")
+        Resources(maxOf(0, bwLimit - bwUsed), bwLimit, maxOf(0, r.optLong("EnergyLimit") - r.optLong("EnergyUsed")), r.optLong("EnergyLimit"))
+    } catch (_: Exception) { null }
+
+    // ------------------------------------------------------------ history
+    data class Tx(val id: String, val ts: Long, val token: String, val incoming: Boolean, val amount: BigDecimal,
+                  val from: String, val to: String, val feeTrx: BigDecimal?, val ok: Boolean) {
+        val peer get() = if (incoming) from else to
+        /** tiny unsolicited deposits are a common address-poisoning trick */
+        val dust get() = incoming && amount < BigDecimal("0.01")
+    }
+
+    suspend fun history(addr: String): List<Tx> {
+        val out = ArrayList<Tx>()
+        try {
+            val a = Api.get("/v1/accounts/$addr/transactions/trc20?limit=50&contract_address=$USDT").optJSONArray("data")
+            if (a != null) for (i in 0 until a.length()) {
+                val o = a.getJSONObject(i)
+                val dec = o.optJSONObject("token_info")?.optInt("decimals", 6) ?: 6
+                val from = o.optString("from"); val to = o.optString("to")
+                out += Tx(o.optString("transaction_id"), o.optLong("block_timestamp"), "USDT", to == addr,
+                    BigDecimal(BigInteger(o.optString("value", "0").ifEmpty { "0" })).movePointLeft(dec), from, to, null, true)
+            }
+        } catch (_: Exception) {}
+        try {
+            val a = Api.get("/v1/accounts/$addr/transactions?limit=50").optJSONArray("data")
+            if (a != null) for (i in 0 until a.length()) {
+                val o = a.getJSONObject(i)
+                val c = o.optJSONObject("raw_data")?.optJSONArray("contract")?.optJSONObject(0) ?: continue
+                if (c.optString("type") != "TransferContract") continue
+                val v = c.optJSONObject("parameter")?.optJSONObject("value") ?: continue
+                val from = fromHex(v.optString("owner_address")); val to = fromHex(v.optString("to_address"))
+                val ret = o.optJSONArray("ret")?.optJSONObject(0)
+                out += Tx(o.optString("txID"), o.optLong("block_timestamp"), "TRX", to == addr, sunToTrx(v.optLong("amount")),
+                    from, to, ret?.optLong("fee", 0)?.let { sunToTrx(it) }, (ret?.optString("contractRet", "SUCCESS") ?: "SUCCESS") == "SUCCESS")
+            }
+        } catch (_: Exception) {}
+        return out.distinctBy { it.id + it.token + it.to }.sortedByDescending { it.ts }
+    }
 
     private var params: Map<String, Long>? = null
     private suspend fun chainParams(): Map<String, Long> {
